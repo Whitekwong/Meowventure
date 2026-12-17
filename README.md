@@ -8,7 +8,7 @@
 
 ## 开发入口
 
-先读 [任务清单](docs/TASKS.md)，按依赖顺序选一项。当前基线是项目文档，尚无可运行版本。首个开发任务为 M01。
+先读 [任务清单](docs/TASKS.md)，按依赖顺序选一项。当前版本为 0.1 云端骨架。点击或轻触「开始冒险」进入客厅，选择「切换落点」观察橘猫落在脚凳和地面上。左上角小屋返回首页。连续移动和跳跃从 M03 开始。
 
 - [游戏设计](docs/GDD.md) 包括操作、首关路线和四个后续关卡
 - [技术架构](docs/ARCHITECTURE.md) 说明模块边界、输入和存档
@@ -18,7 +18,7 @@
 
 ## 云端开发
 
-在 Codex Cloud 的 Meowventure 环境中，从最新 main 创建任务分支。首次搭建使用 Node.js 22.12+ 和 npm，提交 package-lock.json。完成 M01 后，以下命令应在仓库根目录可用。
+在 Codex Cloud 的 Meowventure 环境中，从最新 main 创建任务分支。推荐使用 Node.js 22.12+ 的 22.x 或 24.x LTS 和 npm。在仓库根目录执行以下命令。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -27,5 +27,12 @@
 | `npm run typecheck` | 检查类型 |
 | `npm test` | 单次运行 Vitest |
 | `npm run build` | 输出静态站点到 dist/ |
+| `npm run preview` | 启动已构建的静态站点 |
+| `npm run test:e2e` | 自动启动 Vite 并运行 Chromium 桌面和触控模拟 |
 
-M02 将增加 `npm run test:e2e`。计划通过 Cloudflare Pages 部署分支预览，生产分支为 main。移动端浏览器模拟测试之外，发布前还需用 iPhone Safari 真机验证多点触控。
+## 静态构建与验收
+
+1. 依次执行 `npm ci`、`npm run typecheck`、`npm test`、`npm run build`。构建时会校验关卡。新版玩法参数在 `src/config/` 中，素材及授权见[资源清单](public/assets/README.md)。
+2. 用 `npm run preview` 预览 `dist/`，在终端显示的 HTTP 地址打开页面。托管时设置构建命令为 `npm run build`，输出目录为 `dist`。保留整个目录结构，可在带尾斜杠的子路径提供服务，无需后端或 CDN。
+3. 首次自动验收先执行 `npx playwright install --with-deps chromium`。已有兼容的 Chromium 时也可用环境变量 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指向可执行文件。停止手动预览后再运行 `E2E_PREVIEW=1 npm run test:e2e`，测试服务独占 4173 端口。不设置 `E2E_PREVIEW` 时使用开发服务器，请先停止同项目的 Vite 开发实例。
+4. 查看 `test-results/` 中桌面 1280×720 和手机横屏 844×390 的首页、地面和脚凳截图。PR 检查会运行静态版验收，并将截图与失败跟踪作为 `browser-results` 保存 7 天。手机采用 Chromium 模拟，真机 Safari 与 Android Chrome 待发布前验证。

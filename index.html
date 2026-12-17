@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#392d37" />
+    <link rel="icon" href="./assets/characters/cat.svg" />
+    <link rel="preload" href="./assets/fonts/kuaile.woff" as="font" type="font/woff" crossorigin />
+    <title>猫猫大冒险 · 今晚吃罐头</title>
+  </head>
+  <body>
+    <main id="game">
+      <div id="stage"></div>
+      <p id="loading" role="status">加载中…</p>
+      <section id="home" hidden>
+        <h1 aria-label="猫猫大冒险 · 今晚吃罐头">
+          <svg viewBox="0 0 600 285" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+            <defs>
+              <g id="letters" text-anchor="middle" font-size="108">
+                <g fill="var(--orange, currentColor)">
+                  <text x="87" y="162" transform="rotate(-9 87 112)">猫</text>
+                  <text x="193" y="147" transform="rotate(4 193 100)">猫</text>
+                </g>
+                <text x="302" y="141" transform="rotate(-5 302 100)">大</text>
+                <text x="410" y="147" transform="rotate(5 410 100)">冒</text>
+                <text x="517" y="159" transform="rotate(9 517 110)">险</text>
+              </g>
+              <path id="fish" d="M0 0Q12 -15 29 -3L39 -10V10L29 3Q12 15 0 0M12 0a2 2 0 1 0 -4 0a2 2 0 1 0 4 0" fill-rule="evenodd"/>
+            </defs>
+            <path d="M47 100Q31 16 49 24Q83 30 107 73M130 69Q181 4 179 27L176 84" fill="#ffae49" stroke="#fff8da" stroke-width="21"/>
+            <path d="M47 100Q31 16 49 24Q83 30 107 73M130 69Q181 4 179 27L176 84" fill="#ffae49" stroke="#532e25" stroke-width="10"/>
+            <path d="M55 79L52 42L86 69M145 65L169 39L166 65" fill="#f38453"/>
+            <path d="M473 7Q476 32 494 34Q477 39 473 57Q469 37 451 34Q470 30 473 7ZM510 27Q511 39 522 42Q511 45 510 56Q507 44 499 42Q509 38 510 27Z" fill="#ffd451" stroke="#e68124" stroke-width="3"/>
+            <use href="#letters" stroke="#fff8da" stroke-width="32" y="4"/>
+            <use href="#letters" stroke="#6b3625" stroke-width="23" y="7"/>
+            <use href="#letters" stroke="#532e25" stroke-width="19"/>
+            <use href="#letters" color="#fff4ce" fill="#fff4ce" style="--orange: #ff9b32"/>
+            <g stroke="#8c4528" stroke-width="4">
+              <path fill="#cf5030" d="M144 209L85 222L107 247L94 278L174 258L170 213M456 209L515 222L493 247L506 278L426 258L430 213"/>
+              <path fill="#883825" d="M127 254L174 258L165 229M473 254L426 258L435 229"/>
+              <path fill="#ed6941" d="M118 193Q300 155 482 193L473 254Q300 221 127 254Z"/>
+            </g>
+            <g fill="#fff6da">
+              <use href="#fish" transform="translate(178 215) rotate(172) scale(.85)"/>
+              <use href="#fish" transform="translate(422 215) rotate(8) scale(.85)"/>
+              <text text-anchor="middle" x="303" y="222" font-size="39" letter-spacing="5">今晚吃罐头</text>
+            </g>
+          </svg>
+        </h1>
+        <button id="start" class="primary">
+          <svg viewBox="0 0 48 44" aria-hidden="true">
+            <ellipse cx="7" cy="19" rx="5" ry="7" transform="rotate(-24 7 19)"/>
+            <ellipse cx="18" cy="9" rx="5" ry="7"/>
+            <ellipse cx="31" cy="9" rx="5" ry="7"/>
+            <ellipse cx="41" cy="19" rx="5" ry="7" transform="rotate(24 41 19)"/>
+            <path d="M11 31Q24 9 37 31C43 42 34 44 27 41Q24 40 21 41C14 44 5 42 11 31"/>
+          </svg>
+          开始冒险
+        </button>
+      </section>
+      <section id="room" hidden aria-label="客厅测试场景">
+        <div class="toolbar">
+          <button id="back" aria-label="返回首页">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 15Q1 14 3 12L14 3Q16 1 18 3L29 12Q32 15 29 16H27V26Q27 29 24 29H19V19H13V29H8Q5 29 5 26V16H3Z"/></svg>
+          </button>
+          <h2>客厅 · 测试场景</h2>
+          <button id="drop" class="primary">
+            <svg viewBox="0 0 32 32" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+              <path fill="none" d="M16 4V20M8 13L16 21L24 13M5 28H27"/>
+            </svg>
+            切换落点
+          </button>
+        </div>
+        <span class="sr-only" role="status" id="landing"></span>
+        <div id="pause" hidden><button class="primary" id="resume">继续游戏</button></div>
+      </section>
+    </main>
+    <aside>请横屏游玩</aside>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
