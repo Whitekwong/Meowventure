@@ -58,7 +58,6 @@ export class Lounge extends Scene {
 
   private bindPause(room: HTMLElement, options: AddEventListenerOptions) {
     const pause = room.querySelector<HTMLElement>('#pause')!
-    const portrait = matchMedia('(orientation: portrait)')
     const toolbar = room.querySelector<HTMLElement>('.toolbar')!
     const suspend = () => {
       this.scene.pause()
@@ -66,9 +65,9 @@ export class Lounge extends Scene {
       pause.hidden = false
     }
     window.addEventListener('blur', suspend, options)
-    portrait.addEventListener('change', () => {
-      if (portrait.matches) suspend()
-    }, options)
+    this.game.events.on('portrait', suspend)
+    this.events.once(Scenes.Events.SHUTDOWN, () => this.game.events.off('portrait', suspend))
+    if (document.documentElement.dataset.view === 'portrait') suspend()
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) suspend()
     }, options)

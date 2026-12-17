@@ -94,3 +94,51 @@ test('按住后取消不会开始，重新输入可进入，刷新可回首页',
   await page.reload()
   await expect(start).toBeVisible()
 })
+
+test('竖屏首次加载、手动横屏和恢复自动旋转', async ({ page, hasTouch }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  await page.evaluate(() => document.fonts.ready)
+  const prompt = page.getByText('请横屏游玩')
+  const start = page.getByRole('button', { name: '开始冒险' })
+  await expect(prompt).toBeVisible()
+  await expect(start).toBeHidden()
+  await page.screenshot({ path: info.outputPath('portrait.png') })
+
+  const activate = async (name: string) => {
+    const button = page.getByRole('button', { name })
+    if (hasTouch) await button.tap()
+    else await button.click()
+  }
+  await activate('手动横屏')
+  await expect(prompt).toBeHidden()
+  await expect(start).toBeVisible()
+  await expect(page.locator('canvas')).toBeInViewport({ ratio: 0.99 })
+  await page.screenshot({ path: info.outputPath('manual.png') })
+  await activate('开始冒险')
+  await expect(page.locator('#landing')).toHaveText('橘猫已落在地面上')
+  await activate('恢复自动旋转')
+  await expect(prompt).toBeVisible()
+
+  if (hasTouch) {
+    // A direction event can arrive before (or without) a viewport resize.
+    const session = await page.context().newCDPSession(page)
+    await session.send('Emulation.setDeviceMetricsOverride', {
+      mobile: true, width: 390, height: 844, deviceScaleFactor: 1,
+      screenOrientation: { type: 'landscapePrimary', angle: 90 },
+    })
+    await expect(prompt).toBeHidden()
+    await expect(page.getByRole('button', { name: '恢复自动旋转' })).toBeHidden()
+    await activate('继续游戏')
+    await activate('切换落点')
+    await expect(page.locator('#landing')).toHaveText('橘猫已落在脚凳上')
+  }
+
+  await page.setViewportSize({ width: 844, height: 390 })
+  if (!hasTouch) await activate('继续游戏')
+  const box = (await page.locator('canvas').boundingBox())!
+  expect(box.width / box.height).toBeCloseTo(16 / 9)
+  await expect(page.locator('canvas')).toBeInViewport({ ratio: 0.99 })
+  await activate('返回首页')
+  await expect(start).toBeVisible()
+})
