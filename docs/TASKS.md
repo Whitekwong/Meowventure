@@ -31,3 +31,4 @@
 
 - M03（`22f0ddc`）使用 Node.js 24.22.3 和 Chromium 156.0.8078.79。执行 `npm ci`、`npm run typecheck`、`npm test`、`npm run build` 和 `E2E_PREVIEW=1 npm run test:e2e`。19/19 条单测、8/8 条静态预览浏览器用例通过。Vite 仍提示含 Phaser 的分块较大，gzip 后约 322 KB。
 - 桌面 1280×720 和手机横屏模拟 844×390 均按住向右，依次跳上脚凳、矮柜和沙发。覆盖单指释放、触点取消、提前输入、离台宽限、重试、竖屏暂停、失焦与模拟后台清空。另在云端 Chromium 切换标签页验证了暂停和恢复后原地跳。正常流程无脚本、资源或控制台错误。真机多指与切后台仍待验证。
+- [PR #3](https://github.com/Whitekwong/Meowventure/pull/3) 的 [GitHub Actions 检查](https://github.com/Whitekwong/Meowventure/actions/runs/50004457901) 已通过。真机复测时，请使用 PR 的 Cloudflare Pages 预览，按住向右，另一指分三次轻点跳跃。中途切出浏览器再返回，点「继续游戏」后先不碰方向键，确认橘猫原地停留，再向左折返并重试。
