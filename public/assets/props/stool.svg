@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="188" height="88" viewBox="0 0 188 88">
+  <defs>
+    <linearGradient id="cushion" x2="0" y2="1">
+      <stop stop-color="#93d3b6"/><stop offset=".55" stop-color="#58ad97"/><stop offset="1" stop-color="#25877e"/>
+    </linearGradient>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#a4532f"/><stop offset="1" stop-color="#f4ad58"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#623927" stroke-width="4" stroke-linejoin="round">
+    <path fill="url(#wood)" d="M23 34L14 82Q14 86 29 86L45 43H142L157 86Q174 86 174 82L165 34Z"/>
+    <rect x="9" y="29" width="170" height="25" rx="9" fill="#d58647"/>
+    <rect x="2" y="2" width="184" height="41" rx="16" fill="url(#cushion)" stroke="#34413b"/>
+  </g>
+  <path d="M13 9Q16 6 24 6H163" stroke="#d7f2bd" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M5 27Q94 34 183 27" stroke="#22695e" stroke-width="2" fill="none"/>
+  <path d="M6 25Q94 32 182 25" stroke="#fef2bb" stroke-dasharray="6 4" stroke-width="2" fill="none"/>
+  <g fill="#fff1d4">
+    <path d="M86 20Q94 7 102 20C105 27 99 25 94 24S82 28 86 20"/>
+    <circle cx="84" cy="15" r="2.5"/><circle cx="90" cy="10" r="2.5"/>
+    <circle cx="98" cy="10" r="2.5"/><circle cx="104" cy="15" r="2.5"/>
+  </g>
+</svg>
