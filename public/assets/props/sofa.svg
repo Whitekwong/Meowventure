@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="368" height="256" viewBox="0 0 368 256" stroke="#5d392e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="fabric" x2=".1" y2="1">
+      <stop stop-color="#ffcb8b"/><stop offset=".5" stop-color="#f68e61"/><stop offset="1" stop-color="#dc6045"/>
+    </linearGradient>
+    <linearGradient id="blanket" x2="0" y2="1">
+      <stop stop-color="#fff1c7"/><stop offset="1" stop-color="#f8d397"/>
+    </linearGradient>
+    <pattern id="checks" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(-5)">
+      <path d="M9 0V36M0 9H36" stroke="#de6645" stroke-opacity=".28" stroke-width="17" stroke-linecap="butt"/>
+    </pattern>
+    <g id="tuft" fill="#d26349" stroke="#b4513c" stroke-width="2">
+      <path d="M-15 -12L14 12M-15 12L14 -12" opacity=".5"/>
+      <circle r="6"/><path d="M-3 -2L0 -3" stroke="#ffbf80"/>
+    </g>
+  </defs>
+  <path d="M31 202L35 253H61L72 209M303 202L316 253H341L347 209" fill="#a55b34"/>
+  <rect x="13" y="44" width="405" height="181" rx="27" fill="#bf533d"/>
+  <rect x="14" y="58" width="400" height="153" rx="24" fill="url(#fabric)"/>
+  <path d="M28 78V183Q28 198 43 198H368" fill="none" stroke="#ffbb80" stroke-dasharray="6 7" stroke-width="3"/>
+  <use href="#tuft" x="71" y="116"/><use href="#tuft" x="140" y="116"/>
+  <use href="#tuft" x="105" y="165"/><use href="#tuft" x="343" y="165"/>
+  <rect x="2" y="2" width="393" height="70" rx="23" fill="url(#fabric)"/>
+  <path d="M5 38Q178 45 368 38" fill="none" stroke="#a34f38" stroke-width="3"/>
+  <path d="M6 34Q178 41 368 34M20 11H368" fill="none" stroke="#ffe4a5" stroke-width="3"/>
+  <path d="M190 145V164M204 147V166M218 148V167M232 149V168M246 150V169M260 150V169M274 150V169M288 150V169M302 150V169" stroke="#ffe2aa" stroke-width="7"/>
+  <path d="M182 3H309Q315 31 311 69L317 147Q259 159 177 145L184 72Q178 33 182 3Z" fill="url(#blanket)" stroke-width="3"/>
+  <path d="M182 4H309Q315 31 311 69L317 147Q259 159 177 145L184 72Q178 33 182 4Z" fill="url(#checks)" stroke="none"/>
+  <path d="M183 132Q243 143 309 135" stroke="#bb613d" fill="none" stroke-width="3" stroke-dasharray="5 6"/>
+</svg>

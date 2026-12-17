@@ -18,10 +18,10 @@ it.each([-1, 1280, NaN])('rejects a platform outside the room at x=%s', x => {
 })
 
 it.each([
-  { x: 440, y: 603 }, // suspended
+  { x: 300, y: 603 }, // suspended
   { x: 5, y: 604 },   // body extends past the edge
   { x: 650, y: 604 }, // inside stool
-  { x: 630, y: 516 }, // only part of the body is supported
+  { x: 468, y: 516 }, // only part of the body is supported
 ])('rejects an unstable or obstructed spawn at $x, $y', spawn => {
   expect(() => validateLevel({ ...lounge, spawn })).toThrow(/spawn/)
 })

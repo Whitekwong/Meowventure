@@ -10,8 +10,10 @@ export class Home extends Scene {
     this.load.setPath('./assets/')
     this.load.image('home', 'backgrounds/home.webp')
     this.load.image('lounge', 'backgrounds/lounge.webp')
-    this.load.svg('cat', 'characters/cat.svg')
+    this.load.svg('cat', 'characters/cat-parts.svg')
     this.load.svg('stool', 'props/stool.svg')
+    this.load.svg('cabinet', 'props/cabinet.svg')
+    this.load.svg('sofa', 'props/sofa.svg')
     this.load.once('loaderror', () => {
       document.querySelector('#loading')!.textContent = '资源加载失败，请刷新重试'
     })

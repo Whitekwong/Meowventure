@@ -1,22 +1,71 @@
-import type { Scene } from 'phaser'
+import { Geom, type Scene } from 'phaser'
 import { catBody } from '../config/game'
 
 export function createCat(scene: Scene) {
-  const body = scene.physics.add.body(0, 0, catBody.width, catBody.height)
-  // Keep the white socks anchored and leave the tail outside the collision box.
-  const sprite = scene.add.image(0, 0, 'cat').setOrigin(0.56, 1)
-  const shadow = scene.add.ellipse(0, 0, 92, 13, 0x673120, 0.28).setDepth(1)
-  sprite.setDepth(2)
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    scene.tweens.add({
-      targets: sprite, scaleY: 1.035, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.inOut',
-    })
+  const texture = scene.textures.get('cat')
+  if (!texture.has('body')) {
+    texture.add('body', 0, 0, 0, 116, 84)
+    texture.add('tail', 0, 116, 0, 44, 84)
+    texture.add('paw', 0, 160, 0, 24, 84)
   }
+
+  const body = scene.physics.add.body(0, 0, catBody.width, catBody.height)
+  // Leave room for the nose and whiskers beyond the narrower collision box.
+  const { width, height } = scene.physics.world.bounds
+  const margin = (texture.get('body').width - body.width) / 2 + 6
+  body.setBoundsRectangle(new Geom.Rectangle(margin, 0, width - margin * 2, height))
+  body.setCollideWorldBounds(true)
+
+  // Local origin is the center of the feet. Only the art mirrors or stretches.
+  const shadow = scene.add.ellipse(0, 0, 88, 12, 0x673120, 0.28).setDepth(1)
+  const sprite = scene.add.container(0, 0).setDepth(2)
+  const tail = scene.add.image(-24, -24, 'cat', 'tail').setOrigin(38 / 44, 60 / 84)
+  const torso = scene.add.image(0, 0, 'cat', 'body').setOrigin(56 / 116, 1)
+  const paws = [-10, 23, -21, 11].map(x => scene.add.image(x, -23, 'cat', 'paw').setOrigin(0.5, 61 / 84))
+  sprite.add([tail, ...paws, torso])
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let facing = 1
+  let grounded = false
+  let landedAt = -Infinity
+  let time = 0
+  let stride = 0
+
   return {
     body,
-    render() {
+    reset(x: number, y: number) {
+      facing = 1
+      grounded = false
+      body.reset(x - body.width / 2, y - body.height)
+      sprite.setPosition(x, y)
+      shadow.setVisible(false)
+    },
+    render(deltaMs: number, standing: boolean) {
+      time += deltaMs
+      if (standing && !grounded) landedAt = time
+      grounded = standing
+      const dx = body.x - body.prev.x
+      if (dx) facing = Math.sign(dx)
+      const running = standing && Math.abs(dx) > 0.1
+      if (running) stride += Math.abs(dx)
+      else stride = 0
+
+      const beat = Math.floor(stride / 24) % 4
+      const air = !standing
+      const squash = Math.max(0, 1 - (time - landedAt) / 100)
+      const bend = air ? -0.1 : 0.16 * squash
+      const breath = running || air ? 0 : Math.sin(time / 310) * 0.018
       sprite.setPosition(body.center.x, body.bottom)
-      shadow.setVisible(body.onFloor()).setPosition(body.center.x, body.bottom)
+      sprite.setScale(facing * (reduced ? 1 : 1 + bend / 2), reduced ? 1 : 1 - bend + breath)
+      shadow.setVisible(standing).setPosition(body.center.x, body.bottom)
+      torso.y = running && beat % 2 && !reduced ? -3 : 0
+      tail.angle = reduced ? 0 : air ? -26 : running ? -16 + beat * 7 : Math.sin(time / 370) * 7
+      paws.forEach((paw, i) => {
+        const phase = (beat + (i === 0 || i === 3 ? 2 : 0)) % 4
+        const stretch = (i % 2 ? -1 : 1) * (body.velocity.y < 0 ? 38 : 16)
+        paw.angle = air ? stretch : running ? Math.cos(phase * Math.PI / 2) * 31 : 0
+        paw.y = -23 - (running && phase === 1 ? 6 : 0)
+      })
     },
   }
 }
