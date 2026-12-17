@@ -1,13 +1,14 @@
 import { CANVAS, Game, Scale } from 'phaser'
 import { gravity, viewport } from './config/game'
+import { bindOrientation } from './orientation'
 import { Home } from './scenes/Home'
 import { Lounge } from './scenes/Lounge'
 import './style.css'
 
-new Game({
+const game = new Game({
   type: CANVAS,
   parent: 'stage',
-  scale: { ...viewport, mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
+  scale: { ...viewport, mode: Scale.NONE },
   backgroundColor: '#392d37',
   audio: { noAudio: true },
   physics: {
@@ -16,3 +17,5 @@ new Game({
   },
   scene: [Home, Lounge],
 })
+
+bindOrientation(game)

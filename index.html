@@ -74,8 +74,20 @@
         <span class="sr-only" role="status" id="landing"></span>
         <div id="pause" hidden><button class="primary" id="resume">继续游戏</button></div>
       </section>
+      <button id="restore" hidden>恢复自动旋转</button>
     </main>
-    <aside>请横屏游玩</aside>
+    <aside>
+      <img src="./assets/characters/cat.svg" width="139" height="101" alt="" />
+      <strong>请横屏游玩</strong>
+      <p>手机已横过来？可以手动旋转画面</p>
+      <button class="primary" id="rotate">
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="3" y="13" width="26" height="15" rx="3" fill="none"/>
+          <path d="M6 8Q13 -1 24 8M24 3V8H19M24 19V22" fill="none"/>
+        </svg>
+        手动横屏
+      </button>
+    </aside>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
