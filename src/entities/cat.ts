@@ -1,5 +1,5 @@
 import { Geom, type Scene } from 'phaser'
-import { catBody } from '../config/game'
+import { actions, catBody } from '../config/game'
 
 export function createCat(scene: Scene) {
   const texture = scene.textures.get('cat')
@@ -22,10 +22,17 @@ export function createCat(scene: Scene) {
   const tail = scene.add.image(-24, -24, 'cat', 'tail').setOrigin(38 / 44, 60 / 84)
   const torso = scene.add.image(0, 0, 'cat', 'body').setOrigin(56 / 116, 1)
   const paws = [-10, 23, -21, 11].map(x => scene.add.image(x, -23, 'cat', 'paw').setOrigin(0.5, 61 / 84))
-  sprite.add([tail, ...paws, torso])
+  const swipe = scene.add.graphics().setVisible(false)
+  swipe.fillStyle(0xf69538).lineStyle(3, 0x502d28)
+  swipe.fillRoundedRect(18, -34, 62, 21, 10).strokeRoundedRect(18, -34, 62, 21, 10)
+  swipe.fillStyle(0xfff3d8).fillCircle(76, -24, 13).strokeCircle(76, -24, 13)
+  swipe.lineStyle(4, 0xfff6ce)
+  for (let i = 0; i < 3; i++) swipe.lineBetween(76 + i * 9, -60, 90 + i * 9, -42)
+  sprite.add([tail, ...paws, torso, swipe])
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   let facing = 1
+  let swipeMs = 0
   let grounded = false
   let landedAt = -Infinity
   let time = 0
@@ -33,7 +40,28 @@ export function createCat(scene: Scene) {
 
   return {
     body,
+    get flat() { return body.height === actions.flatHeight },
+    get facing() { return facing },
+    setFlat(flat: boolean) {
+      const height = flat ? actions.flatHeight : catBody.height
+      if (body.height === height) return
+      body.y = body.bottom - height
+      body.setSize(catBody.width, height, false)
+      if (flat) swipeMs = 0
+    },
+    turn(speed: number) {
+      if (speed) facing = Math.sign(speed)
+    },
+    punch() {
+      if (swipeMs > 0 || this.flat) return false
+      swipeMs = actions.punchMs
+      return true
+    },
     reset(x: number, y: number) {
+      this.setFlat(false)
+      swipeMs = 0
+      swipe.setVisible(false)
+      sprite.setScale(1)
       facing = 1
       grounded = false
       body.reset(x - body.width / 2, y - body.height)
@@ -45,7 +73,8 @@ export function createCat(scene: Scene) {
       if (standing && !grounded) landedAt = time
       grounded = standing
       const dx = body.x - body.prev.x
-      if (dx) facing = Math.sign(dx)
+      swipeMs = Math.max(0, swipeMs - deltaMs)
+      swipe.setVisible(swipeMs > 0).setScale(0.8 + 0.35 * Math.sin(Math.PI * swipeMs / actions.punchMs), 1)
       const running = standing && Math.abs(dx) > 0.1
       if (running) stride += Math.abs(dx)
       else stride = 0
@@ -57,6 +86,7 @@ export function createCat(scene: Scene) {
       const breath = running || air ? 0 : Math.sin(time / 310) * 0.018
       sprite.setPosition(body.center.x, body.bottom)
       sprite.setScale(facing * (reduced ? 1 : 1 + bend / 2), reduced ? 1 : 1 - bend + breath)
+      if (this.flat) sprite.setScale(facing * 1.18, 0.42)
       shadow.setVisible(standing).setPosition(body.center.x, body.bottom)
       torso.y = running && beat % 2 && !reduced ? -3 : 0
       tail.angle = reduced ? 0 : air ? -26 : running ? -16 + beat * 7 : Math.sin(time / 370) * 7

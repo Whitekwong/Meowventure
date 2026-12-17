@@ -16,6 +16,20 @@ const test = base.extend({
   },
 })
 
+// A landing can last less than the next locator polling interval while running.
+async function landOn(page: Page, label: string) {
+  await page.waitForFunction(name =>
+    document.querySelector('#landing')?.textContent === `橘猫已落在${name}上`,
+    label, { timeout: 5000 })
+}
+
+async function reach(page: Page, x: number, left = false) {
+  await page.waitForFunction(({ x, left }) => {
+    const pos = document.querySelector<HTMLProgressElement>('#position')!.value
+    return left ? pos <= x : pos >= x
+  }, { x, left }, { timeout: 5000 })
+}
+
 async function controls(page: Page, touch: boolean | undefined) {
   const session = await page.context().newCDPSession(page)
   const point = async (name: string, id: number) => {
@@ -26,7 +40,29 @@ async function controls(page: Page, touch: boolean | undefined) {
   }
   const right = touch ? await point('向右', 1) : null
   const jump = touch ? await point('跳跃', 2) : null
+  const left = touch ? await point('向左', 3) : null
+  const flat = touch ? await point('按住变猫饼', 4) : null
+  const punch = touch ? await point('猫猫拳', 5) : null
   return {
+    async crawl(back = false) {
+      const direction = back ? left : right
+      if (flat && direction) await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [direction, flat],
+      })
+      else await page.keyboard.down('k')
+    },
+    async stand() {
+      if (flat) await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [flat] })
+      else await page.keyboard.up('k')
+    },
+    async punch() {
+      if (punch) await page.touchscreen.tap(punch.x, punch.y)
+      else await page.keyboard.press('j')
+    },
+    async holdLeft() {
+      if (left) await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [left] })
+      else await page.keyboard.down('ArrowLeft')
+    },
     async holdRight() {
       if (right) await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [right] })
       else await page.keyboard.down('ArrowRight')
@@ -40,9 +76,9 @@ async function controls(page: Page, touch: boolean | undefined) {
         if (moving) await expect(page.getByRole('button', { name: '向右' })).toHaveClass(/pressed/)
       } else await page.keyboard.press('Space')
     },
-    async release() {
+    async release(back = false) {
       if (right) await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-      else await page.keyboard.up('ArrowRight')
+      else await page.keyboard.up(back ? 'ArrowLeft' : 'ArrowRight')
     },
   }
 }
@@ -69,22 +105,23 @@ test('按住方向连续跳上三级平台，失焦或旋转后清空输入并�
   await capture('home')
   await press('开始冒险')
   await expect(start).toBeHidden()
-  await expect(page.getByRole('heading', { name: '跳上沙发' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '向右跳上脚凳' })).toBeVisible()
   await expect(landing).toHaveText('橘猫已落在地面上')
   await capture('floor')
   const actions = await controls(page, hasTouch)
   await actions.holdRight()
-  for (const [name, asset] of [['脚凳', 'stool'], ['矮柜', 'cabinet'], ['沙发', 'sofa']] as const) {
+  for (const name of ['脚凳', '沙发', '靠垫']) {
+    if (name === '沙发') await reach(page, 590)
+    if (name === '靠垫') await reach(page, 905)
     await actions.jump(true)
-    await expect(landing).toHaveText(`橘猫已落在${name}上`)
-    await capture(asset)
+    await landOn(page, name)
   }
-  await expect(page.getByRole('heading', { name: '练习完成' })).toBeVisible()
-  await expect(page.locator('#steps .reached')).toHaveCount(3)
+  await expect(page.locator('#count')).toHaveText('2/5')
   await actions.release()
+  await capture('pillow')
   await press('重试')
   await expect(landing).toHaveText('橘猫已落在地面上')
-  await expect(page.locator('#steps .reached')).toHaveCount(0)
+  await expect(page.locator('#count')).toHaveText('0/5')
   await actions.holdRight()
 
   if (hasTouch) {
@@ -111,7 +148,7 @@ test('按住方向连续跳上三级平台，失焦或旋转后清空输入并�
   await expect(landing).toHaveText('橘猫已落在地面上')
   await actions.holdRight()
   await actions.jump(true)
-  await expect(landing).toHaveText('橘猫已落在脚凳上')
+  await landOn(page, '脚凳')
   await actions.release()
 })
 
@@ -184,7 +221,7 @@ test('竖屏首次加载、手动横屏和恢复自动旋转', async ({ page, ha
     const actions = await controls(page, hasTouch)
     await actions.holdRight()
     await actions.jump(true)
-    await expect(page.locator('#landing')).toHaveText('橘猫已落在脚凳上')
+    await landOn(page, '脚凳')
     await actions.release()
   }
 
@@ -205,7 +242,7 @@ test('切后台清空方向和排队的跳跃，恢复后可反向走下脚凳',
   const actions = await controls(page, hasTouch)
   await actions.holdRight()
   await actions.jump(true)
-  await expect(landing).toHaveText('橘猫已落在脚凳上')
+  await landOn(page, '脚凳')
 
   // Headless Chromium keeps tabs visible, so simulate the background signal.
   await page.evaluate(() => {
@@ -221,7 +258,7 @@ test('切后台清空方向和排队的跳跃，恢复后可反向走下脚凳',
   await page.keyboard.press('Space')
   await expect(resume).toBeVisible()
   await resume.click()
-  await expect(landing).toHaveText('橘猫已落在脚凳上')
+  await landOn(page, '脚凳')
   if (hasTouch) {
     const session = await page.context().newCDPSession(page)
     const box = (await page.getByRole('button', { name: '向左' }).boundingBox())!
@@ -236,4 +273,168 @@ test('切后台清空方向和排队的跳跃，恢复后可反向走下脚凳',
     await expect(landing).toHaveText('橘猫已落在地面上')
     await page.keyboard.up('a')
   }
+})
+
+test('双向钻沙发、折返收集、捣蛋、回地毯和三星通关', async ({ page, hasTouch }, info) => {
+  test.setTimeout(90000)
+  await page.goto('./')
+  await page.locator('#start').click()
+  const input = await controls(page, hasTouch)
+  const at = (x: number) => reach(page, x)
+  const jumpAt = async (x: number) => {
+    await at(x)
+    await input.jump(true)
+  }
+  const room = page.locator('#room')
+  const count = page.locator('#count')
+  const landing = page.locator('#landing')
+  await expect(landing).toHaveText('橘猫已落在地面上')
+  await input.holdRight()
+  await jumpAt(405)
+  await jumpAt(605)
+  await jumpAt(940)
+  await jumpAt(1180)
+  await at(1590)
+  await input.release()
+  await expect(page.locator('#goal')).toHaveText('地毯已点亮')
+  await expect(count).toHaveText('2/5')
+
+  await input.holdLeft()
+  await reach(page, 1455, true)
+  await expect(landing).toHaveText('橘猫已落在地面上')
+  await input.crawl(true)
+  await reach(page, 1280, true)
+  await input.stand()
+  await expect(room).toHaveClass(/flat/)
+  await reach(page, 750, true)
+  await input.release(true)
+  await expect(room).not.toHaveClass(/flat/)
+  await expect(count).toHaveText('3/5')
+  await input.holdRight()
+  await at(754)
+  await input.crawl()
+  await at(935)
+  await input.stand()
+  await input.release()
+  await expect(room).toHaveClass(/flat/)
+  await input.jump(false)
+  await expect(landing).toHaveText('橘猫已落在地面上')
+  await page.screenshot({ path: info.outputPath('flat.png') })
+  await input.holdRight()
+  await at(1480)
+  await expect(room).not.toHaveClass(/flat/)
+  await jumpAt(1740)
+  await jumpAt(1975)
+  await at(2240)
+  await input.release()
+  await expect(count).toHaveText('4/5')
+  await page.screenshot({ path: info.outputPath('table.png') })
+  await page.waitForSelector('#goal.lit', { timeout: 8000 })
+  await input.punch()
+  await expect(page.locator('#mischief')).toHaveClass(/done/)
+  await input.holdRight()
+  await jumpAt(2340)
+  await at(2790)
+  await reach(page, 1650, true)
+  await input.release()
+  await expect(count).toHaveText('4/5')
+  await expect(page.locator('#mischief')).toHaveClass(/done/)
+  await expect(landing).toHaveText('橘猫已落在地面上')
+
+  await input.holdRight()
+  for (const x of [1740, 1975, 2340, 2705, 3040, 3280]) await jumpAt(x)
+  await at(3480)
+  await input.release()
+  await expect(count).toHaveText('5/5')
+  await page.screenshot({ path: info.outputPath('dinner.png') })
+  await input.holdRight()
+  await jumpAt(3490)
+  await expect(page.locator('#result')).toBeVisible()
+  await input.release()
+  await expect(page.locator('#stars .earned')).toHaveCount(3)
+  await expect(page.locator('#title')).toContainText('移动杯架')
+  await page.screenshot({ path: info.outputPath('three-stars.png') })
+  await page.locator('#again').click()
+  await expect(count).toHaveText('0/5')
+  await expect(page.locator('#mischief')).not.toHaveClass(/done/)
+  await expect(page.locator('#result')).toBeHidden()
+})
+
+test('连续三次重试、暂停冻结和直达一星', async ({ page, hasTouch }, info) => {
+  test.setTimeout(60000)
+  await page.goto('./')
+  await page.locator('#start').click()
+  const input = await controls(page, hasTouch)
+  for (let n = 0; n < 3; n++) {
+    await input.holdRight()
+    await reach(page, 420)
+    await input.release()
+    await page.locator('#retry').click()
+    await expect(page.locator('#landing')).toHaveText('橘猫已落在地面上')
+    await expect(page.locator('#position')).toHaveJSProperty('value', 334)
+  }
+  await page.locator('#suspend').click()
+  const time = await page.locator('#time').textContent()
+  await page.waitForTimeout(1200)
+  await expect(page.locator('#time')).toHaveText(time!)
+  await page.locator('#resume').click()
+  await input.holdRight()
+  for (const x of [405, 605, 940, 1180, 1740, 1975, 2340, 2705, 3040, 3280, 3490]) {
+    await reach(page, x)
+    await input.jump(true)
+  }
+  await expect(page.locator('#result')).toBeVisible()
+  await input.release()
+  await expect(page.locator('#stars .earned')).toHaveCount(1)
+  await expect(page.locator('#title')).toContainText('捣蛋未完成')
+  await page.screenshot({ path: info.outputPath('one-star.png') })
+  await page.locator('#home-again').click()
+  await expect(page.locator('#start')).toBeVisible()
+})
+
+test('只完成一项附加目标得二星，刷新后保留纪录', async ({ page, hasTouch }, info) => {
+  test.setTimeout(60000)
+  await page.goto('./')
+  await page.locator('#start').click()
+  await expect(page.locator('#landing')).toHaveText('橘猫已落在地面上')
+  const input = await controls(page, hasTouch)
+  async function jumpAt(...points: number[]) {
+    for (const x of points) {
+      await reach(page, x)
+      await input.jump(true)
+    }
+  }
+  await input.holdRight()
+  await jumpAt(405, 605, 940, 1180)
+  if (hasTouch) {
+    await reach(page, 1600)
+    await input.release()
+    await input.holdLeft()
+    await reach(page, 1455, true)
+    await input.crawl(true)
+    await reach(page, 1260, true)
+    await input.stand()
+    await reach(page, 1100, true)
+    await input.release(true)
+    await input.holdRight()
+    await reach(page, 1480)
+  }
+  await jumpAt(1740, 1975)
+  if (!hasTouch) {
+    await reach(page, 2240)
+    await input.release()
+    await page.waitForSelector('#goal.lit', { timeout: 8000 })
+    await input.punch()
+    await expect(page.locator('#mischief')).toHaveClass(/done/)
+    await input.holdRight()
+  }
+  await jumpAt(2340, 2705, 3040, 3280, 3490)
+  await expect(page.locator('#result')).toBeVisible()
+  await input.release()
+  await expect(page.locator('#stars .earned')).toHaveCount(2)
+  await expect(page.locator('#title')).toContainText(hasTouch ? '捣蛋未完成' : '移动杯架')
+  await page.screenshot({ path: info.outputPath('two-stars.png') })
+  await page.reload()
+  await expect(page.locator('#start')).toBeVisible()
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!).lounge.bestStars)).toBe(2)
 })
