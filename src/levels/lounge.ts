@@ -2,7 +2,7 @@ import { catBody, viewport } from '../config/game.ts'
 
 type Point = { x: number; y: number }
 type Size = { width: number; height: number }
-type Platform = Point & Size & { id: string }
+type Platform = Point & Size & { id: string; label: string }
 
 // Positions use the top left corner, except for spawn (center of the cat's feet).
 export interface LevelDefinition {
@@ -12,15 +12,15 @@ export interface LevelDefinition {
   platforms: Platform[]
 }
 
-export const stool = { id: 'stool', x: 626, y: 516, width: 188, height: 88 }
-
 export const lounge = {
   id: 'lounge',
   worldBounds: viewport,
-  spawn: { x: 440, y: 604 },
+  spawn: { x: 334, y: 604 },
   platforms: [
-    { id: 'floor', x: 0, y: 604, width: viewport.width, height: 116 },
-    stool,
+    { id: 'floor', label: '地面', x: 0, y: 604, width: viewport.width, height: 116 },
+    { id: 'stool', label: '脚凳', x: 460, y: 516, width: 188, height: 88 },
+    { id: 'cabinet', label: '矮柜', x: 688, y: 432, width: 184, height: 172 },
+    { id: 'sofa', label: '沙发', x: 912, y: 348, width: 368, height: 256 },
   ],
 } satisfies LevelDefinition
 

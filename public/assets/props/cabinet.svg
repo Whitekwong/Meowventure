@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="172" viewBox="0 0 184 172" stroke="#623927" stroke-width="4" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="oak" x2=".2" y2="1">
+      <stop stop-color="#ffdc91"/><stop offset="1" stop-color="#de8846"/>
+    </linearGradient>
+    <g id="drawer">
+      <rect width="144" height="49" rx="9" fill="url(#oak)" stroke-width="3"/>
+      <path d="M10 6H134" stroke="#ffedac" stroke-linecap="round" stroke-width="3"/>
+      <path d="M12 33Q38 27 54 32M95 15Q106 12 130 16M19 38H36" stroke="#d68442" stroke-width="2" fill="none"/>
+      <ellipse cx="74" cy="30" rx="11" ry="8" stroke="none" fill="#974321" opacity=".43"/>
+      <circle cx="72" cy="24" r="9" stroke-width="3" fill="#25877e"/>
+      <path d="M68 22l4 -3" stroke="#bce7c3" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path d="M16 132L14 169H32L41 132M140 132L151 169H170L166 132" fill="#bb673b"/>
+  <rect x="9" y="9" width="166" height="136" rx="9" fill="#b8683b"/>
+  <use href="#drawer" x="20" y="28"/><use href="#drawer" x="20" y="83"/>
+  <rect x="2" y="2" width="180" height="19" rx="7" fill="url(#oak)"/>
+  <path d="M10 7H171" stroke="#ffefb8" stroke-width="3" stroke-linecap="round"/>
+</svg>

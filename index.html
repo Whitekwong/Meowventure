@@ -58,19 +58,48 @@
           开始冒险
         </button>
       </section>
-      <section id="room" hidden aria-label="客厅测试场景">
+      <section id="room" hidden aria-label="客厅跳跃练习">
         <div class="toolbar">
           <button id="back" aria-label="返回首页">
             <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 15Q1 14 3 12L14 3Q16 1 18 3L29 12Q32 15 29 16H27V26Q27 29 24 29H19V19H13V29H8Q5 29 5 26V16H3Z"/></svg>
           </button>
-          <h2>客厅 · 测试场景</h2>
-          <button id="drop" class="primary">
-            <svg viewBox="0 0 32 32" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-              <path fill="none" d="M16 4V20M8 13L16 21L24 13M5 28H27"/>
+          <h2>
+            <span id="goal">跳上沙发</span>
+            <span id="steps" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><use href="#paw"/></svg>
+              <svg viewBox="0 0 32 32"><use href="#paw"/></svg>
+              <svg viewBox="0 0 32 32"><use href="#paw"/></svg>
+            </span>
+          </h2>
+          <button id="retry" class="primary">
+            <svg viewBox="0 0 32 32" aria-hidden="true" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+              <path fill="none" d="M5 13A11.5 11.5 0 1 1 8 24M4 4V14H14"/>
             </svg>
-            切换落点
+            重试
           </button>
         </div>
+        <div id="pad">
+          <button data-action="left" aria-label="向左">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 4Q25 1 21 3L5 14Q3 16 5 18L21 29Q25 31 24 28Z"/></svg>
+          </button>
+          <button data-action="right" aria-label="向右">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4Q7 1 11 3L27 14Q29 16 27 18L11 29Q7 31 8 28Z"/></svg>
+          </button>
+          <button class="primary" data-action="jump" aria-label="跳跃">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M4 16L16 4L28 16H21V23H11V16Z"/><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M11 29H21"/></svg>
+          </button>
+        </div>
+        <div id="keys"><kbd>←</kbd><kbd>→</kbd> 移动 <kbd>空格</kbd> 跳跃</div>
+        <svg width="0" height="0" aria-hidden="true">
+          <defs>
+            <g id="paw">
+              <ellipse cx="5" cy="12" rx="3" ry="4.5" transform="rotate(-25 5 12)"/>
+              <ellipse cx="12" cy="6" rx="3" ry="4.5"/><ellipse cx="20" cy="6" rx="3" ry="4.5"/>
+              <ellipse cx="27" cy="12" rx="3" ry="4.5" transform="rotate(25 27 12)"/>
+              <path d="M7 22Q16 5 25 22C31 32 22 29 16 28C10 29 1 32 7 22"/>
+            </g>
+          </defs>
+        </svg>
         <span class="sr-only" role="status" id="landing"></span>
         <div id="pause" hidden><button class="primary" id="resume">继续游戏</button></div>
       </section>
