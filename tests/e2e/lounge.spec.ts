@@ -521,8 +521,13 @@ for (const complete of [false, true]) {
     await jumpAt(865)
     await landOn(page, '第二只餐盘')
     if (complete) {
-      // Don't wait for screenshot encoding while the plate carries us past the fish.
-      await stopAt(1110)
+      // Recheck alignment after releasing the controls. The plate keeps moving
+      // during touch dispatch and will bring us back under the fish if we overshot.
+      await stopAt(1100)
+      await page.waitForFunction(() => {
+        const x = document.querySelector<HTMLProgressElement>('#position')!.value
+        return Math.abs(x - 1134) <= 36
+      }, undefined, { timeout: 4000 })
       await input.jump(false)
       await snap('plates')
       await expect(count).toHaveText('3/5')
@@ -565,14 +570,16 @@ for (const complete of [false, true]) {
     await input.release()
     await expect(page.locator('#stars .earned')).toHaveCount(complete ? 3 : 1)
     await expect(page.locator('#title')).toContainText(complete ? '面粉小画家' : '捣蛋未完成')
-    await expect(page.locator('#next')).toBeHidden()
+    await expect(page.locator('#next')).toHaveText('下一关 · 阳台')
     await snap(complete ? 'kitchen-three' : 'kitchen-one')
-    await press('#again')
+    await press(complete ? '#again' : '#next')
+    if (!complete) await expect(page.locator('#room')).toHaveAttribute('aria-label', '第三关 · 阳台晾猫日')
     await landOn(page, '地面')
     await expect(count).toHaveText('0/5')
     await expect(page.locator('#mischief')).not.toHaveClass(/done/)
     await page.reload()
     await expect(page.locator('#kitchen')).toBeVisible()
+    await expect(page.locator('#balcony')).toBeVisible()
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!))).toMatchObject({
       lounge: { bestStars: 2, bestTimeMs: 14000 }, kitchen: { bestStars: complete ? 3 : 1 },
     })
@@ -662,3 +669,125 @@ test('切换猫猫分别起名，刷新、重试和回首页后仍保留', async
   await expect(page.locator('#landing')).toHaveText('英短蓝猫已落在地面上')
   await page.screenshot({ path: info.outputPath('british.png') })
 })
+
+for (const complete of [false, true]) {
+  test('阳台晾猫日 · ' + (complete ? '三袜入盆、回档和三星' : '升降衣架、暂停和普通通关'), async ({ page, hasTouch }, info) => {
+    test.setTimeout(65000)
+    const press = async (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
+    const snap = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') })
+    await page.goto('./?level=3')
+    await expect(page.locator('#balcony')).toBeVisible()
+    await expect(page.locator('#kitchen')).toBeHidden()
+    await press('#balcony')
+    await landOn(page, '地面')
+    await snap('balcony')
+    const input = await controls(page, hasTouch)
+    const count = page.locator('#count')
+    const socks = page.locator('#socks')
+    const cue = async (message: string) => page.waitForFunction(text =>
+      document.querySelector('#goal')!.textContent === text, message, { timeout: 6500 })
+    const jumpAt = async (...xs: number[]) => {
+      for (const x of xs) {
+        await reach(page, x)
+        await input.jump(true)
+      }
+    }
+    const stopAt = async (x: number) => {
+      await reach(page, x)
+      await input.release()
+    }
+    const leap = async (position: number) => {
+      await stopAt(position)
+      await cue('现在向右跳！')
+      await input.holdRight()
+      await input.jump(true)
+    }
+    const punch = async (n: number) => {
+      await cue(n === 3 ? '向左出拳！' : '向右出拳！')
+      await input.punch()
+      await expect(socks).toHaveText('袜子 ' + n + '/3')
+    }
+    await input.holdRight()
+    await jumpAt(340, 570)
+    await landOn(page, '蓝衣架')
+    await leap(866)
+    await stopAt(1110)
+    await landOn(page, '黄衣架')
+    await snap('lifts')
+    if (complete) {
+      await cue('原地跳拿鱼干！')
+      await input.jump(false)
+      await expect(count).toHaveText('2/5')
+      await landOn(page, '黄衣架')
+    } else {
+      await press('#suspend')
+      const time = await page.locator('#time').textContent()
+      await page.waitForTimeout(1100)
+      await expect(page.locator('#time')).toHaveText(time!)
+      await press('#resume')
+    }
+    await input.holdRight()
+    await jumpAt(1180)
+    await stopAt(1490)
+    await cue('地毯已点亮')
+    const cross = async (collect: boolean) => {
+      await input.holdRight()
+      await jumpAt(1590, 1810)
+      if (collect) {
+        await stopAt(2010)
+        await snap('socks')
+        await punch(1)
+        await input.holdRight()
+      }
+      await leap(2110)
+      await stopAt(2300)
+      await landOn(page, '花盆上方的衣架')
+      if (collect) await punch(2)
+      await input.holdRight()
+      await jumpAt(2380)
+      await stopAt(2690)
+      await landOn(page, '右花架')
+      if (collect) {
+        await input.holdLeft()
+        await reach(page, 2645, true)
+        await input.release(true)
+        await punch(3)
+        await snap('pot')
+      }
+      await input.holdRight()
+    }
+    await cross(complete)
+    if (complete) {
+      await reach(page, 3030)
+      await reach(page, 1480, true)
+      await input.release()
+      await landOn(page, '地面')
+      await expect(count).toHaveText('4/5')
+      await expect(socks).toHaveText('袜子 3/3')
+      await expect(page.locator('#mischief')).toHaveClass(/done/)
+      await cross(false)
+    }
+    await jumpAt(2970)
+    await landOn(page, '绿衣架')
+    await leap(3250)
+    await stopAt(3490)
+    await landOn(page, '红衣架')
+    if (complete) await expect(count).toHaveText('5/5')
+    await snap('window')
+    await input.holdRight()
+    await jumpAt(3540)
+    await expect(page.locator('#result')).toBeVisible()
+    await input.release()
+    await expect(page.locator('#stars .earned')).toHaveCount(complete ? 3 : 1)
+    await expect(page.locator('#title')).toContainText(complete ? '袜子种植家' : '捣蛋未完成')
+    await expect(page.locator('#next')).toBeHidden()
+    await snap(complete ? 'balcony-three' : 'balcony-one')
+    await press('#again')
+    await landOn(page, '地面')
+    await expect(socks).toHaveText('袜子 0/3')
+    await expect(count).toHaveText('0/5')
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!))).toMatchObject({
+      version: 1, balcony: { bestStars: complete ? 3 : 1 },
+    })
+  })
+}

@@ -3,11 +3,10 @@ import { catBody, viewport } from '../config/game.ts'
 export type Point = { x: number; y: number }
 type Size = { width: number; height: number }
 type Item = Point & { id: string }
-type Platform = Item & Size & { label: string; art?: string; slide?: { range: number; speed: number } }
+type Platform = Item & Size & { label: string; art?: string; slide?: { axis?: 'y'; range: number; speed: number } }
 
 // Platform positions are top-left, fish are centered and other points are feet.
-export interface LevelDefinition {
-  id: 'lounge' | 'kitchen'
+interface RoomLayout {
   chapter: string
   title: string
   worldBounds: Size
@@ -18,11 +17,22 @@ export interface LevelDefinition {
   goal: Item
   water: Item & { width: number; timing?: { off: number; warning: number; on: number } }
   sink?: Item & { width: number }
+}
+
+export interface BalconyLevel extends RoomLayout {
+  id: 'balcony'
+  socks: (Item & { facing: 1 | -1 })[]
+}
+
+export interface RobotLevel extends RoomLayout {
+  id: 'lounge' | 'kitchen'
   prankItem: Item
   robot: { left: number; right: number; target: number; y: number }
 }
 
-export const lounge: LevelDefinition = {
+export type LevelDefinition = RobotLevel | BalconyLevel
+
+export const lounge: RobotLevel = {
   id: 'lounge',
   chapter: '第一关 · 沙发底下有什么',
   title: '移动杯架',
@@ -57,39 +67,47 @@ export const lounge: LevelDefinition = {
 
 export function blockedAbove(point: Point, platforms: Platform[]) {
   const half = catBody.width / 2
-  return platforms.some(p => p.x < point.x + half && p.x + p.width > point.x - half &&
+  return platforms.some(p => !p.slide && p.x < point.x + half && p.x + p.width > point.x - half &&
     p.y < point.y && p.y + p.height > point.y - catBody.height)
 }
 
 export function validateLevel(level: LevelDefinition) {
-  const { id, worldBounds, spawn, platforms, fish, goal, checkpoint, water, prankItem, robot } = level
+  const { id, worldBounds, spawn, platforms, fish, goal, checkpoint, water } = level
   const { width, height } = worldBounds
   const positive = (n: number) => Number.isFinite(n) && n > 0
   if (!id.trim() || !positive(width) || !positive(height)) throw new Error('Invalid level bounds or ID')
 
+  const props = level.id === 'balcony' ? level.socks : [level.prankItem]
   const ids = new Set<string>()
-  for (const p of [...platforms, ...fish, goal, checkpoint, water, prankItem, ...(level.sink ? [level.sink] : [])]) {
+  for (const p of [...platforms, ...fish, goal, checkpoint, water, ...props, ...(level.sink ? [level.sink] : [])]) {
     if (!p.id.trim() || ids.has(p.id)) throw new Error('Invalid or duplicate object ID')
     ids.add(p.id)
     if (!(p.x >= 0 && p.x < width && p.y >= 0 && p.y < height)) throw new Error(`Item outside bounds: ${p.id}`)
   }
   for (const p of platforms) {
+    const vertical = p.slide?.axis === 'y'
+    const start = vertical ? p.y : p.x
+    const end = vertical ? height - p.height : width - p.width
     if (p.slide && (!positive(p.slide.range) || !positive(Math.abs(p.slide.speed)) ||
-      p.x < p.slide.range || p.x + p.width + p.slide.range > width)) throw new Error('Invalid slide')
+      start < p.slide.range || start + p.slide.range > end)) throw new Error('Invalid slide')
     if (!(positive(p.width) && positive(p.height) && p.x + p.width <= width && p.y + p.height <= height)) {
       throw new Error(`Platform outside bounds: ${p.id}`)
     }
   }
-  if (!(positive(water.width) && water.x + water.width <= width && prankItem.x < robot.left &&
-    robot.left <= robot.target && robot.target < robot.right && robot.right < width &&
-    robot.y > prankItem.y && robot.y < height)) throw new Error('Invalid hazard or robot bounds')
-
+  if (!positive(water.width) || water.x + water.width > width) throw new Error('Invalid hazard')
+  if (level.id === 'balcony') {
+    if (level.socks.length !== 3 || !platforms.some(p => p.id === 'pot')) throw new Error('Invalid laundry')
+  } else {
+    const { robot, prankItem } = level
+    if (!(prankItem.x < robot.left && robot.left <= robot.target && robot.target < robot.right &&
+      robot.right < width && robot.y > prankItem.y && robot.y < height)) throw new Error('Invalid robot bounds')
+  }
   if (level.sink && (!positive(level.sink.width) || level.sink.x + level.sink.width > width)) {
     throw new Error('Invalid sink')
   }
   if (water.timing && !Object.values(water.timing).every(positive)) throw new Error('Invalid water timing')
 
-  for (const point of [spawn, checkpoint, goal, prankItem]) {
+  for (const point of [spawn, checkpoint, goal, ...(level.id === 'balcony' ? [] : [level.prankItem])]) {
     const half = catBody.width / 2
     const supported = platforms.some(p => !p.slide && p.y === point.y && p.x <= point.x - half &&
       p.x + p.width >= point.x + half)

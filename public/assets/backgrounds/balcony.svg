@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2560" height="720" viewBox="0 0 2560 720">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#77cee1"/><stop offset=".52" stop-color="#ffeebd"/><stop offset="1" stop-color="#ffb886"/>
+    </linearGradient>
+    <radialGradient id="light"><stop stop-color="#fffde1"/><stop offset="1" stop-color="#fff5a6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="planks" x2="0" y2="1"><stop stop-color="#e5a475"/><stop offset=".25" stop-color="#ffdb97"/><stop offset="1" stop-color="#e99766"/></linearGradient>
+    <linearGradient id="vine" x2=".5" y2="1"><stop stop-color="#c8dc76"/><stop offset="1" stop-color="#478d76"/></linearGradient>
+    <pattern id="awn" width="188" height="80" patternUnits="userSpaceOnUse">
+      <path fill="#d97659" d="M0 0H188V27Q141 81 94 36Q47 98 0 49Z"/>
+      <path fill="#ffac79" d="M0 0H94V31Q47 92 0 42Z"/>
+      <path fill="#fff1be" d="M94 0H188V21Q141 74 94 31Z"/>
+      <path fill="none" stroke="#ffe5aa" stroke-width="4" d="M4 34Q47 78 90 25"/>
+    </pattern>
+    <pattern id="rail" width="118" height="230" patternUnits="userSpaceOnUse" y="380">
+      <path d="M3 0V230" stroke="#719b8f" stroke-width="18"/><path d="M3 0V230" stroke="#b1d5ba" stroke-width="6"/>
+      <path d="M10 66Q60 -4 110 66M10 75Q60 145 110 75" stroke="#8bb4a2" stroke-width="5" fill="none"/>
+      <circle cx="60" cy="70" r="10" fill="#83a398"/>
+    </pattern>
+    <g id="cloud" fill="#fffae4">
+      <path d="M0 60 Q10 45 59 44Q72 16 108 35C129 -23 226 -16 232 30Q263 8 293 42Q332 43 336 59Z"/>
+      <path d="M247 71h112m-282 0h91" stroke="#fff9ea" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <pattern id="windows" width="52" height="64" patternUnits="userSpaceOnUse">
+      <rect x="13" y="10" width="26" height="34" rx="5" fill="#a2a5ab"/>
+      <path d="M26 10V44M11 24H41M8 44H44" stroke="#fff4cc" stroke-width="4"/>
+    </pattern>
+    <g id="house">
+      <rect width="208" height="296" fill="currentColor"/>
+      <rect width="208" height="296" fill="url(#windows)"/>
+      <path fill="#cb907a" d="M-10 4L28 -68H179L218 4Z"/>
+      <path fill="#f7c292" d="M-9 -2L28 -68H179L184 -54H31Z"/>
+      <path fill="#ce9277" d="M143 -38V-96H167V-38Z"/><path fill="#ffdb9f" d="M139 -101H171V-90H139Z"/>
+      <path fill="#ffdfae" d="M42 -6V-38L70 -61L98 -38V-6Z"/><circle fill="#9ea7a9" cx="70" cy="-30" r="12"/>
+    </g>
+    <g id="block">
+      <use xlink:href="#house" x="0" y="34" color="#ffd8a2"/>
+      <use xlink:href="#house" x="216" y="101" color="#f9b98f"/>
+      <use xlink:href="#house" x="419" y="-9" color="#fff1c5"/>
+      <use xlink:href="#house" x="630" y="75" color="#ffc29b"/>
+    </g>
+    <path id="leaf" d="M0 0Q-56 -42 -24 -114Q31 -72 0 0" fill="url(#vine)" stroke="#67915e" stroke-width="2"/>
+    <g id="plant">
+      <use xlink:href="#leaf" transform="rotate(-50)"/><use xlink:href="#leaf" transform="rotate(-20) scale(1.4)"/>
+      <use xlink:href="#leaf" transform="rotate(24) scale(1.5)"/><use xlink:href="#leaf" transform="rotate(74) scale(1.2)"/>
+      <use xlink:href="#leaf" transform="rotate(47)"/><use xlink:href="#leaf" transform="rotate(-2)"/>
+      <path fill="#cb7758" d="M-74 0H74L55 108H-55Z"/><path fill="#f9a068" d="M-55 0H74L55 98H-38Z"/>
+      <rect x="-80" y="-10" width="160" height="27" rx="9" fill="#f5b474" stroke="#c88155" stroke-width="4"/>
+    </g>
+    <g id="daisy">
+      <path d="M0 0C-40 -55 42 -55 0 0C55 -40 55 42 0 0C40 55 -42 55 0 0C-55 40 -55 -42 0 0" fill="#fffad4"/>
+      <circle r="13" fill="#ffb243"/>
+    </g>
+    <g id="flowers">
+      <use xlink:href="#plant"/>
+      <use xlink:href="#daisy" transform="translate(-49 -107) scale(.68)"/>
+      <use xlink:href="#daisy" transform="translate(20 -137) rotate(30) scale(.85)"/>
+      <use xlink:href="#daisy" transform="translate(69 -60) scale(.58)"/>
+    </g>
+    <path id="bird" d="M0 0Q21 -3 32 14Q35 -6 64 -9Q39 0 34 22Q23 5 0 0" fill="#957f89"/>
+    <pattern id="floor" width="430" height="120" y="600" patternUnits="userSpaceOnUse">
+      <path d="M0 1H430M0 49H430M0 110H430M80 0L65 49M300 49L296 110" stroke="#b66950" stroke-width="4"/>
+      <path d="M0 5H430M0 54H430M0 115H430M99 24h78m-12 6h64M340 90h33" stroke="#fff3bf" stroke-width="4"/>
+    </pattern>
+  </defs>
+  <rect width="2560" height="720" fill="url(#sky)"/>
+  <circle cx="530" cy="161" r="380" fill="url(#light)"/><circle cx="530" cy="161" r="69" fill="#fffddc"/>
+  <g opacity=".84">
+    <use xlink:href="#cloud" x="12" y="155"/><use xlink:href="#cloud" transform="translate(428 190) scale(.7)"/>
+    <use xlink:href="#cloud" x="868" y="123"/><use xlink:href="#cloud" transform="translate(1370 190) scale(.6)"/>
+    <use xlink:href="#cloud" x="1660" y="112"/><use xlink:href="#cloud" transform="translate(2150 155) scale(1.32)"/>
+  </g>
+  <g opacity=".68">
+    <use xlink:href="#bird" transform="translate(368 132) scale(.65)"/>
+    <use xlink:href="#bird" transform="translate(410 109) scale(.4)"/>
+    <use xlink:href="#bird" x="1270" y="179"/><use xlink:href="#bird" transform="translate(1344 142) scale(.5)"/>
+    <use xlink:href="#bird" x="2070" y="158"/>
+  </g>
+  <path fill="#a9c8be" d="M0 310Q165 197 380 320T787 310T1108 300T1480 313T1950 290T2560 309V630H0"/>
+  <g opacity=".51" transform="translate(0 314)">
+    <use xlink:href="#block"/><use xlink:href="#block" x="843" y="29"/><use xlink:href="#block" x="1686" y="-9"/><use xlink:href="#house" x="2529"/>
+  </g>
+  <path d="M0 504Q32 443 81 458Q161 374 261 489Q331 398 427 497Q509 431 591 502Q706 401 768 497Q819 430 951 471Q1059 411 1143 502Q1199 412 1322 486Q1414 409 1507 486Q1619 438 1685 494Q1725 396 1889 481Q1964 428 2015 490Q2103 389 2191 462Q2275 414 2373 481Q2459 393 2560 450V620H0" fill="#b9cd86"/>
+  <rect y="392" width="2560" height="204" fill="url(#rail)" opacity=".8"/>
+  <path d="M0 378H2560V401H0" fill="#6c9689"/><path d="M0 378H2560V391H0" fill="#aed1a9"/>
+  <path d="M0 378H2560" stroke="#fff2bf" stroke-width="6"/>
+  <path d="M0 564H2560V610H0" fill="#86a890"/><path d="M0 569H2560" stroke="#eeedbd" stroke-width="7"/>
+  <rect y="585" width="2560" height="135" fill="url(#planks)"/>
+  <rect y="600" width="2560" height="120" fill="url(#floor)" opacity=".57"/>
+  <g opacity=".9">
+    <use xlink:href="#plant" transform="translate(25 438) scale(1.5)"/>
+    <use xlink:href="#flowers" transform="translate(150 520) scale(.75)"/>
+    <use xlink:href="#flowers" transform="translate(935 507) scale(.85)"/>
+    <use xlink:href="#plant" transform="translate(1040 536) scale(.59)"/>
+    <use xlink:href="#plant" transform="translate(1432 512) scale(.8)"/>
+    <use xlink:href="#flowers" transform="translate(1870 501) scale(.95)"/>
+    <use xlink:href="#plant" transform="translate(2510 436) scale(1.6)"/>
+    <use xlink:href="#flowers" transform="translate(2370 514) scale(.8)"/>
+  </g>
+  <rect width="2560" height="80" fill="url(#awn)"/>
+  <path fill="#fff5bf" opacity=".16" d="M555 0H699L221 720H0ZM751 0H790L358 720H306ZM1638 0H1834L1507 720H1241ZM1972 0H2056L1757 720H1648"/>
+</svg>

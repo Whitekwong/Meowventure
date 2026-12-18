@@ -1,5 +1,5 @@
 import { actions, cupMotion as motion } from '../config/game'
-import { lounge, type LevelDefinition, type Point } from '../levels/lounge'
+import { lounge, type RobotLevel, type Point } from '../levels/lounge'
 
 type Phase = 'ready' | 'flying' | 'missed' | 'caught'
 
@@ -7,7 +7,7 @@ export class Prank {
   phase: Phase = 'ready'
   robotX: number
 
-  constructor(private readonly level: LevelDefinition = lounge) {
+  constructor(private readonly level: RobotLevel = lounge) {
     this.robotX = level.robot.right
   }
   private direction = -1

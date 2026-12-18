@@ -1,5 +1,5 @@
 import type { Scene } from 'phaser'
-import type { LevelDefinition } from '../levels/lounge'
+import type { RobotLevel } from '../levels/lounge'
 import { reduced } from '../systems/feedback'
 import type { RunState } from '../systems/run'
 import { waterPhase } from '../systems/water'
@@ -10,7 +10,7 @@ const frames: Record<string, [number, number, number, number]> = {
   sink: [150, 180, 662, 94],
 }
 
-export function drawKitchen(scene: Scene, level: LevelDefinition) {
+export function drawKitchen(scene: Scene, level: RobotLevel) {
   const { sink, water, robot } = level
   const texture = scene.textures.get('cookware')
   for (const [name, frame] of Object.entries(frames)) {
@@ -45,6 +45,7 @@ export function drawKitchen(scene: Scene, level: LevelDefinition) {
     const phase = waterPhase(water, run.elapsedMs)
     stream.setVisible(phase === 'on')
     flash.setVisible(phase === 'warning').setAlpha(reduced ? 1 : 0.72 + 0.28 * Math.cos(run.elapsedMs / 88))
+    if (!('robotX' in run.prank)) return
     const { pose, flourProgress: t, robotX } = run.prank
     sack.setPosition(pose.x, pose.y).setAngle(pose.angle)
     cloud.setVisible(t > 0).setPosition(pose.x + 90 + 45 * t, pose.y + 145 * t * t)
