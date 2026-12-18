@@ -38,7 +38,15 @@ export const musicMix = {
   stopFadeSec: 0.03,
 }
 
-export const trackFiles: Partial<Record<TrackId, string>> = {}
+export const trackFiles: Partial<Record<TrackId, string>> = {
+  home: './assets/audio/home.m4a',
+  lounge: './assets/audio/lounge.m4a',
+  kitchen: './assets/audio/kitchen.m4a',
+  balcony: './assets/audio/balcony.m4a',
+  garden: './assets/audio/garden.m4a',
+  store: './assets/audio/store.m4a',
+  ending: './assets/audio/ending.m4a',
+}
 
 const semitones: Record<string, number> = {
   C: 0,

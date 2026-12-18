@@ -1,5 +1,7 @@
+import { existsSync, statSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { midiToHz, musicMix, noteToMidi, tracks, validateTrack, validateTracks } from '../../src/config/music'
+import { midiToHz, musicMix, noteToMidi, trackFiles, tracks, validateTrack, validateTracks } from '../../src/config/music'
 import { MusicPlayer } from '../../src/systems/music'
 
 function createFakeAudio(initialState: AudioContextState = 'running') {
@@ -290,4 +292,16 @@ it('采样模式支持缓存、断点续播、切歌防串音，并在加载失�
   await Promise.resolve()
   expect(audio.oscStarts.length).toBeGreaterThan(beforeSynth)
   player.dispose()
+})
+
+it('静态音频映射覆盖全部七个场景且本地音频文件存在', () => {
+  const ids = Object.keys(tracks) as Array<keyof typeof tracks>
+  expect(Object.keys(trackFiles).sort()).toEqual([...ids].sort())
+  for (const id of ids) {
+    const rel = trackFiles[id]!
+    expect(rel.startsWith('./assets/audio/')).toBe(true)
+    const filePath = resolve(process.cwd(), 'public', rel.slice(2))
+    expect(existsSync(filePath)).toBe(true)
+    expect(statSync(filePath).size).toBeGreaterThan(100_000)
+  }
 })

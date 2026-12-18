@@ -106,8 +106,9 @@ export class Home extends Scene {
       !store.hidden ? store : !garden.hidden ? garden : balcony
     for (const button of [balcony, garden, store]) button.classList.toggle('primary', button === featured)
     kitchen.hidden = !kitchenUnlocked()
-    const enter = (id: string) => {
+    const enter = (id: 'lounge' | 'kitchen' | 'balcony' | 'garden' | 'store') => {
       name.blur()
+      setMusic(id)
       unlockSound()
       play('start')
       this.scene.start(id, { cat: profile.selected, name: profile.name || profile.selected.label })

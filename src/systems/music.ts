@@ -38,6 +38,7 @@ export class MusicPlayer {
   private activeSample?: ActiveSample
   private sampleTrackId?: TrackId
   private sampleOffsetSec = 0
+  private sampleReadyAt = 0
 
   constructor(
     private readonly files: Partial<Record<TrackId, string>> = trackFiles,
@@ -59,6 +60,7 @@ export class MusicPlayer {
       this.nextStep = 0
       this.sampleTrackId = undefined
       this.sampleOffsetSec = 0
+      this.sampleReadyAt = 0
       this.stopPlayback()
       return
     }
@@ -73,7 +75,9 @@ export class MusicPlayer {
     this.nextStep = 0
     this.sampleTrackId = id
     this.sampleOffsetSec = 0
-    this.sync(options?.delaySec ?? 0)
+    const delaySec = options?.delaySec ?? 0
+    this.sampleReadyAt = delaySec > 0 && this.context ? this.context.currentTime + delaySec : 0
+    this.sync(delaySec)
   }
 
   setMuted(value: boolean) {
@@ -155,6 +159,7 @@ export class MusicPlayer {
     this.track = undefined
     this.sampleTrackId = undefined
     this.sampleOffsetSec = 0
+    this.sampleReadyAt = 0
   }
 
   private applyDucking() {
@@ -257,7 +262,9 @@ export class MusicPlayer {
     const bus = this.sampleBus
     if (!context || !bus) return
     this.stopSample(true)
-    const startAt = context.currentTime + Math.max(0.02, delaySec)
+    const waitSec = Math.max(0.02, delaySec, this.sampleReadyAt - context.currentTime)
+    this.sampleReadyAt = 0
+    const startAt = context.currentTime + waitSec
     const offset = buffer.duration > 0 && this.sampleTrackId === trackId
       ? this.sampleOffsetSec % buffer.duration
       : 0
