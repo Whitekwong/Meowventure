@@ -14,3 +14,4 @@
 | backgrounds/balcony.svg、props/balcony.svg、src/entities/balcony.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 全景背景含遮阳篷、屋顶、花草与栏杆。图集包含藤篮、花架、花盆、衣架、毛巾、袜子和提示箭头。吊绳、夹子和水池由 Phaser 绘制 |
 | backgrounds/garden.svg、props/garden.svg、src/entities/garden.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 苹果树、花园小屋与栅栏组成全景背景。图集包含纸箱、黄狗身体与尾巴和腿、毛线球、树桩和野餐桌。Phaser 绘制跑道、视线与倒计时 |
 | backgrounds/store.svg、props/store.svg、src/entities/store.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 月夜街景、冷柜、货架、收银机和玻璃门。用 Phaser 绘制感应灯、扫描光和小票。结尾复用客厅背景、当前猫猫和罐头图集，新增纸箱与猫碗 |
+| src/config/music.ts、src/systems/music.ts | 本项目原创 Web Audio 合成配乐，并预留静态音频文件（Flow Music 生成）优先播放与降级机制 | 包含首页、五关和猫碗结局共七首纯器乐循环曲目，未配置音频文件或加载失败时自动回退至 Web Audio 多声部实时合成 |

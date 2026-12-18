@@ -1,4 +1,4 @@
-import { unlockSound, play } from '../systems/feedback'
+import { play, resumeMusic, setMusic, setMusicDucked, unlockSound } from '../systems/feedback'
 import { balconyUnlocked, gardenUnlocked, kitchenUnlocked, storeUnlocked } from '../systems/run'
 import { Scene, Scenes } from 'phaser'
 import { cats, nameLimit } from '../config/cats'
@@ -48,6 +48,9 @@ export class Home extends Scene {
     const counter = home.querySelector<HTMLElement>('#name-count')!
     const start = home.querySelector<HTMLButtonElement>('#start')!
     const { profile } = this
+    setMusicDucked(false)
+    setMusic('home')
+    resumeMusic()
     this.add.image(0, 0, 'home').setOrigin(0).setDisplaySize(this.scale.width, this.scale.height)
     document.querySelector<HTMLElement>('#loading')!.hidden = true
 
@@ -64,6 +67,7 @@ export class Home extends Scene {
       radio.value = cat.id
       radio.checked = cat === profile.selected
       radio.onchange = () => {
+        unlockSound()
         profile.select(cat)
         showName()
       }

@@ -1,7 +1,15 @@
+import { musicMix, type TrackId } from '../config/music'
+import { MusicPlayer } from './music'
+
 // One audio graph for the page. Only create/resume it inside a user gesture.
 let context: AudioContext | undefined
 let output: GainNode | undefined
+let synthFilter: BiquadFilterNode | undefined
+let synthBus: GainNode | undefined
+let sampleBus: GainNode | undefined
 let muted = false
+let lifecycleBound = false
+const music = new MusicPlayer()
 export let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const notes = {
@@ -16,9 +24,45 @@ export function unlockSound() {
       context = new AudioContext()
       output = context.createGain()
       output.connect(context.destination)
+
+      synthFilter = context.createBiquadFilter()
+      synthFilter.type = 'lowpass'
+      synthFilter.frequency.value = musicMix.lowpassHz
+      synthFilter.Q.value = musicMix.lowpassQ
+      synthFilter.connect(output)
+
+      synthBus = context.createGain()
+      synthBus.gain.value = musicMix.masterGain
+      synthBus.connect(synthFilter)
+
+      sampleBus = context.createGain()
+      sampleBus.gain.value = musicMix.sampleGain
+      sampleBus.connect(output)
+
+      music.attach(context, synthBus, sampleBus)
     }
-    if (context.state === 'suspended') void context.resume().catch(() => {})
+    if (context.state !== 'running') {
+      void context.resume().then(() => music.sync()).catch(() => {})
+    } else {
+      music.sync()
+    }
   } catch { /* The game remains playable without audio. */ }
+}
+
+export function setMusic(track: TrackId | null, options?: { delaySec?: number }) {
+  music.setTrack(track, options)
+}
+
+export function pauseMusic() {
+  music.setPaused(true)
+}
+
+export function resumeMusic() {
+  music.setPaused(false)
+}
+
+export function setMusicDucked(ducked: boolean) {
+  music.setDucked(ducked)
 }
 
 export function play(cue: keyof typeof notes) {
@@ -49,13 +93,22 @@ export function bindFeedback() {
   sound.forEach(b => b.onclick = () => {
     muted = !muted
     if (output) output.gain.value = muted ? 0 : 1
-    unlockSound()
-    play('fish')
+    music.setMuted(muted)
+    if (!muted) {
+      unlockSound()
+      play('fish')
+    }
     sync()
   })
   motion.forEach(b => b.onclick = () => {
     reduced = !reduced
     sync()
   })
+  if (!lifecycleBound) {
+    lifecycleBound = true
+    document.addEventListener('visibilitychange', () => music.setHidden(document.hidden))
+    window.addEventListener('pagehide', () => music.setHidden(true))
+    window.addEventListener('pageshow', () => music.setHidden(document.hidden))
+  }
   sync()
 }

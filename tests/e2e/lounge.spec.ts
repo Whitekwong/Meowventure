@@ -1071,3 +1071,71 @@ test('夜间便利店 · 五关解锁后小屏手动横屏仍能选关', async (
   await landOn(page, '地面')
   await expect(page.locator('#room')).toHaveAttribute('aria-label', '第五关 · 夜间便利店')
 })
+
+test('背景音乐按手势解锁循环，并在暂停、静音和返回首页时正确启停', async ({ page, hasTouch }, info) => {
+  const press = async (selector: string) => {
+    const button = page.locator(selector)
+    if (hasTouch) await button.tap()
+    else await button.click()
+  }
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (when) {
+      const root = document.documentElement
+      root.dataset.notes = String(Number(root.dataset.notes ?? 0) + 1)
+      start.call(this, when)
+    }
+  })
+  await page.goto('./')
+  const countNotes = async () => Number(await page.locator('html').getAttribute('data-notes') ?? 0)
+
+  await expect(page.locator('#start')).toBeVisible()
+  expect(await page.locator('html').getAttribute('data-notes')).toBeNull()
+
+  await press('#start')
+  await landOn(page, '地面')
+  const enteredCount = await countNotes()
+  expect(enteredCount).toBeGreaterThan(0)
+
+  // Without pressing movement keys, BGM continues scheduling notes.
+  await page.waitForTimeout(450)
+  const playingCount = await countNotes()
+  expect(playingCount).toBeGreaterThan(enteredCount)
+
+  // Pausing stops BGM immediately.
+  await press('#suspend')
+  await expect(page.locator('#resume')).toBeVisible()
+  const pausedCount = await countNotes()
+  await page.waitForTimeout(350)
+  expect(await countNotes()).toBe(pausedCount)
+
+  // Resuming continues BGM.
+  await press('#resume')
+  await page.waitForTimeout(350)
+  const resumedCount = await countNotes()
+  expect(resumedCount).toBeGreaterThan(pausedCount)
+
+  // Muting in pause prevents BGM even after resume.
+  await press('#suspend')
+  await press('#pause [data-mute]')
+  await expect(page.locator('#pause [data-mute]')).toHaveAttribute('aria-pressed', 'true')
+  await press('#resume')
+  const mutedCount = await countNotes()
+  await page.waitForTimeout(350)
+  expect(await countNotes()).toBe(mutedCount)
+
+  // Returning home and unmuting resumes the home track.
+  await press('#back')
+  await expect(page.locator('#start')).toBeVisible()
+  expect(await countNotes()).toBe(mutedCount)
+  await press('#home [data-mute]')
+  await expect(page.locator('#home [data-mute]')).toHaveAttribute('aria-pressed', 'false')
+  const unmutedCount = await countNotes()
+  expect(unmutedCount).toBeGreaterThan(mutedCount)
+  await page.waitForTimeout(600)
+  expect(await countNotes()).toBeGreaterThan(unmutedCount)
+
+  const path = info.outputPath('music-home.png')
+  await page.screenshot({ path })
+  await info.attach('music-home', { path, contentType: 'image/png' })
+})
