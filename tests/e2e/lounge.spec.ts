@@ -50,6 +50,10 @@ async function controls(page: Page, touch: boolean | undefined) {
   const flat = touch ? await point('按住变猫饼', 4) : null
   const punch = touch ? await point('猫猫拳', 5) : null
   return {
+    async hide() {
+      if (flat) await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [flat] })
+      else await page.keyboard.down('k')
+    },
     async crawl(back = false) {
       const direction = back ? left : right
       if (flat && direction) await session.send('Input.dispatchTouchEvent', {
@@ -780,8 +784,15 @@ for (const complete of [false, true]) {
     await input.release()
     await expect(page.locator('#stars .earned')).toHaveCount(complete ? 3 : 1)
     await expect(page.locator('#title')).toContainText(complete ? '袜子种植家' : '捣蛋未完成')
-    await expect(page.locator('#next')).toBeHidden()
+    await expect(page.locator('#next')).toHaveText('下一关 · 花园')
     await snap(complete ? 'balcony-three' : 'balcony-one')
+    if (!complete) {
+      await press('#next')
+      await expect(page.locator('#room')).toHaveAccessibleName('第四关 · 纸箱花园')
+      await expect(socks).toBeHidden()
+      await landOn(page, '地面')
+      return
+    }
     await press('#again')
     await landOn(page, '地面')
     await expect(socks).toHaveText('袜子 0/3')
@@ -789,5 +800,143 @@ for (const complete of [false, true]) {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!))).toMatchObject({
       version: 1, balcony: { bestStars: complete ? 3 : 1 },
     })
+    await press('#back')
+    await expect(page.locator('#garden')).toBeVisible()
   })
 }
+
+for (const complete of [false, true]) {
+  test('纸箱花园 · ' + (complete ? '拍球追一圈三星' : '躲进四只箱子一星'), async ({ page, hasTouch }, info) => {
+    test.setTimeout(65000)
+    const press = (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
+    const snap = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') })
+    const cue = (message: string) => page.waitForFunction(text =>
+      document.querySelector('#goal')!.textContent === text, message, { timeout: 6500 })
+    await page.goto('./?level=4')
+    await expect(page.locator('#balcony')).toBeHidden()
+    await press('#garden')
+    await landOn(page, '地面')
+    const input = await controls(page, hasTouch)
+    const count = page.locator('#count')
+    const paw = page.locator('#mischief')
+    const runTo = async (x: number, jumpAt?: number) => {
+      await input.holdRight()
+      if (jumpAt) {
+        await reach(page, jumpAt)
+        await input.jump(true)
+      }
+      await reach(page, x)
+      await input.release()
+    }
+    const hide = async (x: number, jumpAt?: number) => {
+      await runTo(x, jumpAt)
+      await input.hide()
+      await cue('藏好啦，等它睡着')
+      if (x === 730) await snap('box')
+      await cue('松开猫饼，快跑！')
+      await input.stand()
+    }
+    await snap('garden')
+    // Touch target measurements and screenshots can consume the opening nap.
+    await runTo(400)
+    await cue('等狗睡着再出发')
+    await cue('睡着了，跑向纸箱！')
+    if (!complete) {
+      await runTo(730)
+      await cue('被发现啦！进箱按住猫饼')
+      await landOn(page, '地面')
+      await expect(page.locator('#position')).toHaveJSProperty('value', 280)
+      await expect(count).toHaveText('1/5')
+      await press('#retry')
+      await landOn(page, '地面')
+      await expect(count).toHaveText('0/5')
+    }
+    await hide(730)
+    await hide(1210, complete ? 844 : undefined)
+    await runTo(1755)
+    await expect(count).toHaveText(complete ? '3/5' : '2/5')
+    await cue('向右拍毛线球！')
+    await snap('yarn')
+    if (complete) {
+      await input.punch()
+      await cue('大黄狗追球去啦！')
+      await runTo(2320)
+      await snap('chase')
+      await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+      await expect(page.locator('#pause')).toBeVisible()
+      const time = await page.locator('#time').textContent()
+      await page.waitForTimeout(3300)
+      await expect(page.locator('#time')).toHaveText(time!)
+      await expect(paw).not.toHaveClass(/done/)
+      await press('#resume')
+      await expect(paw).toHaveClass(/done/)
+      await runTo(2910)
+      await input.holdRight()
+      await input.jump(true)
+      await reach(page, 3180)
+      await reach(page, 1680, true)
+      await input.release()
+      await landOn(page, '地面')
+      await expect(paw).toHaveClass(/done/)
+      await expect(count).toHaveText('4/5')
+    } else {
+      await runTo(1880)
+      await cue('等狗睡着再出发')
+      await cue('睡着了，跑向纸箱！')
+      await hide(2140)
+      await hide(2620)
+    }
+    await runTo(2910)
+    await input.holdRight()
+    await input.jump(true)
+    await landOn(page, '树桩')
+    await reach(page, 3140)
+    await input.jump(true)
+    await landOn(page, '小树桩')
+    await reach(page, 3500)
+    await input.jump(true)
+    await expect(page.locator('#result')).toBeVisible()
+    await input.release()
+    await expect(page.locator('#stars .earned')).toHaveCount(complete ? 3 : 1)
+    await expect(page.locator('#title')).toContainText(complete ? '毛线驯犬师' : '捣蛋未完成')
+    await expect(page.locator('#next')).toBeHidden()
+    await snap(complete ? 'garden-three' : 'garden-one')
+    await press('#again')
+    await landOn(page, '地面')
+    await expect(count).toHaveText('0/5')
+    await expect(paw).not.toHaveClass(/done/)
+    await page.goto('./')
+    await expect(page.locator('#start')).toBeVisible()
+    await expect(page.locator('#garden')).toBeHidden()
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!))).toMatchObject({
+      version: 1, garden: { bestStars: complete ? 3 : 1 },
+    })
+  })
+}
+
+test('纸箱花园 · 藏好后失焦，继续时留在箱内直到再次操作', async ({ page, hasTouch }) => {
+  await page.goto('./?level=4')
+  const press = (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
+  await press('#garden')
+  await landOn(page, '地面')
+  const input = await controls(page, hasTouch)
+  await input.holdRight()
+  await reach(page, 400)
+  await input.release()
+  await expect(page.locator('#goal')).toHaveText('等狗睡着再出发')
+  await expect(page.locator('#goal')).toHaveText('睡着了，跑向纸箱！')
+  await input.holdRight()
+  await reach(page, 710)
+  await input.release()
+  await input.hide()
+  await expect(page.locator('#goal')).toHaveText('藏好啦，等它睡着')
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await input.stand()
+  await press('#resume')
+  await expect(page.locator('#goal')).toHaveText('松开猫饼，快跑！')
+  await expect(page.locator('#room')).toHaveClass(/flat/)
+  await input.holdRight()
+  await reach(page, 830)
+  await input.release()
+  await expect(page.locator('#room')).not.toHaveClass(/flat/)
+})

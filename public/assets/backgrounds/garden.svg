@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2560" height="720" viewBox="0 0 2560 720">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#82d4df"/><stop offset=".55" stop-color="#fff4bc"/></linearGradient>
+  <linearGradient id="grass" x2=".1" y2="1"><stop stop-color="#86bf75"/><stop offset=".62" stop-color="#dce981"/><stop offset="1" stop-color="#9bc667"/></linearGradient>
+  <linearGradient id="leaf" x2=".15" y2="1"><stop stop-color="#e7ef87"/><stop offset=".45" stop-color="#9ed475"/><stop offset="1" stop-color="#54aa7e"/></linearGradient>
+  <linearGradient id="earth" x2="0" y2="1"><stop stop-color="#efb369"/><stop offset="1" stop-color="#ab6145"/></linearGradient>
+  <radialGradient id="sun"><stop stop-color="#ffffcd"/><stop offset="1" stop-color="#fffdc2" stop-opacity="0"/></radialGradient>
+  <g id="cloud" fill="#fffde8"><path d="M0 0q5-39 60-32c11-98 146-90 153-15q69-16 82 34q70 0 78 23Q170 36 0 0"/></g>
+  <g id="apple"><path d="M-1 1q-4-15 8-21" fill="none" stroke="#946c3e" stroke-width="4"/><path fill="#529254" d="M3-8Q-24 0-26-22Q-5-24 3-8"/><path fill="#fb8056" d="M0 0C39-13 23 44 0 37C-26 44-34-13 0 0"/><ellipse cx="-11" cy="10" rx="5" ry="7" fill="#ffd77b"/></g>
+  <g id="crown">
+   <path fill="url(#leaf)" d="M-148 7Q-223-85-115-117Q-105-197-27-177Q46-237 95-148Q199-156 171-78Q250 0 150 42Q122 121 35 75Q-61 148-95 72Q-172 88-148 7"/>
+   <path fill="#f9f992" opacity=".45" d="M-175-54q-14-49 61-63q13-81 87-60q84-62 122 29q79-12 81 43q-67-23-95 15q-47-61-105 0q-56-29-78 16q-41-17-73 20"/>
+   <path d="M-118-16q33-32 44 12m35 37q32-26 51 3m65-45q18-27 38-16M22-95q16-27 37-13" stroke="#effa99" stroke-width="12" fill="none" stroke-linecap="round" opacity=".61"/>
+   <use xlink:href="#apple" x="-63" y="-82"/><use xlink:href="#apple" x="69" y="30"/><use xlink:href="#apple" x="127" y="-55"/>
+  </g>
+  <g id="tree">
+   <path fill="#996451" d="M-65 511Q-4 395-38 238L-162 110L-30 186L-53 48L18 31L30 216L155 107L52 252Q26 423 94 518"/>
+   <path fill="#cb8555" d="M-31 463Q21 341-7 204L-32 106L4 106L24 243L78 206L28 266Q8 395 52 461"/>
+   <use xlink:href="#crown" transform="translate(-126 136) scale(1.12)"/><use xlink:href="#crown" x="122" y="94"/><use xlink:href="#crown" x="-55" y="-53"/>
+  </g>
+  <g id="house">
+   <path fill="#ffedbd" d="M0 364V125L194 0L390 123V364"/>
+   <path fill="#e3a472" d="M0 136L192 1L390 126V173L192 46L0 177"/>
+   <path d="M290 85V-10H342V86" fill="#c97860"/><path d="M-26 142L182-8Q192-17 206-8L417 142" stroke="#ac604e" stroke-width="42" stroke-linecap="round" fill="none"/>
+   <path d="M-25 131L194-19L414 131" stroke="#ef8861" stroke-width="27" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+   <circle cx="194" cy="101" r="32" fill="#87bdbc" stroke="#fffde5" stroke-width="9"/>
+   <path d="M194 68V135M161 101H227" stroke="#fffde5" stroke-width="7"/>
+   <path d="M58 310V187H152V310M237 310V187H331V310" fill="#85b9bc" stroke="#fff9d4" stroke-width="16"/>
+   <path d="M105 187V310M58 242H152M284 187V310M237 242H331" stroke="#fff9d4" stroke-width="8"/>
+  </g>
+  <pattern id="fence" width="79" height="210" patternUnits="userSpaceOnUse" y="315">
+   <path fill="#dcac74" d="M5 200V41L38 6L74 41V200"/>
+   <path fill="#ffe8ad" d="M4 200V35L35 0L68 35V200"/>
+   <path d="M10 190V37L36 8" fill="none" stroke="#fff8d5" stroke-width="6"/>
+   <circle cx="37" cy="61" r="5" fill="#cf9d69"/>
+  </pattern>
+  <g id="flower">
+   <path d="M0 0V50M0 39Q-26 40-28 16Q-10 15 0 39M0 32Q10 10 26 13Q23 32 0 32" stroke="#4f9965" stroke-width="4" fill="#60aa66"/>
+   <path d="M-7-7C-15-33 18-31 8-8C32-19 34 12 12 4C31 25 1 33 1 12C-4 36-31 21-11 4C-35 13-29-19-7-7" fill="currentColor"/>
+   <circle r="8" fill="#ffba42"/>
+  </g>
+  <pattern id="hedge" width="460" height="170" y="366" patternUnits="userSpaceOnUse">
+   <path fill="url(#leaf)" d="M0 48Q66-15 116 63Q201-11 247 80Q298 43 326 81Q354-30 460 48V170H0"/>
+   <path fill="#438f69" d="M0 122Q41 66 75 126Q147 71 211 137Q248 87 291 119Q370 50 408 103Q441 95 460 122V170H0"/>
+   <use xlink:href="#flower" x="64" y="110" color="#fff9da"/><use xlink:href="#flower" x="105" y="83" color="#ff9275"/>
+   <use xlink:href="#flower" x="342" y="99" color="#fff5c8"/><use xlink:href="#flower" x="388" y="68" color="#ffab80"/>
+  </pattern>
+  <pattern id="turf" width="124" height="96" y="584" patternUnits="userSpaceOnUse">
+   <path fill="#739947" d="M0 0H124V46Q100 85 77 47Q44 100 20 55L0 46"/>
+   <path fill="#a8d84d" d="M0 0H124V36Q100 74 77 36Q44 89 20 44L0 36"/>
+   <path fill="#e6ea74" d="M0 0H124V17Q110 36 93 21Q75 50 48 22Q25 43 0 17"/>
+   <path d="M46 42l-5-11 14 7 12-12-7 18" fill="#73b34d"/>
+  </pattern>
+  <pattern id="pebbles" width="214" height="80" y="653" patternUnits="userSpaceOnUse">
+   <path fill="#8c503b" opacity=".45" d="M24 45q2-23 30-8q-9 14-30 8M102 22q1-27 37-6q-11 12-37 6M175 61q6-16 28-6q-11 10-28 6"/>
+   <path d="M30 36l10-2m72-22 12-1m-55 40 11-2" stroke="#ffcf81" stroke-width="5" stroke-linecap="round"/>
+  </pattern>
+ </defs>
+ <rect width="2560" height="720" fill="url(#sky)"/>
+ <circle fill="url(#sun)" cx="664" cy="80" r="440"/><circle cx="664" cy="95" r="61" fill="#fffce1"/>
+ <use xlink:href="#cloud" x="280" y="157"/><use xlink:href="#cloud" x="946" y="125"/><use xlink:href="#cloud" x="1578" y="170"/><use xlink:href="#cloud" x="2098" y="100"/>
+ <path fill="#9cd1a0" d="M0 290Q190 123 514 271T1040 224T1591 275Q1847 145 2148 256T2560 185V554H0"/>
+ <use xlink:href="#house" x="732" y="151"/><use xlink:href="#house" x="1845" y="128"/>
+ <path d="M0 375H2560M0 474H2560" stroke="#d6a269" stroke-width="28"/>
+ <rect y="315" width="2560" height="210" fill="url(#fence)"/>
+ <use xlink:href="#tree" x="94"/><use xlink:href="#tree" x="1380" y="-30"/><use xlink:href="#tree" x="2500"/>
+ <rect y="366" width="2560" height="160" fill="url(#hedge)"/>
+ <path fill="url(#grass)" d="M0 502Q211 478 552 512T1146 505T1773 508T2560 488V640H0"/>
+ <path fill="#fffacf" opacity=".27" d="M498 6H626L228 580H0ZM732 0H799L454 579H333ZM1780 0H1980L1620 580H1330Z"/>
+ <rect width="2560" height="130" y="590" fill="url(#earth)"/>
+ <rect width="2560" height="80" y="584" fill="url(#turf)"/>
+ <rect width="2560" height="67" y="653" fill="url(#pebbles)"/>
+</svg>

@@ -1,4 +1,4 @@
-import { catBody, viewport } from '../config/game.ts'
+import { catBody, viewport, watch } from '../config/game.ts'
 
 export type Point = { x: number; y: number }
 type Size = { width: number; height: number }
@@ -30,7 +30,15 @@ export interface RobotLevel extends RoomLayout {
   robot: { left: number; right: number; target: number; y: number }
 }
 
-export type LevelDefinition = RobotLevel | BalconyLevel
+type Guard = Item & { left: number; boxes: number[] }
+
+export interface GardenLevel extends RoomLayout {
+  id: 'garden'
+  guards: [Guard, Guard]
+  yarn: Item
+}
+
+export type LevelDefinition = RobotLevel | BalconyLevel | GardenLevel
 
 export const lounge: RobotLevel = {
   id: 'lounge',
@@ -77,7 +85,8 @@ export function validateLevel(level: LevelDefinition) {
   const positive = (n: number) => Number.isFinite(n) && n > 0
   if (!id.trim() || !positive(width) || !positive(height)) throw new Error('Invalid level bounds or ID')
 
-  const props = level.id === 'balcony' ? level.socks : [level.prankItem]
+  const props = level.id === 'balcony' ? level.socks :
+    level.id === 'garden' ? [...level.guards, level.yarn] : [level.prankItem]
   const ids = new Set<string>()
   for (const p of [...platforms, ...fish, goal, checkpoint, water, ...props, ...(level.sink ? [level.sink] : [])]) {
     if (!p.id.trim() || ids.has(p.id)) throw new Error('Invalid or duplicate object ID')
@@ -97,6 +106,18 @@ export function validateLevel(level: LevelDefinition) {
   if (!positive(water.width) || water.x + water.width > width) throw new Error('Invalid hazard')
   if (level.id === 'balcony') {
     if (level.socks.length !== 3 || !platforms.some(p => p.id === 'pot')) throw new Error('Invalid laundry')
+  } else if (level.id === 'garden') {
+    const [pup, hound] = level.guards
+    if (!(spawn.x < pup.left && pup.x < checkpoint.x && checkpoint.x < level.yarn.x &&
+      level.yarn.x < hound.left && hound.x < water.x)) throw new Error('Invalid garden route')
+    for (const guard of level.guards) {
+      let edge = guard.left
+      if (!guard.boxes.length) throw new Error('Missing box')
+      for (const x of guard.boxes) {
+        if (!(edge < x - watch.boxRadius && x + watch.boxRadius < guard.x)) throw new Error('Invalid box')
+        edge = x + watch.boxRadius
+      }
+    }
   } else {
     const { robot, prankItem } = level
     if (!(prankItem.x < robot.left && robot.left <= robot.target && robot.target < robot.right &&
@@ -107,7 +128,10 @@ export function validateLevel(level: LevelDefinition) {
   }
   if (water.timing && !Object.values(water.timing).every(positive)) throw new Error('Invalid water timing')
 
-  for (const point of [spawn, checkpoint, goal, ...(level.id === 'balcony' ? [] : [level.prankItem])]) {
+  const supportedPoints = [spawn, checkpoint, goal]
+  if ('robot' in level) supportedPoints.push(level.prankItem)
+  if (level.id === 'garden') supportedPoints.push(level.yarn)
+  for (const point of supportedPoints) {
     const half = catBody.width / 2
     const supported = platforms.some(p => !p.slide && p.y === point.y && p.x <= point.x - half &&
       p.x + p.width >= point.x + half)

@@ -1,3 +1,5 @@
+import { DogWatch } from '../systems/dogWatch'
+import { Prank } from '../systems/prank'
 import { Laundry } from '../systems/laundry'
 import { play, unlockSound } from '../systems/feedback'
 import { Physics, Scene, Scenes } from 'phaser'
@@ -13,7 +15,7 @@ import { clock, RunState } from '../systems/run'
 const strikeHint = '灯亮啦，向右出拳！'
 
 function loungeHint(x: number, y: number, run: RunState) {
-  if (run.prank instanceof Laundry) return ''
+  if (!(run.prank instanceof Prank)) return ''
   if (x < 455) return '向右跳上脚凳'
   if (x < 1460 && y > 540) return '按住猫饼钻沙发'
   if (x < 780) return '跳上沙发，或钻到底下'
@@ -37,7 +39,7 @@ function loungeHint(x: number, y: number, run: RunState) {
 }
 
 function kitchenHint(x: number, y: number, run: RunState) {
-  if (run.level.id !== 'kitchen' || run.prank instanceof Laundry) return ''
+  if (run.level.id !== 'kitchen' || !(run.prank instanceof Prank)) return ''
   const { water, prankItem, checkpoint } = run.level
   if (x < 395) return '厨房滑滑梯 · 跳上面包箱'
   if (x < 950) return '踩着滑动餐盘跳过水槽'
@@ -98,6 +100,35 @@ function balconyHint(x: number, y: number, run: RunState, facing: number,
   return '等衣架升高，跳上窗台'
 }
 
+function gardenHint(x: number, y: number, run: RunState, facing: number) {
+  const task = run.prank
+  if (!(task instanceof DogWatch)) return ''
+  const { guards: [pup, hound], yarn, water } = task.level
+  if (task.noticeMs > 0) return '被发现啦！进箱按住猫饼'
+  if (x < 375) return '纸箱花园 · 进箱按住猫饼'
+  if (x > hound.x) {
+    if (x < water.x) return y > 520 ? '跳上树桩' : '从右侧跳过水洼'
+    return '踩小树桩跳上野餐桌'
+  }
+  if (x > pup.x) {
+    if (task.phase === 'chasing') return '大黄狗追球去啦！'
+    if (task.phase === 'caught') return '捣蛋成功 · 毛线驯犬师'
+    if (task.canSwat({ x, y }, facing)) return '向右拍毛线球！'
+    if (x < yarn.x) return '站在球左边，向右拍'
+  }
+  if (task.hiddenAt !== undefined) {
+    return task.signal === 'sleep' ? '松开猫饼，快跑！' : '藏好啦，等它睡着'
+  }
+  if (task.boxAt({ x, y }) !== undefined) return '按住猫饼躲进纸箱'
+  if (task.signal !== 'sleep') {
+    if (x < pup.left || (x > pup.x && x < hound.left)) return '等狗睡着再出发'
+    return task.signal === 'look' ? '快藏进纸箱！' : '要醒啦，快进箱'
+  }
+  if (x > pup.boxes.at(-1)! && x < pup.x) return '跑到地毯上！'
+  if (x > hound.boxes.at(-1)!) return '快跑到树桩！'
+  return '睡着了，跑向纸箱！'
+}
+
 function setText(element: Element, text: string) {
   if (element.textContent !== text) element.textContent = text
 }
@@ -109,8 +140,8 @@ export class Room extends Scene {
 
   create(player: { cat: Cat; name: string }) {
     const { level } = this
-    const hint = { lounge: loungeHint, kitchen: kitchenHint, balcony: balconyHint }[level.id]
-    const next = { lounge: 'kitchen', kitchen: 'balcony', balcony: null }[level.id]
+    const hint = { lounge: loungeHint, kitchen: kitchenHint, balcony: balconyHint, garden: gardenHint }[level.id]
+    const next = ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: null } as const)[level.id]
     const room = document.querySelector<HTMLElement>('#room')!
     const find = (selector: string) => room.querySelector<HTMLElement>(selector)!
     const landing = find('#landing')
@@ -123,12 +154,12 @@ export class Room extends Scene {
     const pause = find('#pause')
     const result = find('#result')
     room.setAttribute('aria-label', level.chapter)
-    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置' }[level.id])
+    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置' }[level.id])
     const socks = find('#socks')
     socks.hidden = level.id !== 'balcony'
     setText(find('.chapter'), level.chapter)
     find('#next').hidden = !next
-    setText(find('#next'), next === 'balcony' ? '下一关 · 阳台' : '下一关 · 厨房')
+    if (next) setText(find('#next'), '下一关 · ' + { kitchen: '厨房', balcony: '阳台', garden: '花园' }[next])
     find('#again').classList.toggle('primary', !next)
     const world = this.physics.world
     const { width, height } = level.worldBounds
@@ -141,6 +172,7 @@ export class Room extends Scene {
     const slides = new Map<string, Physics.Arcade.Body>()
     let surface: LevelDefinition['platforms'][number] | undefined
     let run: RunState
+    let stayHidden = false
 
     for (const p of level.platforms) {
       let platform: Physics.Arcade.Body | Physics.Arcade.StaticBody
@@ -172,11 +204,14 @@ export class Room extends Scene {
       if (run.prank instanceof Laundry) setText(socks, `袜子 ${run.prank.count}/3`)
       const message = hint(x, body.bottom, run, cat.facing, slides, surface?.id)
       setText(goal, message)
-      goal.classList.toggle('lit', message === strikeHint || (level.id === 'balcony' && message.endsWith('！')))
+      goal.classList.toggle('lit', message === strikeHint ||
+        (run.prank instanceof DogWatch && (run.prank.hiddenAt !== undefined ||
+          message === '向右拍毛线球！' || message.startsWith('睡着了'))) || (level.id === 'balcony' && message.endsWith('！')))
       paw.classList.toggle('done', run.prankDone)
       room.classList.toggle('flat', cat.flat)
     }
     const respawn = () => {
+      stayHidden = false
       reset()
       surface = undefined
       landing.textContent = ''
@@ -219,10 +254,11 @@ export class Room extends Scene {
       find('#again').focus()
     }
 
-    const visit = (feet: Point) => {
+    const visit = (feet: Point, ms: number) => {
       const { checkpoint, goal } = level
-      if (inWater(level, feet, run.elapsedMs)) {
-        play('splash')
+      const spotted = run.prank instanceof DogWatch && run.prank.observe(feet, cat.flat, ms)
+      if (spotted || inWater(level, feet, run.elapsedMs)) {
+        play(spotted ? 'bark' : 'splash')
         run.falls++
         respawn()
         return
@@ -259,7 +295,10 @@ export class Room extends Scene {
       }
       body.updateCenter()
       const feet = { x: body.center.x, y: body.bottom }
-      cat.setFlat(input.active('flatten') || (cat.flat && blockedAbove(feet, level.platforms)))
+      // Pausing clears all input. Give the player time to leave cover deliberately.
+      if (stayHidden && (input.active('left') || input.active('right') || input.active('flatten') ||
+        input.active('jump') || input.active('punch'))) stayHidden = false
+      cat.setFlat(stayHidden || input.active('flatten') || (cat.flat && blockedAbove(feet, level.platforms)))
       const { speed, jump, punch } = input.step(!!surface, ms, cat.flat)
       cat.turn(speed)
       body.setVelocityX(speed)
@@ -277,7 +316,7 @@ export class Room extends Scene {
       const standing = !!surface && !jump
       setText(landing, standing ? `${player.name}已落在${surface!.label}上` : '')
       cat.render(ms, standing)
-      visit(feet)
+      visit(feet, ms)
       surface = undefined
     }
 
@@ -286,6 +325,7 @@ export class Room extends Scene {
     world.on(Physics.Arcade.Events.WORLD_STEP, step)
     const suspend = () => {
       if (run.finished || world.isPaused) return
+      stayHidden = run.prank instanceof DogWatch && run.prank.hiddenAt !== undefined
       freeze()
       pause.hidden = false
     }
