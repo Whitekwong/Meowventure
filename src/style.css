@@ -416,3 +416,21 @@ kbd:nth-child(n+3) { margin-left: .7em; }
   #start { top: auto; bottom: 3%; }
   .name-field { top: 58%; width: 40%; }
 }
+
+.settings { display: flex; justify-content: center; gap: 1cqw; }
+#home .settings { position: absolute; top: 3cqw; right: 3cqw; }
+.settings button { font-size: max(15px, 1.8cqw); padding: .5em .85em; }
+.settings button::before { content: '○'; }
+.settings [aria-pressed="true"] { background: #206f66; color: #fff1d4; }
+.settings [aria-pressed="true"]::before { content: '✓'; }
+#pause { align-content: center; gap: 3cqw; }
+#kitchen {
+  position: absolute;
+  bottom: 9%;
+  right: 6%;
+  padding: .45em 1em;
+  white-space: nowrap;
+}
+@container (width < 560px) {
+  .choices button { font-size: 3.2cqw; }
+}

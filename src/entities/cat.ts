@@ -1,3 +1,4 @@
+import { reduced } from '../systems/feedback'
 import { Geom, type Scene } from 'phaser'
 import { cats, type Cat } from '../config/cats'
 import { actions, catBody } from '../config/game'
@@ -32,7 +33,6 @@ export function createCat(scene: Scene, cat: Cat) {
   for (let i = 0; i < 3; i++) swipe.lineBetween(76 + i * 9, -60, 90 + i * 9, -42)
   sprite.add([tail, ...paws, torso, swipe])
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   let facing = 1
   let swipeMs = 0
   let grounded = false
@@ -76,7 +76,7 @@ export function createCat(scene: Scene, cat: Cat) {
       grounded = standing
       const dx = body.x - body.prev.x
       swipeMs = Math.max(0, swipeMs - deltaMs)
-      swipe.setVisible(swipeMs > 0).setScale(0.8 + 0.35 * Math.sin(Math.PI * swipeMs / actions.punchMs), 1)
+      swipe.setVisible(swipeMs > 0).setScale(reduced ? 1 : 0.8 + 0.35 * Math.sin(Math.PI * swipeMs / actions.punchMs), 1)
       const running = standing && Math.abs(dx) > 0.1
       if (running) stride += Math.abs(dx)
       else stride = 0
