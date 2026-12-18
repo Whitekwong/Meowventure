@@ -559,8 +559,13 @@ for (const complete of [false, true]) {
     await jumpAt(865)
     await landOn(page, '第二只餐盘')
     if (complete) {
-      // Don't wait for screenshot encoding while the plate carries us past the fish.
-      await stopAt(1110)
+      // Recheck alignment after releasing the controls. The plate keeps moving
+      // during touch dispatch and will bring us back under the fish if we overshot.
+      await stopAt(1100)
+      await page.waitForFunction(() => {
+        const x = document.querySelector<HTMLProgressElement>('#position')!.value
+        return Math.abs(x - 1134) <= 36
+      }, undefined, { timeout: 4000 })
       await input.jump(false)
       await snap('plates')
       await expect(count).toHaveText('3/5')
