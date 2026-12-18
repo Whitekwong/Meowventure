@@ -12,10 +12,18 @@ const frames: Record<string, [number, number, number, number]> = {
   carton: [100, 280, 260, 196], bowl: [380, 280, 192, 92],
 }
 
-export function drawStore(scene: Scene, { door, register }: StoreLevel) {
+export function drawStore(scene: Scene, { door, register, water, platforms }: StoreLevel) {
   const texture = scene.textures.get('goods')
   for (const [name, frame] of Object.entries(frames)) {
     if (!texture.has(name)) texture.add(name, 0, ...frame)
+  }
+
+  // The crate covers the middle of a single flooded stretch.
+  const crate = platforms.find(p => p.id === 'juice')!
+  for (const [left, right] of [[water.x, crate.x], [crate.x + crate.width, water.x + water.width]] as const) {
+    const center = (left + right) / 2
+    scene.add.image(center, water.y - 2, 'props', 'water').setDisplaySize(right - left, 52)
+    scene.add.image(center, water.y - 64, 'signs', 'warning').setScale(0.7)
   }
 
   const shutter = scene.add.image(door.x, door.y, 'goods', 'glass').setOrigin(0.5, 1)

@@ -28,11 +28,18 @@ export const cupMotion = {
   robotHeight: 54,
 }
 
+export const hints = {
+  kitchenIntroMs: 3200,
+  tapRange: 330,
+  balconyIntroMs: 2200,
+  firstSightingMs: 1800,
+}
+
 export const watch = {
-  napMs: 1750,
-  warningMs: 950,
+  napMs: 1550,
+  warningMs: 800,
   lookMs: 1800,
-  spottedMs: 300,
+  spottedMs: 220,
   boxRadius: 82,
   tossMs: 850,
   lapMs: 3800,
@@ -46,6 +53,6 @@ export const checkout = {
   openMs: 560,
   scanMs: 750,
   tailOffset: 50,
-  padRadius: 48,
+  padRadius: 32,
   buttonOffset: 66,
 }

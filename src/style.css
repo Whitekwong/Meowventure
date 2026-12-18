@@ -318,7 +318,7 @@ kbd {
   box-shadow: 0 .1em #854d2e;
 }
 kbd:nth-child(n+3) { margin-left: .7em; }
-#pad { display: none; }
+#room:not(.tutorial):has(#pause[hidden]) #keys, #pad { display: none; }
 @media (any-pointer: coarse) {
   #keys { display: none; }
   #pad {
