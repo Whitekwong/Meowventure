@@ -1,7 +1,8 @@
 import { reduced } from '../systems/feedback'
 import { Geom, type Scene } from 'phaser'
 import { cats, type Cat } from '../config/cats'
-import { actions, catBody } from '../config/game'
+import { actions, catBody, details } from '../config/game'
+import { CatMood, visualFacingFor } from '../systems/catMood'
 
 export function createCat(scene: Scene, cat: Cat) {
   const texture = scene.textures.get('cat')
@@ -31,8 +32,21 @@ export function createCat(scene: Scene, cat: Cat) {
   sleeve.fillStyle(cat.paw).fillCircle(76, -24, 13).strokeCircle(76, -24, 13)
   const marks = scene.add.image(12, -69, 'signs', 'swipe').setOrigin(0)
   const swipe = scene.add.container(0, 0, [sleeve, marks]).setVisible(false)
-  sprite.add([tail, ...paws, torso, swipe])
 
+  const sweat = scene.add.graphics().setPosition(44, -64).setVisible(false)
+  sweat.fillStyle(0x7cc7f4).lineStyle(2.5, 0x392d37)
+  sweat.beginPath().moveTo(0, -10).lineTo(7, 2).arc(0, 4, 7, 0, Math.PI, false).closePath()
+  sweat.fillPath().strokePath()
+  sweat.fillStyle(0xffffff).fillCircle(-2, 1, 2)
+
+  const groomMark = scene.add.graphics().setPosition(34, -42).setVisible(false)
+  groomMark.lineStyle(3, 0xff8ea8).beginPath().arc(0, 0, 6, 0.2, Math.PI - 0.2, false).strokePath()
+  groomMark.fillStyle(0xffd451)
+  groomMark.fillCircle(10, -8, 2.5).fillCircle(14, 3, 2)
+
+  sprite.add([tail, ...paws, torso, swipe, sweat, groomMark])
+
+  const mood = new CatMood()
   let facing = 1
   let swipeMs = 0
   let grounded = false
@@ -44,6 +58,7 @@ export function createCat(scene: Scene, cat: Cat) {
     body,
     get flat() { return body.height === actions.flatHeight },
     get facing() { return facing },
+    get mood() { return mood.state },
     setFlat(flat: boolean) {
       const height = flat ? actions.flatHeight : catBody.height
       if (body.height === height) return
@@ -59,10 +74,18 @@ export function createCat(scene: Scene, cat: Cat) {
       swipeMs = actions.punchMs
       return true
     },
-    reset(x: number, y: number) {
+    markMistake() {
+      mood.markMistake()
+    },
+    reset(x: number, y: number, mistake = false) {
       this.setFlat(false)
+      if (mistake) mood.markMistake()
+      else mood.reset()
       swipeMs = 0
       swipe.setVisible(false)
+      sweat.setVisible(false)
+      groomMark.setVisible(false)
+      torso.angle = 0
       sprite.setScale(1)
       facing = 1
       grounded = false
@@ -70,7 +93,7 @@ export function createCat(scene: Scene, cat: Cat) {
       sprite.setPosition(x, y)
       shadow.setVisible(false)
     },
-    render(deltaMs: number, standing: boolean) {
+    render(deltaMs: number, standing: boolean, hasInput = false, fishCount = 0) {
       time += deltaMs
       if (standing && !grounded) landedAt = time
       grounded = standing
@@ -81,23 +104,46 @@ export function createCat(scene: Scene, cat: Cat) {
       if (running) stride += Math.abs(dx)
       else stride = 0
 
+      mood.step({ deltaMs, standing, moving: running, flat: this.flat, hasInput, punching: swipeMs > 0 })
+      const grooming = mood.state === 'grooming'
+      const embarrassed = mood.state === 'embarrassed'
+
       const beat = Math.floor(stride / 24) % 4
       const air = !standing
       const squash = Math.max(0, 1 - (time - landedAt) / 100)
       const bend = air ? -0.1 : 0.16 * squash
-      const breath = running || air ? 0 : Math.sin(time / 310) * 0.018
+      const breath = running || air || grooming ? 0 : Math.sin(time / 310) * 0.018
+      const plump = 1 + Math.min(fishCount, 5) * details.plumpPerFish
+      const drawFacing = visualFacingFor(facing, mood, reduced)
       sprite.setPosition(body.center.x, body.bottom)
-      sprite.setScale(facing * (reduced ? 1 : 1 + bend / 2), reduced ? 1 : 1 - bend + breath)
-      if (this.flat) sprite.setScale(facing * 1.18, 0.42)
+      sprite.setScale(drawFacing * plump * (reduced ? 1 : 1 + bend / 2), reduced ? 1 : 1 - bend + breath)
+      if (this.flat) sprite.setScale(facing * (1.18 + Math.min(fishCount, 5) * 0.015), 0.42)
       shadow.setVisible(standing).setPosition(body.center.x, body.bottom)
-      torso.y = running && beat % 2 && !reduced ? -3 : 0
-      tail.angle = reduced ? 0 : air ? -26 : running ? -16 + beat * 7 : Math.sin(time / 370) * 7
+
+      const groomPhase = mood.groomMs / 170
+      torso.y = grooming ? 3 : running && beat % 2 && !reduced ? -3 : 0
+      torso.angle = grooming ? (reduced ? 5 : 6 + Math.sin(groomPhase) * 3) : 0
+      tail.angle = reduced ? 0 : air ? -26 : running ? -16 + beat * 7 : grooming ? Math.sin(time / 480) * 5 : Math.sin(time / 370) * 7
       paws.forEach((paw, i) => {
+        if (grooming) {
+          if (i === 1) {
+            paw.angle = reduced ? -68 : -68 - Math.sin(groomPhase) * 18
+            paw.y = reduced ? -38 : -37 - Math.abs(Math.sin(groomPhase)) * 7
+          } else {
+            paw.angle = 0
+            paw.y = -23
+          }
+          return
+        }
         const phase = (beat + (i === 0 || i === 3 ? 2 : 0)) % 4
         const stretch = (i % 2 ? -1 : 1) * (body.velocity.y < 0 ? 38 : 16)
         paw.angle = air ? stretch : running ? Math.cos(phase * Math.PI / 2) * 31 : 0
         paw.y = -23 - (running && phase === 1 ? 6 : 0)
       })
+      sweat.setVisible(embarrassed)
+      if (embarrassed) sweat.y = reduced ? -64 : -64 + Math.sin(time / 90) * 2.5
+      groomMark.setVisible(grooming)
+      if (grooming) groomMark.setScale(reduced ? 1 : 0.9 + 0.14 * Math.sin(groomPhase))
     },
   }
 }

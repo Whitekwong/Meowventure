@@ -5,12 +5,14 @@ import { hintFor, strikeHint } from '../systems/hints'
 import { Laundry } from '../systems/laundry'
 import { pauseMusic, play, resumeMusic, setMusic, setMusicDucked, unlockSound } from '../systems/feedback'
 import { Physics, Scene, Scenes } from 'phaser'
-import type { Cat } from '../config/cats'
+import { cats, type Cat } from '../config/cats'
 import { actions, checkout, dropHeight, movement } from '../config/game'
 import { createCat } from '../entities/cat'
 import { drawRoom } from '../entities/room'
 import { blockedAbove, type LevelDefinition, type Point } from '../levels/lounge'
+import { visitorCount } from '../systems/catMood'
 import { bindControls } from '../systems/controls'
+import { buildCrimeReport } from '../systems/report'
 import { inWater } from '../systems/water'
 import { clock, RunState } from '../systems/run'
 
@@ -78,7 +80,7 @@ export class Room extends Scene {
 
     const gate = level.id === 'store' ? this.physics.add.collider(body, this.physics.add.staticBody(
       level.door.x - checkout.doorWidth / 2, 0, checkout.doorWidth, level.door.y)) : undefined
-    const renderRoom = drawRoom(this, level, slides)
+    const renderRoom = drawRoom(this, level, slides, player.cat)
     const finale = level.id === 'store' ? drawEnding(this, player.cat) : undefined
     const controls = new AbortController()
     const options = { signal: controls.signal }
@@ -101,13 +103,15 @@ export class Room extends Scene {
       }
       paw.classList.toggle('done', run.prankDone)
       room.classList.toggle('flat', cat.flat)
+      room.dataset.mood = cat.mood
+      room.dataset.visitors = String(visitorCount(run.falls))
     }
-    const respawn = () => {
+    const respawn = (mistake = false) => {
       stayHidden = false
       reset()
       surface = undefined
       landing.textContent = ''
-      cat.reset(run.checkpoint.x, run.checkpoint.y - dropHeight)
+      cat.reset(run.checkpoint.x, run.checkpoint.y - dropHeight, mistake)
       refresh()
     }
     const restart = () => {
@@ -160,6 +164,18 @@ export class Room extends Scene {
       setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
       setText(find('#title'), run.prankDone ? '捣蛋成功 · ' + level.title : '捣蛋未完成 · 乖巧小猫')
       setText(find('#best'), `最佳 ${record.bestStars} 星　最快 ${clock(record.bestTimeMs)}`)
+      const report = buildCrimeReport(run)
+      const portrait = find('#result-portrait')
+      portrait.style.setProperty('--cat-count', String(cats.length))
+      portrait.style.backgroundPositionY = `${100 * player.cat.row / (cats.length - 1)}%`
+      const stamp = find('#stamp')
+      setText(stamp, report.stamp)
+      stamp.className = run.prankDone ? 'prank' : run.stars >= 2 ? 'fish' : 'clean'
+      setText(find('#loss'), report.lossText)
+      setText(find('#pressure'), report.pressureText)
+      setText(find('#falls'), report.fallsText)
+      setText(find('#mood'), report.mood)
+      setText(find('#crime-note'), report.crimeNote)
       if (finale) {
         finale.show()
         ending.hidden = false
@@ -173,7 +189,7 @@ export class Room extends Scene {
       if (spotted || inWater(level, feet, run.elapsedMs)) {
         play(spotted ? 'bark' : 'splash')
         run.falls++
-        respawn()
+        respawn(true)
         return
       }
       if (checkpoint && surface && feet.y === checkpoint.y && Math.abs(feet.x - checkpoint.x) <= 170) {
@@ -231,8 +247,10 @@ export class Room extends Scene {
       run.prank.step(ms)
       if (!done && run.prankDone) play('success')
       const standing = !!surface && !jump
+      const hasInput = input.active('left') || input.active('right') || input.active('jump') ||
+        input.active('punch') || input.active('flatten') || jump || punch
       setText(landing, standing ? `${player.name}已落在${surface!.label}上` : '')
-      cat.render(ms, standing)
+      cat.render(ms, standing, hasInput, run.collectedIds.size)
       visit(feet, ms)
       surface = undefined
     }
@@ -276,6 +294,8 @@ export class Room extends Scene {
       setMusicDucked(false)
       reset()
       room.hidden = true
+      delete room.dataset.mood
+      delete room.dataset.visitors
       landing.textContent = ''
     })
   }

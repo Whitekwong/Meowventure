@@ -387,6 +387,13 @@ test('双向钻沙发、折返收集、捣蛋、回地毯和三星通关', async
   await input.release()
   await expect(page.locator('#stars .earned')).toHaveCount(3)
   await expect(page.locator('#title')).toContainText('移动杯架')
+  await expect(page.locator('#dossier')).toBeVisible()
+  await expect(page.locator('#stamp')).toHaveText('惯犯实锤')
+  await expect(page.locator('#loss')).toHaveText('¥ 90')
+  await expect(page.locator('#pressure')).toHaveText('↑ 33')
+  await expect(page.locator('#falls')).toHaveText('1 次')
+  await expect(page.locator('#mood')).toHaveText('非常满意')
+  await expect(page.locator('#crime-note')).toContainText('扫地机器人')
   await page.screenshot({ path: info.outputPath('three-stars.png') })
   await page.locator('#again').click()
   await expect(count).toHaveText('0/5')
@@ -1336,4 +1343,56 @@ test('触屏防误放大与缩放还原', async ({ page, hasTouch }) => {
   await landOn(page, '地面')
   await press('#back')
   await expect(page.locator('#start')).toBeVisible()
+})
+
+test('静止舔毛、失误尴尬张望与连续三次失误出现围观猫', async ({ page, hasTouch }, info) => {
+  test.setTimeout(50000)
+  const press = (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
+  const snap = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') })
+  await page.goto('./')
+  await press('#start')
+  const room = page.locator('#room')
+  const landing = page.locator('#landing')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
+  await expect(room).toHaveAttribute('data-mood', 'idle')
+  await expect(room).toHaveAttribute('data-mood', 'grooming', { timeout: 9000 })
+  await snap('groom')
+
+  const input = await controls(page, hasTouch)
+  await input.jump(false)
+  await expect(room).toHaveAttribute('data-mood', 'idle')
+  await landOn(page, '地面')
+
+  await page.evaluate(() => localStorage.setItem('meowventure.save.v1', JSON.stringify({
+    version: 1, lounge: { bestStars: 1, bestTimeMs: 18000 },
+  })))
+  await page.reload()
+  await press('#kitchen')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
+  await expect(room).toHaveAttribute('data-visitors', '0')
+
+  const fallIntoSink = async (waitForVisitors = false) => {
+    await input.holdRight()
+    await reach(page, 340)
+    await input.jump(true)
+    if (waitForVisitors) await expect(room).toHaveAttribute('data-visitors', '1', { timeout: 6000 })
+    else await expect(room).toHaveAttribute('data-mood', 'embarrassed', { timeout: 6000 })
+    await input.release()
+    await expect(landing).toHaveText('加菲猫已落在地面上')
+  }
+
+  await fallIntoSink()
+  await snap('embarrassed')
+
+  await input.holdRight()
+  await expect(room).toHaveAttribute('data-mood', 'idle')
+  await input.release()
+
+  await fallIntoSink()
+  await fallIntoSink(true)
+  await snap('visitors')
+
+  await press('#retry')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
+  await expect(room).toHaveAttribute('data-visitors', '0')
 })
