@@ -14,9 +14,6 @@
     <path d="M147 32V44M147 54V54.3" stroke="#fffce0" stroke-width="7"/>
   </g>
   <g transform="translate(110 79)" fill="none">
-    <path d="M5 31Q35 24 52 29C69 18 88 30 82 46Q78 60 53 55L7 54Z" fill="#f69538" stroke="#502d28" stroke-width="3"/>
-    <path d="M54 30C65 22 87 29 80 46Q76 56 56 54Q50 45 54 30" fill="#fff3d8"/>
-    <path d="M75 38L81 39M75 46L80 48" stroke="#a45b36" stroke-width="2"/>
     <path d="M58 9Q70 13 79 25M74 5Q89 11 93 25M90 4Q101 10 104 21" stroke="#fff6ce" stroke-width="5"/>
   </g>
 </svg>

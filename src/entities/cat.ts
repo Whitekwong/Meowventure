@@ -1,29 +1,36 @@
 import { reduced } from '../systems/feedback'
 import { Geom, type Scene } from 'phaser'
+import { cats, type Cat } from '../config/cats'
 import { actions, catBody } from '../config/game'
 
-export function createCat(scene: Scene) {
+export function createCat(scene: Scene, cat: Cat) {
   const texture = scene.textures.get('cat')
-  if (!texture.has('body')) {
-    texture.add('body', 0, 0, 0, 116, 84)
-    texture.add('tail', 0, 116, 0, 44, 84)
-    texture.add('paw', 0, 160, 0, 24, 84)
+  for (const { id, row } of cats) {
+    if (texture.has(id)) continue
+    texture.add(id, 0, 0, row * 84, 116, 84)
+    texture.add(id + '-tail', 0, 116, row * 84, 44, 84)
+    texture.add(id + '-paw', 0, 160, row * 84, 24, 84)
   }
 
   const body = scene.physics.add.body(0, 0, catBody.width, catBody.height)
   // Leave room for the nose and whiskers beyond the narrower collision box.
   const { width, height } = scene.physics.world.bounds
-  const margin = (texture.get('body').width - body.width) / 2 + 6
+  const margin = (texture.get(cat.id).width - body.width) / 2 + 6
   body.setBoundsRectangle(new Geom.Rectangle(margin, 0, width - margin * 2, height))
   body.setCollideWorldBounds(true)
 
   // Local origin is the center of the feet. Only the art mirrors or stretches.
   const shadow = scene.add.ellipse(0, 0, 88, 12, 0x673120, 0.28).setDepth(1)
   const sprite = scene.add.container(0, 0).setDepth(2)
-  const tail = scene.add.image(-24, -24, 'cat', 'tail').setOrigin(38 / 44, 60 / 84)
-  const torso = scene.add.image(0, 0, 'cat', 'body').setOrigin(56 / 116, 1)
-  const paws = [-10, 23, -21, 11].map(x => scene.add.image(x, -23, 'cat', 'paw').setOrigin(0.5, 61 / 84))
-  const swipe = scene.add.image(12, -69, 'signs', 'swipe').setOrigin(0).setVisible(false)
+  const tail = scene.add.image(-24, -24, 'cat', cat.id + '-tail').setOrigin(38 / 44, 60 / 84)
+  const torso = scene.add.image(0, 0, 'cat', cat.id).setOrigin(56 / 116, 1)
+  const paws = [-10, 23, -21, 11].map(x => scene.add.image(x, -23, 'cat', cat.id + '-paw').setOrigin(0.5, 61 / 84))
+  const sleeve = scene.add.graphics()
+  sleeve.fillStyle(cat.arm).lineStyle(3, 0x502d28)
+  sleeve.fillRoundedRect(18, -34, 62, 21, 10).strokeRoundedRect(18, -34, 62, 21, 10)
+  sleeve.fillStyle(cat.paw).fillCircle(76, -24, 13).strokeCircle(76, -24, 13)
+  const marks = scene.add.image(12, -69, 'signs', 'swipe').setOrigin(0)
+  const swipe = scene.add.container(0, 0, [sleeve, marks]).setVisible(false)
   sprite.add([tail, ...paws, torso, swipe])
 
   let facing = 1

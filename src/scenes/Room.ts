@@ -1,5 +1,6 @@
 import { play, unlockSound } from '../systems/feedback'
 import { Physics, Scene, Scenes } from 'phaser'
+import type { Cat } from '../config/cats'
 import { actions, dropHeight, movement } from '../config/game'
 import { createCat } from '../entities/cat'
 import { drawRoom } from '../entities/room'
@@ -66,7 +67,7 @@ export class Room extends Scene {
     super(level.id)
   }
 
-  create() {
+  create(player: { cat: Cat; name: string }) {
     const { level } = this
     const kitchen = level.id === 'kitchen'
     const hint = kitchen ? kitchenHint : loungeHint
@@ -90,7 +91,9 @@ export class Room extends Scene {
     const { width, height } = level.worldBounds
     world.setBounds(0, 0, width, height)
     position.max = width
-    const cat = createCat(this)
+    const cat = createCat(this, player.cat)
+    setText(find('#player-name'), player.name)
+    setText(find('#winner'), player.name)
     const { body } = cat
     const slides = new Map<string, Physics.Arcade.Body>()
     let surface = ''
@@ -224,7 +227,7 @@ export class Room extends Scene {
       run.prank.step(ms)
       if (!done && run.prankDone) play('success')
       const standing = !!surface && !jump
-      setText(landing, standing ? `橘猫已落在${surface}上` : '')
+      setText(landing, standing ? `${player.name}已落在${surface}上` : '')
       cat.render(ms, standing)
       visit(feet)
       surface = ''
@@ -242,7 +245,7 @@ export class Room extends Scene {
     find('#back').addEventListener('click', home, options)
     find('#home-again').addEventListener('click', home, options)
     find('#retry').addEventListener('click', restart, options)
-    find('#next').addEventListener('click', () => this.scene.start('kitchen'), options)
+    find('#next').addEventListener('click', () => this.scene.start('kitchen', player), options)
     find('#again').addEventListener('click', restart, options)
     find('#suspend').addEventListener('click', suspend, options)
     find('#resume').addEventListener('click', () => {
