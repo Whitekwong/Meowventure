@@ -65,7 +65,10 @@
           </svg>
           开始冒险
         </button>
-        <button id="kitchen" hidden>第二关 · 厨房滑滑梯</button>
+        <div class="chapters">
+          <button id="kitchen" hidden>第二关 · 厨房滑滑梯</button>
+          <button id="balcony" class="primary" hidden>第三关 · 阳台晾猫日</button>
+        </div>
         <div class="settings">
           <button data-mute>静音</button>
           <button data-motion>减弱动效</button>
@@ -83,6 +86,7 @@
             <span id="time">00:00</span>
           </div>
           <span id="player-name" dir="auto"></span>
+          <span id="socks" hidden></span>
           <h2 id="goal">向右跳上脚凳</h2>
           <button id="suspend" aria-label="暂停">
             <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="4" width="7" height="24" rx="3"/><rect x="19" y="4" width="7" height="24" rx="3"/></svg>

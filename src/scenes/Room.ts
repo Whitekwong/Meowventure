@@ -1,3 +1,4 @@
+import { Laundry } from '../systems/laundry'
 import { play, unlockSound } from '../systems/feedback'
 import { Physics, Scene, Scenes } from 'phaser'
 import type { Cat } from '../config/cats'
@@ -12,6 +13,7 @@ import { clock, RunState } from '../systems/run'
 const strikeHint = '灯亮啦，向右出拳！'
 
 function loungeHint(x: number, y: number, run: RunState) {
+  if (run.prank instanceof Laundry) return ''
   if (x < 455) return '向右跳上脚凳'
   if (x < 1460 && y > 540) return '按住猫饼钻沙发'
   if (x < 780) return '跳上沙发，或钻到底下'
@@ -35,6 +37,7 @@ function loungeHint(x: number, y: number, run: RunState) {
 }
 
 function kitchenHint(x: number, y: number, run: RunState) {
+  if (run.level.id !== 'kitchen' || run.prank instanceof Laundry) return ''
   const { water, prankItem, checkpoint } = run.level
   if (x < 395) return '厨房滑滑梯 · 跳上面包箱'
   if (x < 950) return '踩着滑动餐盘跳过水槽'
@@ -58,6 +61,43 @@ function kitchenHint(x: number, y: number, run: RunState) {
   return '跳上餐台拿罐头'
 }
 
+function balconyHint(x: number, y: number, run: RunState, facing: number,
+  slides: Map<string, Physics.Arcade.Body>, surface?: string) {
+  const task = run.prank
+  if (!(task instanceof Laundry)) return ''
+  if (x < 390) return '阳台晾猫日 · 跳上洗衣篮'
+  // Leave room for a rising rack to travel while the cat is in the air.
+  if (surface === 'blue' || surface === 'green') {
+    const next = slides.get(surface === 'blue' ? 'gold' : 'red')!
+    if (next.x - x > 168) return '走到衣架右侧'
+    // A rising target can climb another 54px during reaction time and ascent.
+    const safeRise = next.velocity.y < 0 ? 44 : 96
+    return y - next.y <= safeRise ? '现在向右跳！' : '等两架靠近再跳'
+  }
+  if (x < 960) return '从篮子右侧跳上衣架'
+  if (surface === 'gold' && !run.collectedIds.has('sky') && y <= 358) return '原地跳拿鱼干！'
+  if (x < 1250 && !run.collectedIds.has('sky')) return '升高后原地跳拿鱼干'
+  if (x < 1650) return run.checkpoint === run.level.checkpoint ? '地毯已点亮' : '跳到地毯上'
+  if (x < 1900) return '把三只袜子拍进花盆'
+  if (x < 2810) {
+    if (run.prankDone && x > 2470) return '捣蛋成功 · 袜子种植家'
+    if (y > 470) return '踩花盆跳上花架'
+    const sock = task.target({ x, y }, facing)
+    if (sock) return sock.facing === 1 ? '向右出拳！' : '向左出拳！'
+    if (x < 2170) {
+      if (task.pose(0).hanging && x <= task.level.socks[0]!.x) return '站在红袜左边，向右拍'
+      return slides.get('middle')!.y >= 352 ? '现在向右跳！' : '等中间衣架降下来'
+    }
+    if (x < 2470) {
+      if (!task.pose(1).hanging) return '向右跳到花架上'
+      return x > task.level.socks[1]!.x || facing < 0 ? '站在黄袜左边，向右拍' : '等衣架升高再出拳'
+    }
+    return task.pose(2).hanging ? '站在蓝袜右边，向左拍' : '沿藤篮向右走'
+  }
+  if (x < 3340) return '踩衣架越过水池'
+  return '等衣架升高，跳上窗台'
+}
+
 function setText(element: Element, text: string) {
   if (element.textContent !== text) element.textContent = text
 }
@@ -69,8 +109,8 @@ export class Room extends Scene {
 
   create(player: { cat: Cat; name: string }) {
     const { level } = this
-    const kitchen = level.id === 'kitchen'
-    const hint = kitchen ? kitchenHint : loungeHint
+    const hint = { lounge: loungeHint, kitchen: kitchenHint, balcony: balconyHint }[level.id]
+    const next = { lounge: 'kitchen', kitchen: 'balcony', balcony: null }[level.id]
     const room = document.querySelector<HTMLElement>('#room')!
     const find = (selector: string) => room.querySelector<HTMLElement>(selector)!
     const landing = find('#landing')
@@ -83,10 +123,13 @@ export class Room extends Scene {
     const pause = find('#pause')
     const result = find('#result')
     room.setAttribute('aria-label', level.chapter)
-    position.setAttribute('aria-label', kitchen ? '厨房位置' : '客厅位置')
+    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置' }[level.id])
+    const socks = find('#socks')
+    socks.hidden = level.id !== 'balcony'
     setText(find('.chapter'), level.chapter)
-    find('#next').hidden = kitchen
-    find('#again').classList.toggle('primary', kitchen)
+    find('#next').hidden = !next
+    setText(find('#next'), next === 'balcony' ? '下一关 · 阳台' : '下一关 · 厨房')
+    find('#again').classList.toggle('primary', !next)
     const world = this.physics.world
     const { width, height } = level.worldBounds
     world.setBounds(0, 0, width, height)
@@ -96,7 +139,7 @@ export class Room extends Scene {
     setText(find('#winner'), player.name)
     const { body } = cat
     const slides = new Map<string, Physics.Arcade.Body>()
-    let surface = ''
+    let surface: LevelDefinition['platforms'][number] | undefined
     let run: RunState
 
     for (const p of level.platforms) {
@@ -111,7 +154,7 @@ export class Room extends Scene {
         platform = this.physics.add.staticBody(p.x, p.y, p.width, p.height)
       }
       this.physics.add.collider(body, platform, () => {
-        if (body.bottom === p.y && body.onFloor()) surface = p.label
+        if (Math.abs(body.bottom - platform.y) < 0.01 && body.onFloor()) surface = p
       })
     }
 
@@ -126,15 +169,16 @@ export class Room extends Scene {
       if (position.value !== x) position.value = x
       setText(timer, clock(run.elapsedMs))
       setText(count, `${run.collectedIds.size}/${level.fish.length}`)
-      const message = hint(x, body.bottom, run)
+      if (run.prank instanceof Laundry) setText(socks, `袜子 ${run.prank.count}/3`)
+      const message = hint(x, body.bottom, run, cat.facing, slides, surface?.id)
       setText(goal, message)
-      goal.classList.toggle('lit', message === strikeHint)
+      goal.classList.toggle('lit', message === strikeHint || (level.id === 'balcony' && message.endsWith('！')))
       paw.classList.toggle('done', run.prankDone)
       room.classList.toggle('flat', cat.flat)
     }
     const respawn = () => {
       reset()
-      surface = ''
+      surface = undefined
       landing.textContent = ''
       cat.reset(run.checkpoint.x, run.checkpoint.y - dropHeight)
       refresh()
@@ -143,9 +187,9 @@ export class Room extends Scene {
       run = new RunState(level)
       for (const p of level.platforms) {
         if (p.slide) {
-          const dish = slides.get(p.id)!
-          dish.reset(p.x, p.y)
-          dish.setVelocityX(p.slide.speed)
+          const platform = slides.get(p.id)!
+          platform.reset(p.x, p.y)
+          platform.velocity[p.slide.axis ?? 'x'] = p.slide.speed
         }
       }
       toolbar.inert = false
@@ -204,9 +248,13 @@ export class Room extends Scene {
       run.elapsedMs += ms
       for (const p of level.platforms) {
         if (!p.slide) continue
-        const dish = slides.get(p.id)!
-        if ((dish.x - p.x) * Math.sign(dish.velocity.x) >= p.slide.range) {
-          dish.setVelocityX(-dish.velocity.x)
+        const platform = slides.get(p.id)!
+        const axis = p.slide.axis ?? 'x'
+        const speed = platform.velocity[axis]
+        if ((platform[axis] - p[axis]) * Math.sign(speed) >= p.slide.range - 1e-6) {
+          platform.velocity[axis] = -speed
+          // Match the new lift velocity before gravity acts on the next step.
+          if (surface === p && axis === 'y') body.setVelocityY(-speed)
         }
       }
       body.updateCenter()
@@ -227,10 +275,10 @@ export class Room extends Scene {
       run.prank.step(ms)
       if (!done && run.prankDone) play('success')
       const standing = !!surface && !jump
-      setText(landing, standing ? `${player.name}已落在${surface}上` : '')
+      setText(landing, standing ? `${player.name}已落在${surface!.label}上` : '')
       cat.render(ms, standing)
       visit(feet)
-      surface = ''
+      surface = undefined
     }
 
     restart()
@@ -245,7 +293,7 @@ export class Room extends Scene {
     find('#back').addEventListener('click', home, options)
     find('#home-again').addEventListener('click', home, options)
     find('#retry').addEventListener('click', restart, options)
-    find('#next').addEventListener('click', () => this.scene.start('kitchen', player), options)
+    if (next) find('#next').addEventListener('click', () => this.scene.start(next, player), options)
     find('#again').addEventListener('click', restart, options)
     find('#suspend').addEventListener('click', suspend, options)
     find('#resume').addEventListener('click', () => {

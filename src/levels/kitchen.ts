@@ -1,8 +1,8 @@
 import { viewport } from '../config/game.ts'
-import type { LevelDefinition } from './lounge.ts'
+import type { RobotLevel } from './lounge.ts'
 
 const dish = { art: 'dish', width: 228, height: 38 }
-export const kitchen: LevelDefinition = {
+export const kitchen: RobotLevel = {
   id: 'kitchen',
   chapter: '第二关 · 厨房滑滑梯',
   title: '面粉小画家',

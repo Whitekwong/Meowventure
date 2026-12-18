@@ -1,8 +1,9 @@
 import { reduced } from '../systems/feedback'
 import type { Scene } from 'phaser'
+import { drawBalcony } from './balcony'
 import { drawKitchen } from './kitchen'
 import { waterPhase } from '../systems/water'
-import type { LevelDefinition } from '../levels/lounge'
+import type { LevelDefinition, Point, RobotLevel } from '../levels/lounge'
 import { actions, viewport } from '../config/game'
 import type { RunState } from '../systems/run'
 
@@ -13,27 +14,31 @@ const frames: Record<string, [number, number, number, number]> = {
   dinner: [846, 66, 108, 94], rug: [520, 195, 352, 64], water: [520, 275, 144, 52],
 }
 
-export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<string, { x: number }>) {
+export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<string, Point>) {
   const texture = scene.textures.get('props')
   for (const [name, frame] of Object.entries(frames)) {
     if (!texture.has(name)) texture.add(name, 0, ...frame)
   }
   const prop = (x: number, y: number, frame: string) => scene.add.image(x, y, 'props', frame)
-  const { checkpoint, goal, robot, water } = level
-  for (let i = 0; i < 2; i++) {
+  const { checkpoint, goal, water } = level
+  const balcony = level.id === 'balcony'
+  if (balcony) scene.add.image(0, 0, level.id).setOrigin(0).setScrollFactor(0.5, 1)
+  else for (let i = 0; i < 2; i++) {
     scene.add.image(viewport.width * i, 0, level.id).setOrigin(0).setFlipX(i === 1)
       .setDisplaySize(viewport.width, viewport.height).setScrollFactor(0.5, 1)
   }
   const kitchen = level.id === 'kitchen' ? drawKitchen(scene, level) : undefined
-  const dishes: (() => void)[] = []
+  const laundry = balcony ? drawBalcony(scene, level, slides) : undefined
+  const moving: (() => void)[] = []
   for (const { id, art, x, y, width, height } of level.platforms) {
     if (!art) continue
     const bottom = art === 'sofa' ? y + 172 : y + height
     if (!slides.has(id)) scene.add.ellipse(x + width / 2, bottom, width + 15, 18, 0x733b21, 0.24)
-    const image = kitchen ? scene.add.image(x, y, 'cookware', art)
+    const image = balcony ? scene.add.image(x, y, 'laundry', art)
+      : kitchen ? scene.add.image(x, y, 'cookware', art)
       : art === 'sofa' || art === 'stool' ? scene.add.image(x, y, art) : prop(x, y, art)
     const slide = slides.get(id)
-    if (slide) dishes.push(() => { image.x = slide.x })
+    if (slide) moving.push(() => image.setPosition(slide.x, slide.y))
     image.setOrigin(0).setDisplaySize(width, bottom - y)
   }
   prop(checkpoint.x, checkpoint.y + 8, 'rug')
@@ -41,8 +46,8 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
   const check = scene.add.graphics().setPosition(flag.x + 22, flag.y - 8)
   check.lineStyle(6, 0x25877e).lineBetween(11, -96, 19, -88).lineBetween(19, -88, 34, -102)
   const spill = water.x + water.width / 2
-  const puddle = prop(spill, water.y - 2, 'water')
-  const warning = scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
+  const puddle = balcony ? undefined : prop(spill, water.y - 2, 'water')
+  const warning = balcony ? undefined : scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
 
   const fish = level.fish.map(({ x, y, id }) => {
     const hidden = id === 'fish3'
@@ -57,21 +62,17 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
       94 * Math.cos(angle), -94 * Math.sin(angle))
   }
   prop(goal.x, goal.y - 45, 'dinner')
-  if (!kitchen) scene.add.ellipse(robot.target + 34, robot.y, 128, 24, 0x683429, 0.3)
-  if (!kitchen) prop(robot.target + 34, robot.y - 6, 'pillow').setScale(0.61, 0.27)
-  const bot = prop(0, robot.y - 27, 'robot')
-  const lamp = scene.add.circle(0, robot.y - 44, 7, 0xffffad).setStrokeStyle(2, 0x23796b)
-  const light = scene.add.circle(0, robot.y - 45, 23, 0xfcff7c, 0.43)
-  const cup = kitchen ? undefined : prop(0, 0, 'cup').setOrigin(0.4, 1)
+  const robot = balcony ? undefined : drawRobot(scene, level, prop)
   const visitor = scene.add.image(0, 0, 'cat', 'british').setScale(-0.84, 0.84)
   const camera = scene.cameras.main.setBounds(0, 0, level.worldBounds.width, viewport.height)
 
   return (run: RunState, x: number) => {
     kitchen?.(run)
-    for (const sync of dishes) sync()
+    laundry?.(run)
+    for (const sync of moving) sync()
     const phase = waterPhase(water, run.elapsedMs)
-    warning.setVisible(phase !== 'off')
-    puddle.setVisible(phase === 'on')
+    warning?.setVisible(phase !== 'off')
+    puddle?.setVisible(phase === 'on')
     const t = reduced ? 0 : run.elapsedMs / 280
     const scroll = Math.max(0, Math.min(x - viewport.width * 0.4, level.worldBounds.width - viewport.width))
     camera.setScroll(Math.round(scroll), 0)
@@ -81,13 +82,28 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
       icon.y = y + Math.sin(t) * (hidden ? 2 : 6)
     }
     glow.setScale(1 + 0.055 * Math.sin(t))
-    warning.y = water.y - 66 + 4 * Math.sin(t)
+    if (warning) warning.y = water.y - 66 + 4 * Math.sin(t)
+    robot?.(run)
+    visitor.setVisible(run.falls >= actions.failLimit).setPosition(2180 + scroll / 2, 286)
+  }
+}
+
+function drawRobot(scene: Scene, level: RobotLevel, prop: (x: number, y: number, frame: string) => Phaser.GameObjects.Image) {
+  const { robot } = level
+  const kitchen = level.id === 'kitchen'
+  if (!kitchen) scene.add.ellipse(robot.target + 34, robot.y, 128, 24, 0x683429, 0.3)
+  if (!kitchen) prop(robot.target + 34, robot.y - 6, 'pillow').setScale(0.61, 0.27)
+  const bot = prop(0, robot.y - 27, 'robot')
+  const lamp = scene.add.circle(0, robot.y - 44, 7, 0xffffad).setStrokeStyle(2, 0x23796b)
+  const light = scene.add.circle(0, robot.y - 45, 23, 0xfcff7c, 0.43)
+  const cup = kitchen ? undefined : prop(0, 0, 'cup').setOrigin(0.4, 1)
+  return (run: RunState) => {
+    if (!('robotX' in run.prank)) return
     const { prank } = run
     bot.x = lamp.x = light.x = prank.robotX
     light.setVisible(prank.lit)
     lamp.setFillStyle(prank.lit ? 0xffff80 : 0x3c716b)
     const pose = prank.pose
     cup?.setPosition(pose.x, pose.y).setAngle(pose.angle)
-    visitor.setVisible(run.falls >= actions.failLimit).setPosition(2180 + scroll / 2, 286)
   }
 }

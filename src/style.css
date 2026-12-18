@@ -275,7 +275,7 @@ aside p { margin: 10px 0 24px; font: 16px/1.5 system-ui, sans-serif; }
   font-size: max(13px, 2.05cqw);
   white-space: nowrap;
 }
-#player-name {
+#player-name, #socks {
   position: absolute;
   top: calc(100% + .85cqw);
   left: 0;
@@ -289,6 +289,10 @@ aside p { margin: 10px 0 24px; font: 16px/1.5 system-ui, sans-serif; }
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+#socks {
+  left: 27cqw;
+  background: #18655e;
 }
 #goal.lit { background: #237e70; }
 #keys {
@@ -346,6 +350,12 @@ kbd:nth-child(n+3) { margin-left: .7em; }
   }
   #restore { right: 50%; transform: translateX(50%); bottom: 2cqw; }
 }
+#home:not([hidden]) ~ #restore {
+  right: 3cqw;
+  top: calc(5cqw + max(48px, 5cqw));
+  bottom: auto;
+  transform: none;
+}
 #result {
   position: absolute;
   inset: 0;
@@ -389,7 +399,6 @@ kbd:nth-child(n+3) { margin-left: .7em; }
   #start { top: 79%; }
   #cat-name { padding-inline: 5.5cqw; }
   #breeds label { min-height: 48px; }
-  #home:not([hidden]) ~ #restore { right: 2cqw; transform: none; }
   .progress, #goal { font-size: 2.2cqw; }
   .toolbar { inset-inline: 1.6cqw; gap: .8cqw; }
   #retry { padding: 0; font-size: 0; width: 48px; }
@@ -424,10 +433,15 @@ kbd:nth-child(n+3) { margin-left: .7em; }
 .settings [aria-pressed="true"] { background: #206f66; color: #fff1d4; }
 .settings [aria-pressed="true"]::before { content: '✓'; }
 #pause { align-content: center; gap: 3cqw; }
-#kitchen {
+.chapters {
+  display: grid;
+  gap: 1.4cqw;
   position: absolute;
   bottom: 9%;
-  right: 6%;
+  right: 5%;
+}
+.chapters button {
+  font-size: max(16px, 2.35cqw);
   padding: .45em 1em;
   white-space: nowrap;
 }
