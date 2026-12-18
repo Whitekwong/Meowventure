@@ -3,7 +3,7 @@ import { Movement, type Action } from './movement'
 const keys = new Map<string, Action>([
   ['ArrowLeft', 'left'], ['KeyA', 'left'],
   ['ArrowRight', 'right'], ['KeyD', 'right'],
-  ['Space', 'jump'],
+  ['Space', 'jump'], ['KeyJ', 'punch'], ['KeyK', 'flatten'],
 ])
 
 export function bindControls(room: HTMLElement, signal: AbortSignal) {
