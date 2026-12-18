@@ -4,13 +4,13 @@ import { blockedAbove, lounge } from '../../src/levels/lounge'
 import { RunState } from '../../src/systems/run'
 import { Prank } from '../../src/systems/prank'
 
-const near = { x: lounge.cup.x - 80, y: lounge.cup.y }
+const near = { x: lounge.prankItem.x - 80, y: lounge.prankItem.y }
 
 it('只能从左侧近距离向右拍一次，落空后等两秒', () => {
   const prank = new Prank()
   expect(prank.swat(near, -1)).toBe(false)
-  expect(prank.swat({ ...near, x: lounge.cup.x + 1 }, 1)).toBe(false)
-  expect(prank.swat({ ...near, x: lounge.cup.x - actions.punchReach - 1 }, 1)).toBe(false)
+  expect(prank.swat({ ...near, x: lounge.prankItem.x + 1 }, 1)).toBe(false)
+  expect(prank.swat({ ...near, x: lounge.prankItem.x - actions.punchReach - 1 }, 1)).toBe(false)
   expect(prank.swat({ ...near, y: 604 }, 1)).toBe(false)
   expect(prank.swat(near, 1)).toBe(true)
   expect(prank.swat(near, 1)).toBe(false)
@@ -20,7 +20,7 @@ it('只能从左侧近距离向右拍一次，落空后等两秒', () => {
   expect(prank.swat(near, 1)).toBe(false)
   prank.step(1)
   expect(prank.phase).toBe('ready')
-  expect(prank.pose).toMatchObject({ x: lounge.cup.x, y: lounge.cup.y })
+  expect(prank.pose).toMatchObject({ x: lounge.prankItem.x, y: lounge.prankItem.y })
 })
 
 it('灯亮时拍杯可命中，机器人送过终点后仍锁定，重开可再拍', () => {

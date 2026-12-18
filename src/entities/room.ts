@@ -1,6 +1,8 @@
 import { reduced } from '../systems/feedback'
 import type { Scene } from 'phaser'
-import { lounge } from '../levels/lounge'
+import { drawKitchen } from './kitchen'
+import { waterPhase } from '../systems/water'
+import type { LevelDefinition } from '../levels/lounge'
 import { actions, viewport } from '../config/game'
 import type { RunState } from '../systems/run'
 
@@ -11,22 +13,27 @@ const frames: Record<string, [number, number, number, number]> = {
   dinner: [846, 66, 108, 94], rug: [520, 195, 352, 64], water: [520, 275, 144, 52],
 }
 
-export function drawRoom(scene: Scene) {
+export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<string, { x: number }>) {
   const texture = scene.textures.get('props')
   for (const [name, frame] of Object.entries(frames)) {
     if (!texture.has(name)) texture.add(name, 0, ...frame)
   }
   const prop = (x: number, y: number, frame: string) => scene.add.image(x, y, 'props', frame)
-  const { checkpoint, goal, robot, water } = lounge
+  const { checkpoint, goal, robot, water } = level
   for (let i = 0; i < 2; i++) {
-    scene.add.image(viewport.width * i, 0, 'lounge').setOrigin(0).setFlipX(i === 1)
+    scene.add.image(viewport.width * i, 0, level.id).setOrigin(0).setFlipX(i === 1)
       .setDisplaySize(viewport.width, viewport.height).setScrollFactor(0.5, 1)
   }
-  for (const { art, x, y, width, height } of lounge.platforms) {
+  const kitchen = level.id === 'kitchen' ? drawKitchen(scene, level) : undefined
+  const dishes: (() => void)[] = []
+  for (const { id, art, x, y, width, height } of level.platforms) {
     if (!art) continue
     const bottom = art === 'sofa' ? y + 172 : y + height
-    scene.add.ellipse(x + width / 2, bottom, width + 15, 18, 0x733b21, 0.24)
-    const image = art === 'sofa' || art === 'stool' ? scene.add.image(x, y, art) : prop(x, y, art)
+    if (!slides.has(id)) scene.add.ellipse(x + width / 2, bottom, width + 15, 18, 0x733b21, 0.24)
+    const image = kitchen ? scene.add.image(x, y, 'cookware', art)
+      : art === 'sofa' || art === 'stool' ? scene.add.image(x, y, art) : prop(x, y, art)
+    const slide = slides.get(id)
+    if (slide) dishes.push(() => { image.x = slide.x })
     image.setOrigin(0).setDisplaySize(width, bottom - y)
   }
   prop(checkpoint.x, checkpoint.y + 8, 'rug')
@@ -34,10 +41,10 @@ export function drawRoom(scene: Scene) {
   const check = scene.add.graphics().setPosition(flag.x + 22, flag.y - 8)
   check.lineStyle(6, 0x25877e).lineBetween(11, -96, 19, -88).lineBetween(19, -88, 34, -102)
   const spill = water.x + water.width / 2
-  prop(spill, water.y - 2, 'water')
+  const puddle = prop(spill, water.y - 2, 'water')
   const warning = scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
 
-  const fish = lounge.fish.map(({ x, y, id }) => {
+  const fish = level.fish.map(({ x, y, id }) => {
     const hidden = id === 'fish3'
     const icon = prop(x, y, 'fish').setScale(hidden ? 0.73 : 1)
     return { icon, id, y, hidden }
@@ -50,18 +57,23 @@ export function drawRoom(scene: Scene) {
       94 * Math.cos(angle), -94 * Math.sin(angle))
   }
   prop(goal.x, goal.y - 45, 'dinner')
-  scene.add.ellipse(robot.target + 34, robot.y, 128, 24, 0x683429, 0.3)
-  prop(robot.target + 34, robot.y - 6, 'pillow').setScale(0.61, 0.27)
+  if (!kitchen) scene.add.ellipse(robot.target + 34, robot.y, 128, 24, 0x683429, 0.3)
+  if (!kitchen) prop(robot.target + 34, robot.y - 6, 'pillow').setScale(0.61, 0.27)
   const bot = prop(0, robot.y - 27, 'robot')
   const lamp = scene.add.circle(0, robot.y - 44, 7, 0xffffad).setStrokeStyle(2, 0x23796b)
   const light = scene.add.circle(0, robot.y - 45, 23, 0xfcff7c, 0.43)
-  const cup = prop(0, 0, 'cup').setOrigin(0.4, 1)
+  const cup = kitchen ? undefined : prop(0, 0, 'cup').setOrigin(0.4, 1)
   const visitor = scene.add.image(0, 0, 'cat', 'body').setTint(0xababbf).setScale(-0.84, 0.84)
-  const camera = scene.cameras.main.setBounds(0, 0, lounge.worldBounds.width, viewport.height)
+  const camera = scene.cameras.main.setBounds(0, 0, level.worldBounds.width, viewport.height)
 
   return (run: RunState, x: number) => {
+    kitchen?.(run)
+    for (const sync of dishes) sync()
+    const phase = waterPhase(water, run.elapsedMs)
+    warning.setVisible(phase !== 'off')
+    puddle.setVisible(phase === 'on')
     const t = reduced ? 0 : run.elapsedMs / 280
-    const scroll = Math.max(0, Math.min(x - viewport.width * 0.4, lounge.worldBounds.width - viewport.width))
+    const scroll = Math.max(0, Math.min(x - viewport.width * 0.4, level.worldBounds.width - viewport.width))
     camera.setScroll(Math.round(scroll), 0)
     check.setVisible(run.checkpoint === checkpoint)
     for (const { icon, y, id, hidden } of fish) {
@@ -75,7 +87,7 @@ export function drawRoom(scene: Scene) {
     light.setVisible(prank.lit)
     lamp.setFillStyle(prank.lit ? 0xffff80 : 0x3c716b)
     const pose = prank.pose
-    cup.setPosition(pose.x, pose.y).setAngle(pose.angle)
+    cup?.setPosition(pose.x, pose.y).setAngle(pose.angle)
     visitor.setVisible(run.falls >= actions.failLimit).setPosition(2180 + scroll / 2, 286)
   }
 }

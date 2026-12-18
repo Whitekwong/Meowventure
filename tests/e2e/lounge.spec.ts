@@ -388,8 +388,13 @@ test('连续三次重试、暂停冻结和直达一星', async ({ page, hasTouch
   await expect(page.locator('#stars .earned')).toHaveCount(1)
   await expect(page.locator('#title')).toContainText('捣蛋未完成')
   await page.screenshot({ path: info.outputPath('one-star.png') })
-  await page.locator('#home-again').click()
+  await page.locator('#next').click()
+  await expect(page.locator('#room')).toHaveAttribute('aria-label', '第二关 · 厨房滑滑梯')
+  await landOn(page, '地面')
+  await expect(page.locator('#count')).toHaveText('0/5')
+  await page.locator('#back').click()
   await expect(page.locator('#start')).toBeVisible()
+  await expect(page.locator('#kitchen')).toBeVisible()
 })
 
 test('只完成一项附加目标得二星，刷新后保留纪录', async ({ page, hasTouch }, info) => {
@@ -437,4 +442,153 @@ test('只完成一项附加目标得二星，刷新后保留纪录', async ({ pa
   await page.reload()
   await expect(page.locator('#start')).toBeVisible()
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!).lounge.bestStars)).toBe(2)
+})
+
+for (const complete of [false, true]) {
+  test('厨房滑滑梯 · ' + (complete ? '面粉爪印、冲水回档和三星' : '滑动餐盘、暂停和普通通关'), async ({ page, hasTouch }, info) => {
+    test.setTimeout(75000)
+    await page.goto('./')
+    await expect(page.locator('#start')).toBeVisible()
+    await expect(page.locator('#kitchen')).toBeHidden()
+    await page.evaluate(() => localStorage.setItem('meowventure.save.v1', JSON.stringify({
+      version: 1, lounge: { bestStars: 2, bestTimeMs: 14000 },
+    })))
+    await page.reload()
+    const press = async (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
+    await press('#kitchen')
+    await landOn(page, '地面')
+    const input = await controls(page, hasTouch)
+    const count = page.locator('#count')
+    const goal = page.locator('#goal')
+    const snap = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') })
+    const jumpAt = async (...xs: number[]) => {
+      for (const x of xs) {
+        await reach(page, x)
+        await input.jump(true)
+      }
+    }
+    const stopAt = async (x: number) => {
+      await reach(page, x)
+      await input.release()
+    }
+    if (!complete) {
+      await input.holdRight()
+      await jumpAt(340)
+      await reach(page, 620)
+      await reach(page, 250, true)
+      await input.release()
+      await expect(count).toHaveText('1/5')
+      await press('#retry')
+      await landOn(page, '地面')
+      await expect(count).toHaveText('0/5')
+    }
+    await input.holdRight()
+    await jumpAt(340, 565)
+    await landOn(page, '第一只餐盘')
+    if (!complete) {
+      await input.release()
+      const position = page.locator('#position')
+      const x = await position.evaluate(el => (el as HTMLProgressElement).value)
+      await expect.poll(async () => Math.abs(x - await position.evaluate(el => (el as HTMLProgressElement).value))).toBeGreaterThan(15)
+      await press('#suspend')
+      await press('#pause [data-mute]')
+      await press('#pause [data-motion]')
+      await expect(page.locator('#pause [data-mute]')).toHaveAttribute('aria-pressed', 'true')
+      const paused = await position.evaluate(el => (el as HTMLProgressElement).value)
+      await page.waitForTimeout(450)
+      await expect(position).toHaveJSProperty('value', paused)
+      await press('#resume')
+      await input.holdRight()
+    }
+    await jumpAt(865)
+    await landOn(page, '第二只餐盘')
+    if (complete) {
+      await stopAt(1120)
+      await snap('plates')
+      await input.jump(false)
+      await expect(count).toHaveText('3/5')
+      await landOn(page, '第二只餐盘')
+      await input.holdRight()
+    }
+    await jumpAt(1170)
+    await stopAt(1490)
+    await expect(goal).toHaveText('地毯已点亮')
+    await input.holdRight()
+    await jumpAt(1610, 1820)
+    if (complete) {
+      await stopAt(2170)
+      await page.waitForSelector('#goal.lit', { timeout: 8000 })
+      await snap('flour')
+      await input.punch()
+      await expect(page.locator('#mischief')).toHaveClass(/done/)
+      await snap('stamp')
+      await input.holdRight()
+      await stopAt(2700)
+      await page.waitForFunction(() => document.querySelector('#goal')?.textContent === '闪光啦，水要来了！')
+      await snap('warning')
+      await page.waitForFunction(() => document.querySelector('#goal')?.textContent === '等水停了再走')
+      await input.holdRight()
+      await reach(page, 1500, true)
+      await input.release()
+      await landOn(page, '地面')
+      await expect(count).toHaveText('4/5')
+      await expect(page.locator('#mischief')).toHaveClass(/done/)
+      await input.holdRight()
+      await jumpAt(1610, 1820)
+    }
+    await stopAt(2650)
+    await expect(goal).toHaveText('等水停了再走', { timeout: 9000 })
+    await snap('stream')
+    await expect(goal).toHaveText('水停了，快通过')
+    await input.holdRight()
+    await jumpAt(2950, 3160, 3460)
+    await expect(page.locator('#result')).toBeVisible()
+    await input.release()
+    await expect(page.locator('#stars .earned')).toHaveCount(complete ? 3 : 1)
+    await expect(page.locator('#title')).toContainText(complete ? '面粉小画家' : '捣蛋未完成')
+    await expect(page.locator('#next')).toBeHidden()
+    await snap(complete ? 'kitchen-three' : 'kitchen-one')
+    await press('#again')
+    await landOn(page, '地面')
+    await expect(count).toHaveText('0/5')
+    await expect(page.locator('#mischief')).not.toHaveClass(/done/)
+    await page.reload()
+    await expect(page.locator('#kitchen')).toBeVisible()
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!))).toMatchObject({
+      lounge: { bestStars: 2, bestTimeMs: 14000 }, kitchen: { bestStars: complete ? 3 : 1 },
+    })
+  })
+}
+
+test('首次操作后才发声，暂停可静音，减弱动效跟随系统并可切换', async ({ page, hasTouch }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (when) {
+      const root = document.documentElement
+      root.dataset.notes = String(Number(root.dataset.notes ?? 0) + 1)
+      start.call(this, when)
+    }
+  })
+  await page.goto('./')
+  const notes = () => page.locator('html').getAttribute('data-notes')
+  await expect(page.locator('#home [data-motion]')).toHaveAttribute('aria-pressed', 'true')
+  expect(await notes()).toBeNull()
+  await page.locator('#start').click()
+  await landOn(page, '地面')
+  expect(Number(await notes())).toBeGreaterThan(0)
+  await page.locator('#suspend').click()
+  await page.locator('#pause [data-mute]').click()
+  await page.locator('#pause [data-motion]').click()
+  await page.locator('#resume').click()
+  const before = await notes()
+  const input = await controls(page, hasTouch)
+  await input.jump(false)
+  await expect(page.locator('#landing')).toBeEmpty()
+  await landOn(page, '地面')
+  expect(await notes()).toBe(before)
+  await page.locator('#back').click()
+  await expect(page.locator('#home [data-motion]')).toHaveAttribute('aria-pressed', 'false')
+  await page.locator('#home [data-mute]').click()
+  expect(Number(await notes())).toBeGreaterThan(Number(before))
 })

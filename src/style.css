@@ -286,3 +286,14 @@ kbd:nth-child(n+3) { margin-left: .7em; }
 .settings [aria-pressed="true"] { background: #206f66; color: #fff1d4; }
 .settings [aria-pressed="true"]::before { content: '✓'; }
 #pause { align-content: center; gap: 3cqw; }
+#kitchen {
+  position: absolute;
+  top: 77%;
+  left: 27.5%;
+  translate: -50% 0;
+  padding: .45em 1em;
+  white-space: nowrap;
+}
+@container (width < 560px) {
+  .choices button { font-size: 3.2cqw; }
+}

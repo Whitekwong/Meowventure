@@ -1,4 +1,5 @@
 import { unlockSound, play } from '../systems/feedback'
+import { kitchenUnlocked } from '../systems/run'
 import { Scene, Scenes } from 'phaser'
 
 export class Home extends Scene {
@@ -11,6 +12,8 @@ export class Home extends Scene {
     this.load.setPath('./assets/')
     this.load.image('home', 'backgrounds/home.webp')
     this.load.image('lounge', 'backgrounds/lounge.webp')
+    this.load.image('kitchen', 'backgrounds/kitchen.webp')
+    this.load.svg('cookware', 'props/kitchen.svg')
     this.load.svg('signs', 'props/signs.svg')
     this.load.svg('cat', 'characters/cat-parts.svg')
     this.load.svg('stool', 'props/stool.svg')
@@ -34,14 +37,18 @@ export class Home extends Scene {
     this.add.image(0, 0, 'home').setOrigin(0).setDisplaySize(this.scale.width, this.scale.height)
     document.querySelector<HTMLElement>('#loading')!.hidden = true
     home.hidden = false
-    start.onclick = () => {
+    const kitchen = document.querySelector<HTMLButtonElement>('#kitchen')!
+    kitchen.hidden = !kitchenUnlocked()
+    const enter = (id: string) => {
       unlockSound()
       play('start')
-      this.scene.start('lounge')
+      this.scene.start(id)
     }
+    start.onclick = () => enter('lounge')
+    kitchen.onclick = () => enter('kitchen')
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       home.hidden = true
-      start.onclick = null
+      start.onclick = kitchen.onclick = null
     })
   }
 }

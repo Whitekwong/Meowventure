@@ -9,3 +9,5 @@
 | props/lounge.svg、更新的 props/sofa.svg、内联按钮和结算图标 | Codex 为本项目绘制，随项目代码使用，无外部素材 | SVG 图集包含茶几、靠垫、扶手、书堆、餐车、机器人、杯子、鱼干、罐头、地毯与水洼。爪痕、灯光、旗子和警示标记使用 Phaser 绘制 |
 | fonts/kuaile.woff | The ZCOOL KuaiLe Project Authors，来自 [@fontsource/zcool-kuaile 5.3.1](https://www.npmjs.com/package/@fontsource/zcool-kuaile/v/5.3.1)，[SIL OFL 1.1](fonts/ofl.txt) | 从简体中文常规字重用 fonttools 提取界面用字，保留 WOFF 格式。添加文案时需同步检查字形覆盖 |
 | props/signs.svg、src/systems/feedback.ts | Codex 为本项目原创，随项目代码使用 | 用分帧插画替换安全旗、警示牌和挥爪临时图形。Web Audio 实时合成短音效，无采样 |
+| backgrounds/kitchen.webp | Codex 使用 OpenAI 图像生成工具为本项目原创生成，按适用的 OpenAI 服务条款使用 | 无角色厨房场景，转为 WebP，水平镜像拼接 |
+| props/kitchen.svg、src/entities/kitchen.ts | Codex 为本项目原创绘制，随项目代码使用 | 餐盘、点心盒、料理台、面粉袋、爪印、水槽与水龙头按帧取图。水柱、预警与面粉用 Phaser 绘制 |
