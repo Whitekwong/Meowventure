@@ -1071,3 +1071,107 @@ test('夜间便利店 · 五关解锁后小屏手动横屏仍能选关', async (
   await landOn(page, '地面')
   await expect(page.locator('#room')).toHaveAttribute('aria-label', '第五关 · 夜间便利店')
 })
+
+test('背景音乐按手势解锁循环，并在暂停、静音和返回首页时正确启停', async ({ page, hasTouch }, info) => {
+  const press = async (selector: string) => {
+    const button = page.locator(selector)
+    if (hasTouch) await button.tap()
+    else await button.click()
+  }
+  const audioResponses = new Map<string, number>()
+  page.on('response', response => {
+    const name = response.url().split('/').pop()
+    if (name?.endsWith('.m4a')) audioResponses.set(name, response.status())
+  })
+  await page.addInitScript(() => {
+    const startOsc = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (when) {
+      const root = document.documentElement
+      root.dataset.notes = String(Number(root.dataset.notes ?? 0) + 1)
+      startOsc.call(this, when)
+    }
+    const startSample = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (when, offset, duration) {
+      const root = document.documentElement
+      root.dataset.samples = String(Number(root.dataset.samples ?? 0) + 1)
+      startSample.call(this, when, offset, duration)
+    }
+    const stopSample = AudioBufferSourceNode.prototype.stop
+    AudioBufferSourceNode.prototype.stop = function (when) {
+      const root = document.documentElement
+      root.dataset.sampleStops = String(Number(root.dataset.sampleStops ?? 0) + 1)
+      stopSample.call(this, when)
+    }
+  })
+  await page.goto('./')
+  const countNotes = async () => Number(await page.locator('html').getAttribute('data-notes') ?? 0)
+  const countSamples = async () => Number(await page.locator('html').getAttribute('data-samples') ?? 0)
+  const countSampleStops = async () => Number(await page.locator('html').getAttribute('data-sample-stops') ?? 0)
+
+  await expect(page.locator('#start')).toBeVisible()
+  expect(await page.locator('html').getAttribute('data-notes')).toBeNull()
+  expect(await page.locator('html').getAttribute('data-samples')).toBeNull()
+  expect(audioResponses.size).toBe(0)
+
+  await press('#start')
+  await landOn(page, '地面')
+  const enteredNotes = await countNotes()
+  expect(enteredNotes).toBeGreaterThan(0)
+  await expect.poll(() => audioResponses.get('lounge.m4a')).toBe(200)
+  await expect.poll(async () => (await countSamples()) > 0 || (await countNotes()) > enteredNotes).toBe(true)
+  const usingSamples = (await countSamples()) > 0
+
+  // Pausing stops BGM immediately (and keeps both modes silent while paused).
+  const stopsBeforePause = await countSampleStops()
+  await press('#suspend')
+  await expect(page.locator('#resume')).toBeVisible()
+  if (usingSamples) {
+    expect(await countSampleStops()).toBeGreaterThan(stopsBeforePause)
+  }
+  const pausedNotes = await countNotes()
+  const pausedSamples = await countSamples()
+  await page.waitForTimeout(350)
+  expect(await countNotes()).toBe(pausedNotes)
+  expect(await countSamples()).toBe(pausedSamples)
+
+  // Resuming continues BGM (from saved offset in sample mode, or next step in synth mode).
+  await press('#resume')
+  if (usingSamples) {
+    await expect.poll(countSamples).toBeGreaterThan(pausedSamples)
+  } else {
+    await page.waitForTimeout(350)
+    expect(await countNotes()).toBeGreaterThan(pausedNotes)
+  }
+
+  // Muting in pause prevents BGM even after resume.
+  await press('#suspend')
+  await press('#pause [data-mute]')
+  await expect(page.locator('#pause [data-mute]')).toHaveAttribute('aria-pressed', 'true')
+  await press('#resume')
+  const mutedNotes = await countNotes()
+  const mutedSamples = await countSamples()
+  await page.waitForTimeout(350)
+  expect(await countNotes()).toBe(mutedNotes)
+  expect(await countSamples()).toBe(mutedSamples)
+
+  // Returning home and unmuting resumes the home track.
+  await press('#back')
+  await expect(page.locator('#start')).toBeVisible()
+  expect(await countNotes()).toBe(mutedNotes)
+  expect(await countSamples()).toBe(mutedSamples)
+  await press('#home [data-mute]')
+  await expect(page.locator('#home [data-mute]')).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(() => audioResponses.get('home.m4a')).toBe(200)
+  if (usingSamples) {
+    await expect.poll(countSamples).toBeGreaterThan(mutedSamples)
+  } else {
+    const unmutedNotes = await countNotes()
+    expect(unmutedNotes).toBeGreaterThan(mutedNotes)
+    await page.waitForTimeout(600)
+    expect(await countNotes()).toBeGreaterThan(unmutedNotes)
+  }
+
+  const path = info.outputPath('music-home.png')
+  await page.screenshot({ path })
+  await info.attach('music-home', { path, contentType: 'image/png' })
+})

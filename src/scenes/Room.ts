@@ -3,7 +3,7 @@ import { drawEnding } from '../entities/store'
 import { DogWatch } from '../systems/dogWatch'
 import { Prank } from '../systems/prank'
 import { Laundry } from '../systems/laundry'
-import { play, unlockSound } from '../systems/feedback'
+import { pauseMusic, play, resumeMusic, setMusic, setMusicDucked, unlockSound } from '../systems/feedback'
 import { Physics, Scene, Scenes } from 'phaser'
 import type { Cat } from '../config/cats'
 import { actions, checkout, dropHeight, movement } from '../config/game'
@@ -263,6 +263,9 @@ export class Room extends Scene {
       finale?.hide()
       if (gate) gate.active = true
       world.resume()
+      setMusicDucked(false)
+      setMusic(level.id)
+      if (document.documentElement.dataset.view !== 'portrait') resumeMusic()
       respawn()
     }
 
@@ -283,6 +286,13 @@ export class Room extends Scene {
       if (!record) return
       freeze()
       play('win')
+      if (finale) {
+        setMusicDucked(false)
+        setMusic('ending', { delaySec: 0.45 })
+        resumeMusic()
+      } else {
+        setMusicDucked(true)
+      }
       const stars = find('#stars')
       stars.setAttribute('aria-label', `${run.stars} 星`)
       stars.querySelectorAll('svg').forEach((star, i) => star.classList.toggle('earned', i < run.stars))
@@ -373,6 +383,7 @@ export class Room extends Scene {
       if (run.finished || world.isPaused) return
       stayHidden = run.prank instanceof DogWatch && run.prank.hiddenAt !== undefined
       freeze()
+      pauseMusic()
       pause.hidden = false
     }
     const home = () => this.scene.start('home')
@@ -384,6 +395,7 @@ export class Room extends Scene {
     find('#suspend').addEventListener('click', suspend, options)
     find('#resume').addEventListener('click', () => {
       unlockSound()
+      resumeMusic()
       reset()
       pause.hidden = true
       toolbar.inert = false
@@ -400,6 +412,7 @@ export class Room extends Scene {
       this.game.events.off('portrait', suspend)
       world.off(Physics.Arcade.Events.WORLD_STEP, step)
       controls.abort()
+      setMusicDucked(false)
       reset()
       room.hidden = true
       landing.textContent = ''
