@@ -33,6 +33,16 @@ export function bindControls(room: HTMLElement, signal: AbortSignal) {
     if (keys.has(event.code)) release(event.code)
   }, options)
 
+  const active = { signal, passive: false }
+  const blockTouch = (event: TouchEvent) => {
+    if (document.documentElement.classList.contains('zoomed') &&
+      (event.touches.length > 1 || event.changedTouches.length > 1)) return
+    event.preventDefault()
+  }
+  pad.addEventListener('touchstart', blockTouch, active)
+  pad.addEventListener('touchmove', blockTouch, active)
+  pad.addEventListener('touchend', blockTouch, active)
+
   for (const button of buttons) {
     button.addEventListener('pointerdown', event => {
       if (event.button !== 0 || pad.inert) return
