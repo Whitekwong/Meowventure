@@ -88,3 +88,8 @@
 - 截图保存在 `test-results/` 各便利店用例下的 `store.png`、`door.png`、`register.png`、`receipt.png`、`ending.png`、`store-one.png`、`store-three.png` 和 `all-levels.png`。
 - [PR #9](https://github.com/Whitekwong/Meowventure/pull/9) 的[第五关试玩](https://codex-store-level-five.paws-and-chaos.pages.dev/?level=5)由 Cloudflare Pages 部署。代理对该域名返回 CONNECT 403，外网页面未直接验证。
 - 去掉上述命令的 `--grep` 后运行五关回归，37/38 通过。第五关 6/6 通过，花园普通路线在两端均成功进入便利店。花园触控三星回档后跑到树桩的 1240 px 长路超过单次 5 秒等待。在第四条鱼干处增加进度检查，验证折返不重复计数。未更改游戏逻辑。重新执行 `npm run typecheck` 和追加 `--grep 拍球追一圈三星` 的回归命令，类型检查及桌面和触控两项复测均通过。
+
+## 0.7.1 P0 小细节与猫猫犯罪记录验收记录
+
+- 在 Node.js 24.19.0、npm 11.17.0 与本地 Playwright Chromium 159.0.8154.6 下执行 `npm ci`、`npm run typecheck`、`npm test`（10 个文件共 69/69 条单测通过）、`npm run build`（主分块约 1,245.52 KB，gzip 后约 339.26 KB），以及 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=... npm run test:e2e -- --workers=2 --trace off`（全量 40/40 条静态预览浏览器用例通过，桌面 1280×720 与手机横屏 844×390/320×568 均通过，零脚本/控制台/资源错误）。
+- 覆盖「猫猫犯罪记录」结算档案（真实损失、血压、失误数、心情、案情备注与分级印章）、静止 6 秒舔毛及任意输入打断、落水回档落地尴尬张望（仅视觉翻转不改逻辑朝向）、每条鱼干视觉微胖（不改变碰撞与跳高）及失误 3/5 次右上角背景层围观猫（排除主角防撞脸）。截图见 `test-results/` 对应目录中的 `groom.png`、`embarrassed.png`、`visitors.png`、`one-star.png` 和 `three-stars.png`。真机体感与扬声器仍待验证。

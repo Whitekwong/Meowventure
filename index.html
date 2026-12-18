@@ -142,14 +142,30 @@
         </div>
         <div id="result" role="dialog" aria-modal="true" aria-labelledby="win" hidden>
           <div class="card">
-            <div class="chapter">第一关 · 沙发底下有什么</div>
-            <h2 id="win"><bdi id="winner"></bdi>吃到罐头啦！</h2>
+            <div class="dossier-head">
+              <span id="result-portrait" class="portrait" aria-hidden="true"></span>
+              <div class="dossier-meta">
+                <div class="dossier-kicker">猫猫犯罪记录</div>
+                <div class="chapter">第一关 · 沙发底下有什么</div>
+                <h2 id="win"><bdi id="winner"></bdi>吃到罐头啦！</h2>
+              </div>
+              <span id="stamp"></span>
+            </div>
             <div id="stars" role="img">
               <svg viewBox="0 0 60 60"><use href="#star"/></svg>
               <svg viewBox="0 0 60 60"><use href="#star"/></svg>
               <svg viewBox="0 0 60 60"><use href="#star"/></svg>
             </div>
-            <div id="summary"></div>
+            <div id="dossier">
+              <div id="summary"></div>
+              <div class="ledger">
+                <div class="ledger-item"><span>造成损失</span><strong id="loss"></strong></div>
+                <div class="ledger-item"><span>主人血压</span><strong id="pressure"></strong></div>
+                <div class="ledger-item"><span>现场失误</span><strong id="falls"></strong></div>
+                <div class="ledger-item"><span>猫猫心情</span><strong id="mood"></strong></div>
+              </div>
+              <div class="crime-row"><span>案发记录</span><span id="crime-note"></span></div>
+            </div>
             <div id="title"></div>
             <div id="best"></div>
             <div class="choices">

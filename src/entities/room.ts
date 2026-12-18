@@ -6,7 +6,9 @@ import { drawBalcony } from './balcony'
 import { drawKitchen } from './kitchen'
 import { waterPhase } from '../systems/water'
 import type { LevelDefinition, Point, RobotLevel } from '../levels/lounge'
-import { actions, viewport } from '../config/game'
+import { viewport } from '../config/game'
+import type { Cat } from '../config/cats'
+import { pickVisitors, visitorCount } from '../systems/catMood'
 import type { RunState } from '../systems/run'
 
 const frames: Record<string, [number, number, number, number]> = {
@@ -16,7 +18,7 @@ const frames: Record<string, [number, number, number, number]> = {
   dinner: [846, 66, 108, 94], rug: [520, 195, 352, 64], water: [520, 275, 144, 52],
 }
 
-export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<string, Point>) {
+export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<string, Point>, playerCat: Cat) {
   const texture = scene.textures.get('props')
   for (const [name, frame] of Object.entries(frames)) {
     if (!texture.has(name)) texture.add(name, 0, ...frame)
@@ -29,6 +31,22 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
     scene.add.image(viewport.width * i, 0, level.id).setOrigin(0).setFlipX(i === 1)
       .setDisplaySize(viewport.width, viewport.height).setScrollFactor(0.5, 1)
   }
+  const visitorIds = pickVisitors(playerCat.id)
+  const visitorSpots = [{ x: 945, y: 228, bubble: '…' }, { x: 850, y: 238, bubble: '?' }] as const
+  const visitors = visitorSpots.map((spot, i) => {
+    const ledge = scene.add.graphics()
+    ledge.fillStyle(0xfff1d4, 0.92).lineStyle(3, 0x593526)
+    ledge.fillRoundedRect(-48, -10, 96, 20, 10).strokeRoundedRect(-48, -10, 96, 20, 10)
+    const body = scene.add.image(0, -4, 'cat', visitorIds[i]).setOrigin(56 / 116, 1).setScale(-0.68, 0.68)
+    const bubbleBg = scene.add.graphics()
+    bubbleBg.fillStyle(0xfffdf2, 0.96).lineStyle(2.5, 0x593526)
+    bubbleBg.fillRoundedRect(-18, -86, 36, 26, 12).strokeRoundedRect(-18, -86, 36, 26, 12)
+    const bubble = scene.add.text(0, -73, spot.bubble, {
+      font: 'bold 17px sans-serif', color: '#593526',
+    }).setOrigin(0.5)
+    const group = scene.add.container(spot.x, spot.y, [ledge, body, bubbleBg, bubble]).setScrollFactor(0).setVisible(false)
+    return { group, body, baseX: spot.x, baseY: spot.y }
+  })
   const store = level.id === 'store' ? drawStore(scene, level) : undefined
   const garden = level.id === 'garden' ? drawGarden(scene, level) : undefined
   const kitchen = level.id === 'kitchen' ? drawKitchen(scene, level) : undefined
@@ -69,7 +87,6 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
   }
   prop(goal.x, goal.y - 45, 'dinner')
   const robot = 'robot' in level ? drawRobot(scene, level, prop) : undefined
-  const visitor = scene.add.image(0, 0, 'cat', 'british').setScale(-0.84, 0.84)
   const camera = scene.cameras.main.setBounds(0, 0, level.worldBounds.width, viewport.height)
 
   return (run: RunState, x: number) => {
@@ -92,7 +109,16 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
     glow.setScale(1 + 0.055 * Math.sin(t))
     if (warning) warning.y = water.y - 66 + 4 * Math.sin(t)
     robot?.(run)
-    visitor.setVisible(run.falls >= actions.failLimit).setPosition(2180 + scroll / 2, 286)
+    const shown = visitorCount(run.falls)
+    const screenX = x - camera.scrollX
+    visitors.forEach(({ group, body, baseX, baseY }, i) => {
+      const visible = i < shown
+      group.setVisible(visible)
+      if (!visible) return
+      const look = screenX >= baseX ? 1 : -1
+      body.setScale(look * 0.68, 0.68)
+      group.y = baseY + (reduced ? 0 : Math.sin(t * 1.1 + i * 1.4) * 3)
+    })
   }
 }
 

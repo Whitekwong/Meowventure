@@ -364,35 +364,113 @@ kbd:nth-child(n+3) { margin-left: .7em; }
   place-items: center;
 }
 .card {
+  width: min(84cqw, 68cqw);
   background: radial-gradient(ellipse at top, #fffdf0, #ffe7bb);
   color: #553123;
   text-align: center;
   border: .4cqw solid #683b2b;
-  border-radius: 3.2cqw;
-  padding: 2.4cqw 4cqw 3cqw;
-  box-shadow: 0 .65cqw #954926, 0 1.6cqw 3cqw #49201f70, inset 0 0 0 .6cqw #fff9da;
-  font-size: 2.4cqw;
-  line-height: 1.4;
+  border-radius: 3cqw;
+  padding: 1.8cqw 3cqw 2cqw;
+  box-shadow: 0 .65cqw #954926, 0 1.6cqw 3cqw #49201f70, inset 0 0 0 .5cqw #fff9da;
+  font-size: 2.1cqw;
+  line-height: 1.32;
 }
-.chapter, #best { font-size: 1.95cqw; color: #895238; }
-#win { font: inherit; font-size: 4.2cqw; margin: .25cqw 0 0; }
+.dossier-head {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  text-align: left;
+}
+#result-portrait {
+  width: 5.8cqw;
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+.dossier-meta {
+  flex: 1;
+  min-width: 0;
+}
+.dossier-kicker {
+  font-size: 1.45cqw;
+  letter-spacing: .08em;
+  color: #895238;
+}
+.chapter, #best { font-size: 1.65cqw; color: #895238; }
+#win { font: inherit; font-size: 3.1cqw; margin: .15cqw 0 0; }
+#stamp {
+  flex-shrink: 0;
+  padding: .25em .7em;
+  border: .25cqw solid #c54446;
+  border-radius: .7cqw;
+  color: #c54446;
+  background: #fff8eecc;
+  font-size: 1.65cqw;
+  transform: rotate(-7deg);
+}
+#stamp.fish { color: #b55a17; border-color: #b55a17; }
+#stamp.clean { color: #25877e; border-color: #25877e; }
 #stars, .choices { display: flex; align-items: center; justify-content: center; }
-#stars { margin: 0 0 1.1cqw; }
+#stars { margin: .35cqw 0 .65cqw; }
 #stars svg {
-  width: 6.8cqw;
+  width: 4.8cqw;
   fill: #e0c59b;
   stroke: #b08d68;
   stroke-width: 3.2;
   stroke-linejoin: round;
-  filter: drop-shadow(0 .28cqw #ae724c66);
+  filter: drop-shadow(0 .22cqw #ae724c66);
 }
 #stars svg:first-child { transform: rotate(-12deg); }
-#stars svg:nth-child(2) { width: 8.4cqw; margin: 0 .5cqw 1.4cqw; }
+#stars svg:nth-child(2) { width: 5.8cqw; margin: 0 .45cqw .9cqw; }
 #stars svg:last-child { transform: rotate(12deg); }
 #stars .earned { fill: #ffd451; stroke: #cf691b; }
-#title { color: #18655e; margin: .3cqw 0 .8cqw; }
-.choices { gap: 1.8cqw; margin-top: 2cqw; }
-.choices button { height: 5.5cqw; padding-inline: 2.2cqw; }
+#dossier {
+  background: #fffdf4;
+  border: .18cqw dashed #c89b6e;
+  border-radius: 1.4cqw;
+  padding: .9cqw 1.6cqw;
+  text-align: left;
+}
+#summary {
+  font: bold 1.85cqw/1.35 system-ui, sans-serif;
+  text-align: center;
+  padding-bottom: .55cqw;
+  margin-bottom: .6cqw;
+  border-bottom: .15cqw dashed #dfc099;
+}
+.ledger {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .45cqw 2cqw;
+  font-size: 1.8cqw;
+}
+.ledger-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .8cqw;
+}
+.ledger-item span { color: #895238; font-family: system-ui, sans-serif; }
+.ledger-item strong { font: bold 1.85cqw/1.3 system-ui, sans-serif; color: #392d37; }
+#loss, #pressure { color: #c54446; }
+.crime-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1cqw;
+  margin-top: .55cqw;
+  padding-top: .55cqw;
+  border-top: .15cqw dashed #dfc099;
+  font-size: 1.7cqw;
+}
+.crime-row span:first-child { color: #895238; flex-shrink: 0; font-family: system-ui, sans-serif; }
+#crime-note {
+  color: #18655e;
+  font: bold 1.7cqw/1.3 system-ui, sans-serif;
+  text-align: right;
+}
+#title { color: #18655e; margin: .7cqw 0 .2cqw; font-size: 2.05cqw; }
+.choices { gap: 1.6cqw; margin-top: 1.1cqw; }
+.choices button { height: 5cqw; padding-inline: 2cqw; }
 @container (width < 640px) {
   #breeds { width: 46%; left: 5%; font-size: 2.1cqw; gap: .4cqw; }
   .name-field { width: 36%; top: 60.5%; }
@@ -411,12 +489,12 @@ kbd:nth-child(n+3) { margin-left: .7em; }
 
 #winner {
   display: inline-block;
-  max-width: 27cqw;
+  max-width: 24cqw;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   vertical-align: bottom;
-  font: bold 3.2cqw/1.84 system-ui, sans-serif;
+  font: bold 2.6cqw/1.5 system-ui, sans-serif;
   color: #18655e;
 }
 
@@ -447,7 +525,8 @@ kbd:nth-child(n+3) { margin-left: .7em; }
   white-space: nowrap;
 }
 @container (width < 560px) {
-  .choices button { font-size: 3.2cqw; }
+  .card { width: 86cqw; padding: 1.4cqw 2.4cqw 1.6cqw; }
+  .choices button { font-size: 2.8cqw; }
 }
 
 #ending {

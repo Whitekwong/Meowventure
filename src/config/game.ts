@@ -19,6 +19,13 @@ export const actions = {
   failLimit: 3,
 }
 
+export const details = {
+  groomIdleMs: 6000,
+  embarrassedMs: 1100,
+  plumpPerFish: 0.025,
+  extraVisitorFails: 5,
+}
+
 export const cupMotion = {
   flightMs: 480,
   resetMs: 2000,
