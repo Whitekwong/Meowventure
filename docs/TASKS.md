@@ -46,3 +46,5 @@
 - `06ede58` 在 Node.js 24.22.3、npm 11.19.1 和 Chromium 156.0.8078.79 下按锁文件安装依赖，执行 `npm run typecheck`、`npm test`、`npm run build` 和 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e`。40/40 条单测和 16/16 条浏览器用例通过。控制台、脚本和资源检查无错误。Vite 提示含 Phaser 的分块较大，gzip 后约 326 KB。
 - 在桌面 1280×720 和手机横屏模拟 844×390 给不同猫猫起名，切换头像后刷新，进入关卡、重试并返回首页，确认保留各自名字。清空后使用默认称呼。用布偶猫「小汤圆」完成二星路线并确认结算和纪录。截图见测试产物中的 `cats.png`、`siamese.png`、`british.png` 和 `two-stars.png`。
 - 另在 568×320 模拟浏览器中禁用存储，用方向键选猫，模拟拼音组合输入「小笼包」，进入客厅后返回，确认本页仍保留名字。真机软键盘和触摸待验证。
+
+- `fdf9e14` 增加第五只猫，首次进入默认选中加菲猫。执行 `npm run typecheck`、`npm test`、`npm run build` 和 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e`。41/41 条单测、16/16 条浏览器用例通过，无脚本、控制台和资源错误。桌面 1280×720 和横屏模拟 844×390 的 `home.png`、`floor.png` 可核对默认头像与角色。另在 568×320 模拟触控逐个切换五只猫，验证加菲猫起名后刷新和进入客厅、旧橘猫存档保留、损坏存档回退。未测试真机。
