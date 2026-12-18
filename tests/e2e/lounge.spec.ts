@@ -1,4 +1,8 @@
 import { expect, test as base, type Page } from '@playwright/test'
+import { cupMotion, watch } from '../../src/config/game'
+import { balcony } from '../../src/levels/balcony'
+import { kitchen } from '../../src/levels/kitchen'
+import { waterPhase } from '../../src/systems/water'
 
 const test = base.extend({
   page: async ({ page }, use) => {
@@ -34,6 +38,26 @@ async function reach(page: Page, x: number, left = false) {
 async function waitForNewSignal(page: Page) {
   await page.waitForSelector('#goal:not(.lit)', { timeout: 8000 })
   await page.waitForSelector('#goal.lit', { timeout: 8000 })
+}
+
+// Use the run clock, which stops on pause, to time later levels without HUD instructions.
+async function waitForTime(page: Page, ready: (ms: number) => boolean) {
+  await expect.poll(async () => {
+    const duration = await page.locator('#time').getAttribute('datetime')
+    return ready(Math.round(Number(duration!.slice(2, -1)) * 1000))
+  }, { intervals: [50], timeout: 9000 }).toBe(true)
+}
+
+const dogCycle = watch.napMs + watch.warningMs + watch.lookMs
+const nextNap = (page: Page) => waitForTime(page, ms => ms % dogCycle < 300)
+const onWatch = (page: Page) => waitForTime(page, ms => ms % dogCycle > watch.napMs + watch.warningMs)
+
+// Each rack starts at its midpoint and reverses at either end.
+function rackHeight(id: string, ms: number) {
+  const { y, slide } = balcony.platforms.find(p => p.id === id)!
+  const { range, speed } = slide!
+  const distance = (range + Math.abs(speed) * ms / 1000) % (4 * range)
+  return y + Math.sign(speed) * (range - Math.abs(distance - 2 * range))
 }
 
 async function controls(page: Page, touch: boolean | undefined) {
@@ -482,6 +506,8 @@ for (const complete of [false, true]) {
     const input = await controls(page, hasTouch)
     const count = page.locator('#count')
     const goal = page.locator('#goal')
+    await expect(goal).toHaveText('餐盘会带着你移动')
+    await expect(page.locator('#keys')).toBeHidden()
     const snap = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') })
     const jumpAt = async (...xs: number[]) => {
       for (const x of xs) {
@@ -513,6 +539,7 @@ for (const complete of [false, true]) {
       const x = await position.evaluate(el => (el as HTMLProgressElement).value)
       await expect.poll(async () => Math.abs(x - await position.evaluate(el => (el as HTMLProgressElement).value))).toBeGreaterThan(15)
       await press('#suspend')
+      if (!hasTouch) await expect(page.locator('#keys')).toBeVisible()
       await press('#pause [data-mute]')
       await press('#pause [data-motion]')
       await expect(page.locator('#pause [data-mute]')).toHaveAttribute('aria-pressed', 'true')
@@ -540,21 +567,25 @@ for (const complete of [false, true]) {
     }
     await jumpAt(1170)
     await stopAt(1490)
-    await expect(goal).toHaveText('地毯已点亮')
+    await expect(goal).toBeHidden()
     await input.holdRight()
     await jumpAt(1610, 1820)
     if (complete) {
       await stopAt(2160)
       await snap('flour')
-      await waitForNewSignal(page)
+      await expect(goal).toBeHidden()
+      // Strike just before the robot turns at the left edge of its patrol.
+      const { left, right } = kitchen.robot
+      const legMs = Math.ceil((right - left) * 60 / cupMotion.patrolSpeed) * 1000 / 60
+      await waitForTime(page, ms => Math.abs(ms % (2 * legMs) - legMs) < 200)
       await input.punch()
       await expect(page.locator('#mischief')).toHaveClass(/done/)
       await snap('stamp')
       await input.holdRight()
       await stopAt(2700)
-      await page.waitForFunction(() => document.querySelector('#goal')?.textContent === '闪光啦，水要来了！')
+      await expect(goal).toHaveText('水要来了！', { timeout: 9000 })
       await snap('warning')
-      await page.waitForFunction(() => document.querySelector('#goal')?.textContent === '等水停了再走')
+      await waitForTime(page, ms => waterPhase(kitchen.water, ms) === 'on')
       await input.holdRight()
       await reach(page, 1500, true)
       await input.release()
@@ -565,9 +596,10 @@ for (const complete of [false, true]) {
       await jumpAt(1610, 1820)
     }
     await stopAt(2650)
-    await expect(goal).toHaveText('等水停了再走', { timeout: 9000 })
+    await waitForTime(page, ms => waterPhase(kitchen.water, ms) === 'on')
     await snap('stream')
-    await expect(goal).toHaveText('水停了，快通过')
+    await waitForTime(page, ms => waterPhase(kitchen.water, ms) === 'off')
+    await expect(goal).toBeHidden()
     await input.holdRight()
     await jumpAt(2950, 3160, 3460)
     await expect(page.locator('#result')).toBeVisible()
@@ -688,8 +720,7 @@ for (const complete of [false, true]) {
     const input = await controls(page, hasTouch)
     const count = page.locator('#count')
     const socks = page.locator('#socks')
-    const cue = async (message: string) => page.waitForFunction(text =>
-      document.querySelector('#goal')!.textContent === text, message, { timeout: 6500 })
+    await expect(page.locator('#goal')).toHaveText('留意衣架的高低')
     const jumpAt = async (...xs: number[]) => {
       for (const x of xs) {
         await reach(page, x)
@@ -700,26 +731,30 @@ for (const complete of [false, true]) {
       await reach(page, x)
       await input.release()
     }
-    const leap = async (position: number) => {
+    const leap = async (position: number, from: string, to: string) => {
       await stopAt(position)
-      await cue('现在向右跳！')
+      await waitForTime(page, ms => {
+        const feet = from === 'left' ? 432 : rackHeight(from, ms)
+        return feet - rackHeight(to, ms + 550) < 90
+      })
       await input.holdRight()
       await input.jump(true)
     }
     const punch = async (n: number) => {
-      await cue(n === 3 ? '向左出拳！' : '向右出拳！')
+      if (n === 2) await waitForTime(page, ms => rackHeight('middle', ms) < 315)
+      await expect(page.locator('#goal')).toBeHidden()
       await input.punch()
       await expect(socks).toHaveText('袜子 ' + n + '/3')
     }
     await input.holdRight()
     await jumpAt(340, 570)
     await landOn(page, '蓝衣架')
-    await leap(866)
+    await leap(850, 'blue', 'gold')
     await stopAt(1110)
     await landOn(page, '黄衣架')
     await snap('lifts')
     if (complete) {
-      await cue('原地跳拿鱼干！')
+      await waitForTime(page, ms => rackHeight('gold', ms) < 350)
       await input.jump(false)
       await expect(count).toHaveText('2/5')
       await landOn(page, '黄衣架')
@@ -733,7 +768,7 @@ for (const complete of [false, true]) {
     await input.holdRight()
     await jumpAt(1180)
     await stopAt(1490)
-    await cue('地毯已点亮')
+    await expect(page.locator('#goal')).toBeHidden()
     const cross = async (collect: boolean) => {
       await input.holdRight()
       await jumpAt(1590, 1810)
@@ -743,7 +778,7 @@ for (const complete of [false, true]) {
         await punch(1)
         await input.holdRight()
       }
-      await leap(2110)
+      await leap(2085, 'left', 'middle')
       await stopAt(2300)
       await landOn(page, '花盆上方的衣架')
       if (collect) await punch(2)
@@ -773,7 +808,7 @@ for (const complete of [false, true]) {
     }
     await jumpAt(2970)
     await landOn(page, '绿衣架')
-    await leap(3250)
+    await leap(3230, 'green', 'red')
     await stopAt(3490)
     await landOn(page, '红衣架')
     if (complete) await expect(count).toHaveText('5/5')
@@ -810,8 +845,6 @@ for (const complete of [false, true]) {
     test.setTimeout(65000)
     const press = (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
     const snap = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') })
-    const cue = (message: string) => page.waitForFunction(text =>
-      document.querySelector('#goal')!.textContent === text, message, { timeout: 6500 })
     await page.goto('./?level=4')
     await expect(page.locator('#balcony')).toBeHidden()
     await press('#garden')
@@ -831,19 +864,20 @@ for (const complete of [false, true]) {
     const hide = async (x: number, jumpAt?: number) => {
       await runTo(x, jumpAt)
       await input.hide()
-      await cue('藏好啦，等它睡着')
+      await onWatch(page)
+      await expect(page.locator('#room')).toHaveClass(/flat/)
       if (x === 730) await snap('box')
-      await cue('松开猫饼，快跑！')
+      await nextNap(page)
       await input.stand()
     }
     await snap('garden')
     // Touch target measurements and screenshots can consume the opening nap.
     await runTo(400)
-    await cue('等狗睡着再出发')
-    await cue('睡着了，跑向纸箱！')
+    await onWatch(page)
+    await nextNap(page)
     if (!complete) {
       await runTo(730)
-      await cue('被发现啦！进箱按住猫饼')
+      await expect(page.locator('#goal')).toHaveText('纸箱能藏身')
       await landOn(page, '地面')
       await expect(page.locator('#position')).toHaveJSProperty('value', 280)
       await expect(count).toHaveText('1/5')
@@ -855,11 +889,10 @@ for (const complete of [false, true]) {
     await hide(1210, complete ? 844 : undefined)
     await runTo(1755)
     await expect(count).toHaveText(complete ? '3/5' : '2/5')
-    await cue('向右拍毛线球！')
+    await expect(page.locator('#goal')).toBeHidden()
     await snap('yarn')
     if (complete) {
       await input.punch()
-      await cue('大黄狗追球去啦！')
       await runTo(2320)
       await snap('chase')
       await page.evaluate(() => window.dispatchEvent(new Event('blur')))
@@ -885,8 +918,8 @@ for (const complete of [false, true]) {
       await expect(count).toHaveText('4/5')
     } else {
       await runTo(1880)
-      await cue('等狗睡着再出发')
-      await cue('睡着了，跑向纸箱！')
+      await onWatch(page)
+      await nextNap(page)
       await hide(2140)
       await hide(2620)
     }
@@ -929,17 +962,17 @@ test('纸箱花园 · 藏好后失焦，继续时留在箱内直到再次操作'
   await input.holdRight()
   await reach(page, 400)
   await input.release()
-  await expect(page.locator('#goal')).toHaveText('等狗睡着再出发')
-  await expect(page.locator('#goal')).toHaveText('睡着了，跑向纸箱！')
+  await onWatch(page)
+  await nextNap(page)
   await input.holdRight()
   await reach(page, 710)
   await input.release()
   await input.hide()
-  await expect(page.locator('#goal')).toHaveText('藏好啦，等它睡着')
+  await onWatch(page)
   await page.evaluate(() => window.dispatchEvent(new Event('blur')))
   await input.stand()
   await press('#resume')
-  await expect(page.locator('#goal')).toHaveText('松开猫饼，快跑！')
+  await nextNap(page)
   await expect(page.locator('#room')).toHaveClass(/flat/)
   await input.holdRight()
   await reach(page, 830)
@@ -966,6 +999,7 @@ for (const complete of [false, true]) {
       await landOn(page, surface)
     }
     await landOn(page, '地面')
+    await expect(goal).toBeHidden()
     await snap('store')
     await input.holdRight()
     await jumpAt(380, '牛奶箱')
@@ -986,22 +1020,24 @@ for (const complete of [false, true]) {
     await reach(page, 1850)
     await input.release()
     await expect(page.locator('#room')).not.toHaveClass(/flat/)
-    await expect(goal).toHaveText('地毯已点亮')
+    await expect(goal).toBeHidden()
     await snap('door')
     await input.holdRight()
     await input.crawl()
     await reach(page, 2105)
-    await expect(goal).toHaveText('松开猫饼，站起来')
+    await expect(goal).toBeHidden()
     await input.stand()
     await reach(page, 2320)
     await jumpAt(2370, '收银台')
     await reach(page, 2700)
     await input.release()
-    await expect(goal).toHaveText('站稳，向右拍收银机！')
+    await expect(goal).toBeHidden()
     await snap('register')
     if (complete) {
       await input.punch()
-      await expect(goal).toHaveText('别动，正在扫尾巴！')
+      const scanStart = await page.locator('#time').getAttribute('datetime')
+      await expect(page.locator('#time')).not.toHaveAttribute('datetime', scanStart!)
+      await expect(goal).toBeHidden()
       await page.evaluate(() => window.dispatchEvent(new Event('blur')))
       await expect(page.locator('#pause')).toBeVisible()
       await page.waitForTimeout(850)
@@ -1011,16 +1047,28 @@ for (const complete of [false, true]) {
       await snap('receipt')
       await input.holdRight()
       await reach(page, 2990)
-      await reach(page, 1890, true)
+      await reach(page, 290, true)
       await input.release()
       await landOn(page, '地面')
       await expect(count).toHaveText('4/5')
       await expect(paw).toHaveClass(/done/)
+      await expect(page.locator('#position')).toHaveJSProperty('value', 280)
       await input.holdRight()
+      await jumpAt(380, '牛奶箱')
+      await jumpAt(610, '零食架')
+      await reach(page, 1285)
+      await input.crawl()
+      await reach(page, 1420)
+      await input.stand()
+      await reach(page, 1850)
       await jumpAt(2370, '收银台')
     } else await input.holdRight()
-    await jumpAt(2970, '果汁箱')
-    await jumpAt(3360, '罐头架')
+    await reach(page, 2910)
+    await input.release()
+    await snap('crossing')
+    await input.holdRight()
+    await jumpAt(2975, '果汁箱')
+    await jumpAt(3340, '罐头架')
     await expect(page.locator('#ending')).toBeVisible()
     await input.release()
     await expect(page.locator('#result')).toBeHidden()

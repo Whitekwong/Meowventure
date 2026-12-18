@@ -7,7 +7,7 @@ import type { RunState } from '../systems/run'
 
 const frames: Record<string, [number, number, number, number]> = {
   open: [0, 0, 274, 130], closed: [280, 0, 274, 130], ball: [565, 4, 114, 86],
-  paw: [705, 7, 80, 80], dog: [0, 144, 200, 148], tail: [206, 144, 64, 80],
+  dog: [0, 144, 200, 148], tail: [206, 144, 64, 80],
   leg: [278, 144, 44, 48], stump: [334, 144, 212, 84], picnic: [330, 240, 270, 172],
 }
 
@@ -60,7 +60,7 @@ export function drawGarden(scene: Scene, level: GardenLevel) {
     const eyes = scene.add.graphics()
     const size = index ? 1 : 0.82
     const dog = scene.add.container(x, y, [tail, ...legs, fur, eyes]).setScale(size)
-    const meter = scene.add.graphics()
+    const badges = scene.add.graphics()
     const bubble = scene.add.text(x - 63, y - 202 * size, '', {
       font: 'bold 34px sans-serif', color: '#fff9df', padding: { x: 14, y: 3 },
     }).setOrigin(0.5)
@@ -68,19 +68,17 @@ export function drawGarden(scene: Scene, level: GardenLevel) {
     const signs = guard.boxes.map(cx => scene.add.text(cx, ground - 177, '', {
       font: 'bold 26px sans-serif', color: '#fff9df', padding: { x: 12, y: 3 },
     }).setOrigin(0.5))
-    return { guard, boxes, shadow, dog, tail, legs, eyes, size, cone, bubble, meter, signs }
+    return { guard, boxes, shadow, dog, tail, legs, eyes, size, cone, bubble, badges, signs }
   })
   const { yarn } = level
   const ball = art(yarn.x, yarn.y - 38, 'ball').setOrigin(42 / 114, 0.5).setDepth(1)
-  const paw = art(yarn.x, yarn.y - 143, 'paw').setScale(0.76)
   return ({ prank, elapsedMs }: RunState) => {
     if (!(prank instanceof DogWatch)) return
     const pose = prank.pose
     const beat = reduced ? 0 : Math.sin(elapsedMs / 94)
-    paw.setVisible(prank.phase === 'ready')
     ball.setPosition(pose.ball.x, pose.ball.y - 38)
       .setAngle(reduced || prank.phase !== 'chasing' ? 0 : elapsedMs * 0.42)
-    for (const { guard, boxes, shadow, dog, tail, legs, eyes, size, cone, bubble, meter, signs } of guards) {
+    for (const { guard, boxes, shadow, dog, tail, legs, eyes, size, cone, bubble, badges, signs } of guards) {
       const { x, y, left } = guard
       const watching = prank.guarding(guard)
       const chasing = !watching && prank.phase === 'chasing'
@@ -96,10 +94,10 @@ export function drawGarden(scene: Scene, level: GardenLevel) {
         if (nap) eyes.lineBetween(dx - 6, -106, dx, -103).lineBetween(dx, -103, dx + 6, -106)
         else eyes.fillEllipse(dx, -107, 11, 17)
       }
-      meter.clear()
+      badges.clear()
       const badge = (cx: number, cy: number, fill: number) => {
-        meter.fillStyle(0xfff6d4).fillRoundedRect(cx - 42, cy - 22, 84, 44, 22)
-        meter.fillStyle(fill).fillRoundedRect(cx - 39, cy - 19, 78, 38, 19)
+        badges.fillStyle(0xfff6d4).fillRoundedRect(cx - 42, cy - 22, 84, 44, 22)
+        badges.fillStyle(fill).fillRoundedRect(cx - 39, cy - 19, 78, 38, 19)
       }
       bubble.setVisible(!chasing).setText(watching ? label : '♥')
       if (!chasing) badge(bubble.x, bubble.y, watching ? color : 0xc54446)
@@ -115,8 +113,6 @@ export function drawGarden(scene: Scene, level: GardenLevel) {
         signs[i]!.setVisible(watching).setText(label)
         if (!watching) return
         badge(box.x, ground - 177, color)
-        meter.fillStyle(0xfff6d4).fillRoundedRect(box.x - 82, ground - 154, 164, 16, 8)
-        meter.fillStyle(color).fillRect(box.x - 77, ground - 150, 154 * prank.remaining, 8)
       })
     }
   }

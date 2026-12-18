@@ -7,7 +7,7 @@ import { RunState, storeUnlocked } from '../../src/systems/run'
 
 afterEach(() => vi.unstubAllGlobals())
 
-it('货架只允许扁猫通过，感应门在地毯和收银机之间', () => {
+it('货架只允许扁猫通过，感应门在货架和收银机之间', () => {
   validateLevel(store)
   const level = structuredClone(store)
   const rack = level.platforms.find(p => p.id === 'tunnel')!
@@ -15,7 +15,7 @@ it('货架只允许扁猫通过，感应门在地毯和收银机之间', () => {
     rack.height = level.spawn.y - rack.y - gap
     expect(() => validateLevel(level)).toThrow(/tunnel/)
   }
-  expect(() => validateLevel({ ...store, door: { ...store.door, x: store.checkpoint.x } })).toThrow(/store route/)
+  expect(() => validateLevel({ ...store, door: { ...store.door, x: rack.x + rack.width } })).toThrow(/store route/)
 })
 
 it.each([-1, 1])('从方向 %i 进入感应区，落地站立才开门，门下变扁不会夹住', sign => {
@@ -62,7 +62,7 @@ it('收银机只计一次，花园解锁和三星纪录在重开后保留', () =
   const pad = { x: task.padX, y: store.register.y }
   task.swat(pad, 1)
   task.step(checkout.scanMs)
-  task.observe(store.checkpoint, false, 1, 1)
+  task.observe(store.spawn, false, 1, 1)
   expect(task.swat(pad, 1)).toBe(false)
   expect(run.prankDone).toBe(true)
   for (const item of store.fish) run.collectedIds.add(item.id)

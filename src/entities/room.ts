@@ -47,13 +47,16 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
     if (slide) moving.push(() => image.setPosition(slide.x, slide.y))
     image.setOrigin(0).setDisplaySize(width, bottom - y)
   }
-  prop(checkpoint.x, checkpoint.y + 8, 'rug')
-  const flag = scene.add.image(checkpoint.x - 126, checkpoint.y, 'signs', 'flag').setOrigin(0, 1)
-  const check = scene.add.graphics().setPosition(flag.x + 22, flag.y - 8)
-  check.lineStyle(6, 0x25877e).lineBetween(11, -96, 19, -88).lineBetween(19, -88, 34, -102)
+  let check: Phaser.GameObjects.Graphics | undefined
+  if (checkpoint) {
+    prop(checkpoint.x, checkpoint.y + 8, 'rug')
+    const flag = scene.add.image(checkpoint.x - 126, checkpoint.y, 'signs', 'flag').setOrigin(0, 1)
+    check = scene.add.graphics().setPosition(flag.x + 22, flag.y - 8)
+    check.lineStyle(6, 0x25877e).lineBetween(11, -96, 19, -88).lineBetween(19, -88, 34, -102)
+  }
   const spill = water.x + water.width / 2
-  const puddle = balcony ? undefined : prop(spill, water.y - 2, 'water')
-  const warning = balcony ? undefined : scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
+  const puddle = balcony || store ? undefined : prop(spill, water.y - 2, 'water')
+  const warning = balcony || store ? undefined : scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
 
   const fish = level.fish.map(({ x, y, id }) => {
     const hidden = id === 'fish3' || id === 'under'
@@ -84,7 +87,7 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
     const t = reduced ? 0 : run.elapsedMs / 280
     const scroll = Math.max(0, Math.min(x - viewport.width * 0.4, level.worldBounds.width - viewport.width))
     camera.setScroll(Math.round(scroll), 0)
-    check.setVisible(run.checkpoint === checkpoint)
+    check?.setVisible(run.checkpoint === checkpoint)
     for (const { icon, y, id, hidden } of fish) {
       icon.setVisible(!run.collectedIds.has(id))
       icon.y = y + Math.sin(t) * (hidden ? 2 : 6)

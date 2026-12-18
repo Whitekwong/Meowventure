@@ -1,7 +1,7 @@
 import { Checkout } from '../systems/checkout'
 import { drawEnding } from '../entities/store'
 import { DogWatch } from '../systems/dogWatch'
-import { Prank } from '../systems/prank'
+import { hintFor, strikeHint } from '../systems/hints'
 import { Laundry } from '../systems/laundry'
 import { pauseMusic, play, resumeMusic, setMusic, setMusicDucked, unlockSound } from '../systems/feedback'
 import { Physics, Scene, Scenes } from 'phaser'
@@ -9,152 +9,10 @@ import type { Cat } from '../config/cats'
 import { actions, checkout, dropHeight, movement } from '../config/game'
 import { createCat } from '../entities/cat'
 import { drawRoom } from '../entities/room'
-import { blockedAbove, lounge, type LevelDefinition, type Point } from '../levels/lounge'
+import { blockedAbove, type LevelDefinition, type Point } from '../levels/lounge'
 import { bindControls } from '../systems/controls'
-import { inWater, waterPhase } from '../systems/water'
+import { inWater } from '../systems/water'
 import { clock, RunState } from '../systems/run'
-
-const strikeHint = '灯亮啦，向右出拳！'
-
-function loungeHint(x: number, y: number, run: RunState) {
-  if (!(run.prank instanceof Prank)) return ''
-  if (x < 455) return '向右跳上脚凳'
-  if (x < 1460 && y > 540) return '按住猫饼钻沙发'
-  if (x < 780) return '跳上沙发，或钻到底下'
-  if (x < 1420) return '越过扶手，去地毯'
-  if (x < 1730) return run.checkpoint === lounge.checkpoint ? '地毯已点亮' : '落在地毯上'
-  if (x < 1790 && y > 540) return '跳上矮凳'
-  if (x < 2100) return '跳上茶几'
-  if (x < 2530 && !run.prankDone) {
-    if (run.prank.phase === 'missed') return '落空啦，等杯子复位'
-    if (run.prank.phase === 'flying') return '接住呀！'
-    if (y > 462) return '从小凳跳回茶几'
-    if (x > lounge.prankItem.x) return '站在杯子左边'
-    if (x < lounge.prankItem.x - actions.punchReach) return '靠近杯子，向右出拳'
-    return run.prank.lit ? strikeHint : '等机器人亮灯'
-  }
-  if (x < 2660 && run.prankDone) return '捣蛋成功 · 移动杯架'
-  if (x >= 2540 && x < 2730 && y === 516) return '从小凳右边起跳'
-  if (x < 2950) return '小心！跳过水洼'
-  if (x < 3300) return '踩书堆跳上餐车'
-  return '碰到罐头就过关'
-}
-
-function kitchenHint(x: number, y: number, run: RunState) {
-  if (run.level.id !== 'kitchen' || !(run.prank instanceof Prank)) return ''
-  const { water, prankItem, checkpoint } = run.level
-  if (x < 395) return '厨房滑滑梯 · 跳上面包箱'
-  if (x < 950) return '踩着滑动餐盘跳过水槽'
-  if (x < 1220 && !run.collectedIds.has('high')) return '在盘子上向上跳拿鱼干'
-  if (x < 1650) return run.checkpoint === checkpoint ? '地毯已点亮' : '向右跳到地毯'
-  if (x < 2020) return '踩饼干盒跳上料理台'
-  if (x < 2430 && !run.prankDone) {
-    if (run.prank.phase === 'missed') return '落空啦，等面粉袋复位'
-    if (run.prank.phase === 'flying') return '面粉洒下来啦！'
-    if (x > prankItem.x) return '站在面粉袋左边'
-    if (x < prankItem.x - actions.punchReach || y > prankItem.y) return '靠近面粉袋，向右出拳'
-    return run.prank.lit ? strikeHint : '等机器人亮灯'
-  }
-  if (x < 2480 && run.prankDone) return '捣蛋成功 · 面粉小画家'
-  if (x < water.x + water.width) {
-    const phase = waterPhase(water, run.elapsedMs)
-    if (phase === 'on') return '等水停了再走'
-    return phase === 'warning' ? '闪光啦，水要来了！' : '水停了，快通过'
-  }
-  if (x < 3540) return '踩点心盒跳上餐盘'
-  return '跳上餐台拿罐头'
-}
-
-function balconyHint(x: number, y: number, run: RunState, facing: number,
-  slides: Map<string, Physics.Arcade.Body>, surface?: string) {
-  const task = run.prank
-  if (!(task instanceof Laundry)) return ''
-  if (x < 390) return '阳台晾猫日 · 跳上洗衣篮'
-  // Leave room for a rising rack to travel while the cat is in the air.
-  if (surface === 'blue' || surface === 'green') {
-    const next = slides.get(surface === 'blue' ? 'gold' : 'red')!
-    if (next.x - x > 168) return '走到衣架右侧'
-    // A rising target can climb another 54px during reaction time and ascent.
-    const safeRise = next.velocity.y < 0 ? 44 : 96
-    return y - next.y <= safeRise ? '现在向右跳！' : '等两架靠近再跳'
-  }
-  if (x < 960) return '从篮子右侧跳上衣架'
-  if (surface === 'gold' && !run.collectedIds.has('sky') && y <= 358) return '原地跳拿鱼干！'
-  if (x < 1250 && !run.collectedIds.has('sky')) return '升高后原地跳拿鱼干'
-  if (x < 1650) return run.checkpoint === run.level.checkpoint ? '地毯已点亮' : '跳到地毯上'
-  if (x < 1900) return '把三只袜子拍进花盆'
-  if (x < 2810) {
-    if (run.prankDone && x > 2470) return '捣蛋成功 · 袜子种植家'
-    if (y > 470) return '踩花盆跳上花架'
-    const sock = task.target({ x, y }, facing)
-    if (sock) return sock.facing === 1 ? '向右出拳！' : '向左出拳！'
-    if (x < 2170) {
-      if (task.pose(0).hanging && x <= task.level.socks[0]!.x) return '站在红袜左边，向右拍'
-      return slides.get('middle')!.y >= 352 ? '现在向右跳！' : '等中间衣架降下来'
-    }
-    if (x < 2470) {
-      if (!task.pose(1).hanging) return '向右跳到花架上'
-      return x > task.level.socks[1]!.x || facing < 0 ? '站在黄袜左边，向右拍' : '等衣架升高再出拳'
-    }
-    return task.pose(2).hanging ? '站在蓝袜右边，向左拍' : '沿藤篮向右走'
-  }
-  if (x < 3340) return '踩衣架越过水池'
-  return '等衣架升高，跳上窗台'
-}
-
-function gardenHint(x: number, y: number, run: RunState, facing: number) {
-  const task = run.prank
-  if (!(task instanceof DogWatch)) return ''
-  const { guards: [pup, hound], yarn, water } = task.level
-  if (task.noticeMs > 0) return '被发现啦！进箱按住猫饼'
-  if (x < 375) return '纸箱花园 · 进箱按住猫饼'
-  if (x > hound.x) {
-    if (x < water.x) return y > 520 ? '跳上树桩' : '从右侧跳过水洼'
-    return '踩小树桩跳上野餐桌'
-  }
-  if (x > pup.x) {
-    if (task.phase === 'chasing') return '大黄狗追球去啦！'
-    if (task.phase === 'caught') return '捣蛋成功 · 毛线驯犬师'
-    if (task.canSwat({ x, y }, facing)) return '向右拍毛线球！'
-    if (x < yarn.x) return '站在球左边，向右拍'
-  }
-  if (task.hiddenAt !== undefined) {
-    return task.signal === 'sleep' ? '松开猫饼，快跑！' : '藏好啦，等它睡着'
-  }
-  if (task.boxAt({ x, y }) !== undefined) return '按住猫饼躲进纸箱'
-  if (task.signal !== 'sleep') {
-    if (x < pup.left || (x > pup.x && x < hound.left)) return '等狗睡着再出发'
-    return task.signal === 'look' ? '快藏进纸箱！' : '要醒啦，快进箱'
-  }
-  if (x > pup.boxes.at(-1)! && x < pup.x) return '跑到地毯上！'
-  if (x > hound.boxes.at(-1)!) return '快跑到树桩！'
-  return '睡着了，跑向纸箱！'
-}
-
-function storeHint(x: number, y: number, run: RunState, facing: number) {
-  const task = run.prank
-  if (!(task instanceof Checkout)) return ''
-  const { door, register, checkpoint, water } = task.level
-  if (x < 458) return '夜间便利店 · 跳上牛奶箱'
-  if (x < 720) return '从箱子右侧跳上零食架'
-  if (x < 1100 && !run.collectedIds.has('high')) return '在零食架上原地跳'
-  if (x < 1694) return '按住猫饼钻过货架'
-  if (x < door.x - checkout.sensorRange) return run.checkpoint === checkpoint ? '地毯已点亮' : '走到感应门前'
-  if (x < door.x + checkout.doorWidth) {
-    if (task.open) return '绿灯亮啦，向右走！'
-    return task.flat ? '松开猫饼，站起来' : '站在门前等绿灯'
-  }
-  if (x < 2420) return '跳上收银台'
-  if (x < register.x + 100) {
-    if (run.prankDone) return '捣蛋成功 · 尾巴收银员'
-    if (task.phase === 'scanning') return '别动，正在扫尾巴！'
-    if (task.aligned({ x, y }, facing)) return '站稳，向右拍收银机！'
-    if (x > task.padX + checkout.padRadius) return '退到爪印左边再向右走'
-    return '站到爪印上，面向右'
-  }
-  if (x < water.x + water.width) return '从台边跳过水洼'
-  return '踩果汁箱跳上罐头架'
-}
 
 function setText(element: Element, text: string) {
   if (element.textContent !== text) element.textContent = text
@@ -167,14 +25,13 @@ export class Room extends Scene {
 
   create(player: { cat: Cat; name: string }) {
     const { level } = this
-    const hint = { lounge: loungeHint, kitchen: kitchenHint, balcony: balconyHint, garden: gardenHint, store: storeHint }[level.id]
     const next = ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: null } as const)[level.id]
     const room = document.querySelector<HTMLElement>('#room')!
     const find = (selector: string) => room.querySelector<HTMLElement>(selector)!
     const landing = find('#landing')
     const position = room.querySelector<HTMLProgressElement>('#position')!
     const goal = find('#goal')
-    const timer = find('#time')
+    const timer = room.querySelector<HTMLTimeElement>('#time')!
     const count = find('#count')
     const paw = find('#mischief')
     const toolbar = find('.toolbar')
@@ -182,6 +39,7 @@ export class Room extends Scene {
     const result = find('#result')
     const ending = find('#ending')
     room.setAttribute('aria-label', level.chapter)
+    room.classList.toggle('tutorial', level.id === 'lounge')
     position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', store: '便利店位置' }[level.id])
     const socks = find('#socks')
     socks.hidden = level.id !== 'balcony'
@@ -230,14 +88,17 @@ export class Room extends Scene {
       const x = body.center.x
       renderRoom(run, x)
       if (position.value !== x) position.value = x
+      const duration = `PT${(run.elapsedMs / 1000).toFixed(1)}S`
+      if (timer.dateTime !== duration) timer.dateTime = duration
       setText(timer, clock(run.elapsedMs))
       setText(count, `${run.collectedIds.size}/${level.fish.length}`)
       if (run.prank instanceof Laundry) setText(socks, `袜子 ${run.prank.count}/3`)
-      const message = hint(x, body.bottom, run, cat.facing, slides, surface?.id)
-      setText(goal, message)
-      goal.classList.toggle('lit', message === strikeHint || (level.id === 'store' && message.endsWith('！')) ||
-        (run.prank instanceof DogWatch && (run.prank.hiddenAt !== undefined ||
-          message === '向右拍毛线球！' || message.startsWith('睡着了'))) || (level.id === 'balcony' && message.endsWith('！')))
+      const message = hintFor(run, x, body.bottom)
+      if (goal.textContent !== message) {
+        goal.textContent = message
+        goal.hidden = !message
+        goal.classList.toggle('lit', message === strikeHint)
+      }
       paw.classList.toggle('done', run.prankDone)
       room.classList.toggle('flat', cat.flat)
     }
@@ -315,7 +176,7 @@ export class Room extends Scene {
         respawn()
         return
       }
-      if (surface && feet.y === checkpoint.y && Math.abs(feet.x - checkpoint.x) <= 170) {
+      if (checkpoint && surface && feet.y === checkpoint.y && Math.abs(feet.x - checkpoint.x) <= 170) {
         run.checkpoint = checkpoint
       }
       const touches = (point: Point, radius: number) => body.left <= point.x + radius &&

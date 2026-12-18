@@ -7,7 +7,7 @@ import type { RunState } from '../systems/run'
 const frames: Record<string, [number, number, number, number]> = {
   basket: [0, 0, 206, 84], bench: [214, 0, 240, 172], pot: [0, 94, 200, 94],
   rack: [462, 0, 224, 28], blue: [460, 36, 120, 100], gold: [590, 36, 120, 100],
-  green: [460, 156, 120, 100], red: [590, 156, 120, 100], arrow: [264, 202, 56, 56],
+  green: [460, 156, 120, 100], red: [590, 156, 120, 100],
   coral: [0, 199, 80, 84], lemon: [84, 199, 80, 84], aqua: [168, 199, 80, 84],
 }
 
@@ -44,9 +44,8 @@ export function drawBalcony(scene: Scene, level: BalconyLevel, slides: Map<strin
     peg.lineStyle(3, 0x90634d).lineBetween(0, -360, 0, 0)
     peg.fillStyle(0xffbe50).lineStyle(3, 0x703f31)
     peg.fillRoundedRect(-6, -16, 12, 24, 4).strokeRoundedRect(-6, -16, 12, 24, 4)
-    const arrow = art(x, y - 116, 'arrow').setFlipX(facing < 0).setScale(0.82)
     const icon = art(x, y, id).setOrigin(0.4, 1).setFlipX(facing < 0).setDepth(1)
-    return { icon, arrow, peg }
+    return { icon, peg }
   })
   return ({ prank, elapsedMs }: RunState) => {
     if (!(prank instanceof Laundry)) return
@@ -54,9 +53,8 @@ export function drawBalcony(scene: Scene, level: BalconyLevel, slides: Map<strin
       ropes.y = platform.y
       if (towel) towel.y = platform.y + 4
     }
-    socks.forEach(({ icon, arrow, peg }, i) => {
+    socks.forEach(({ icon, peg }, i) => {
       const pose = prank.pose(i)
-      arrow.setVisible(pose.hanging)
       peg.setVisible(pose.hanging)
       const sway = pose.hanging && !reduced ? 4 * Math.sin(elapsedMs / 370 + i) : 0
       icon.setPosition(pose.x, pose.y).setAngle((reduced ? 0 : pose.angle) + sway)

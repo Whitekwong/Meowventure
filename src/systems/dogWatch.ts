@@ -1,4 +1,4 @@
-import { actions, watch } from '../config/game'
+import { actions, hints, watch } from '../config/game'
 import type { GardenLevel, Point } from '../levels/lounge'
 
 const { napMs, warningMs, lookMs, spottedMs, boxRadius, tossMs, lapMs } = watch
@@ -11,18 +11,13 @@ export class DogWatch {
   private exposedMs = 0
   hiddenAt?: number
   noticeMs = 0
+  private warned = false
 
   constructor(readonly level: GardenLevel) {}
 
   get signal() {
     if (this.clock < napMs) return 'sleep'
     return this.clock < napMs + warningMs ? 'warning' : 'look'
-  }
-
-  get remaining() {
-    if (this.signal === 'sleep') return 1 - this.clock / napMs
-    if (this.signal === 'warning') return (napMs + warningMs - this.clock) / warningMs
-    return (cycle - this.clock) / lookMs
   }
 
   boxAt(feet: Point) {
@@ -45,7 +40,10 @@ export class DogWatch {
     this.exposedMs = seen ? this.exposedMs + ms : 0
     if (this.exposedMs < spottedMs) return false
     this.exposedMs = 0
-    this.noticeMs = 1200
+    if (!this.warned) {
+      this.noticeMs = hints.firstSightingMs
+      this.warned = true
+    }
     return true
   }
 
