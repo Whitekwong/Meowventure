@@ -6,6 +6,12 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html {
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
   position: fixed;
   inset: 0;
@@ -21,6 +27,9 @@ body {
   font: 32px Kuaile, sans-serif;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
 }
 #game {
   container-type: inline-size;
@@ -29,6 +38,7 @@ body {
   width: min(100vw, 1600dvh / 9);
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  touch-action: none;
 }
 #stage, section, #pause, #loading {
   position: absolute;
@@ -65,7 +75,7 @@ button {
   font: inherit;
   font-size: max(18px, 2.35cqw);
   box-shadow: 0 .32cqw #784326, 0 .62cqw .55cqw #8c482344;
-  touch-action: manipulation;
+  touch-action: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -95,7 +105,7 @@ button svg { width: 1em; fill: currentColor; }
   justify-items: center;
   position: relative;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
 #breeds input {
@@ -168,6 +178,7 @@ button svg { width: 1em; fill: currentColor; }
   font: max(16px, 2.2cqw) system-ui, sans-serif;
   user-select: text;
   -webkit-user-select: text;
+  touch-action: manipulation;
 }
 #name-count {
   position: absolute;
@@ -495,4 +506,13 @@ kbd:nth-child(n+3) { margin-left: .7em; }
   right: 2cqw;
   bottom: auto;
   transform: none;
+}
+html.zoomed,
+html.zoomed body,
+html.zoomed #game,
+html.zoomed #room,
+html.zoomed button,
+html.zoomed #pad button,
+html.zoomed #breeds label {
+  touch-action: pinch-zoom;
 }

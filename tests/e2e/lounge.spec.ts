@@ -1175,3 +1175,117 @@ test('背景音乐按手势解锁循环，并在暂停、静音和返回首页�
   await page.screenshot({ path })
   await info.attach('music-home', { path, contentType: 'image/png' })
 })
+
+test('触屏防误放大与缩放还原', async ({ page, hasTouch }) => {
+  const press = (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
+  await page.goto('./')
+  await expect(page.locator('#start')).toBeVisible()
+
+  const viewportMeta = await page.locator('meta[name="viewport"]').getAttribute('content')
+  expect(viewportMeta).toContain('maximum-scale=1')
+  expect(viewportMeta).toContain('minimum-scale=1')
+  expect(viewportMeta).toContain('user-scalable=no')
+
+  const initialTouchActions = await page.evaluate(() => ({
+    html: getComputedStyle(document.documentElement).touchAction,
+    body: getComputedStyle(document.body).touchAction,
+    game: getComputedStyle(document.querySelector('#game')!).touchAction,
+    catName: getComputedStyle(document.querySelector('#cat-name')!).touchAction,
+  }))
+  expect(initialTouchActions).toEqual({
+    html: 'none',
+    body: 'none',
+    game: 'none',
+    catName: 'manipulation',
+  })
+
+  await press('#start')
+  await landOn(page, '地面')
+
+  const roomTouchActions = await page.evaluate(() => ({
+    room: getComputedStyle(document.querySelector('#room')!).touchAction,
+    left: getComputedStyle(document.querySelector('#pad [data-action="left"]')!).touchAction,
+  }))
+  expect(roomTouchActions).toEqual({ room: 'none', left: 'none' })
+
+  if (hasTouch) {
+    const input = await controls(page, true)
+    await input.holdRight()
+    await reach(page, 260)
+    await input.release()
+
+    const leftBtn = page.getByRole('button', { name: '向左' })
+    const leftBox = (await leftBtn.boundingBox())!
+    const jumpBox = (await page.getByRole('button', { name: '跳跃' }).boundingBox())!
+    const leftPoint = { id: 10, x: leftBox.x + leftBox.width / 2, y: leftBox.y + leftBox.height / 2 }
+    const jumpPoint = { id: 11, x: jumpBox.x + jumpBox.width / 2, y: jumpBox.y + jumpBox.height / 2 }
+
+    await page.touchscreen.tap(leftPoint.x, leftPoint.y)
+    await page.touchscreen.tap(leftPoint.x, leftPoint.y)
+    await page.touchscreen.tap(12, 195)
+    await page.touchscreen.tap(12, 195)
+
+    const beforeLeft = await page.locator('#position').evaluate(el => (el as HTMLProgressElement).value)
+    const session = await page.context().newCDPSession(page)
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [leftPoint, jumpPoint] })
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ ...leftPoint, x: leftPoint.x - 14 }, jumpPoint],
+    })
+    await page.waitForTimeout(220)
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+
+    const afterLeft = await page.locator('#position').evaluate(el => (el as HTMLProgressElement).value)
+    expect(afterLeft).toBeLessThan(beforeLeft)
+    await expect(page.locator('#pad .pressed')).toHaveCount(0)
+    const scale = await page.evaluate(() => window.visualViewport?.scale ?? 1)
+    expect(scale).toBe(1)
+  }
+
+  const normalPrevented = await page.evaluate(() => {
+    const start = new Event('gesturestart', { cancelable: true })
+    document.dispatchEvent(start)
+    const change = new Event('gesturechange', { cancelable: true }) as Event & { scale: number }
+    change.scale = 1.2
+    document.dispatchEvent(change)
+    return { start: start.defaultPrevented, change: change.defaultPrevented }
+  })
+  expect(normalPrevented).toEqual({ start: true, change: true })
+
+  const zoomedChecks = await page.evaluate(() => {
+    const vv = window.visualViewport!
+    Object.defineProperty(vv, 'scale', { configurable: true, value: 1.5 })
+    vv.dispatchEvent(new Event('resize'))
+    const zoomedClass = document.documentElement.classList.contains('zoomed')
+    const roomTouchAction = getComputedStyle(document.querySelector('#room')!).touchAction
+    const pinchOut = new Event('gesturechange', { cancelable: true }) as Event & { scale: number }
+    pinchOut.scale = 0.8
+    document.dispatchEvent(pinchOut)
+    const pinchIn = new Event('gesturechange', { cancelable: true }) as Event & { scale: number }
+    pinchIn.scale = 1.2
+    document.dispatchEvent(pinchIn)
+    Reflect.deleteProperty(vv, 'scale')
+    vv.dispatchEvent(new Event('resize'))
+    return {
+      zoomedClass,
+      roomTouchAction,
+      pinchOutPrevented: pinchOut.defaultPrevented,
+      pinchInPrevented: pinchIn.defaultPrevented,
+      restoredClass: document.documentElement.classList.contains('zoomed'),
+      restoredTouchAction: getComputedStyle(document.querySelector('#room')!).touchAction,
+    }
+  })
+  expect(zoomedChecks).toEqual({
+    zoomedClass: true,
+    roomTouchAction: 'pinch-zoom',
+    pinchOutPrevented: false,
+    pinchInPrevented: true,
+    restoredClass: false,
+    restoredTouchAction: 'none',
+  })
+
+  await press('#retry')
+  await landOn(page, '地面')
+  await press('#back')
+  await expect(page.locator('#start')).toBeVisible()
+})
