@@ -1,3 +1,5 @@
+import { unlockSound, play } from '../systems/feedback'
+import { kitchenUnlocked } from '../systems/run'
 import { Scene, Scenes } from 'phaser'
 import { cats, nameLimit } from '../config/cats'
 import { loadProfile, nameCharacters } from '../systems/catProfile'
@@ -14,6 +16,9 @@ export class Home extends Scene {
     this.load.setPath('./assets/')
     this.load.image('home', 'backgrounds/home.webp')
     this.load.image('lounge', 'backgrounds/lounge.webp')
+    this.load.image('kitchen', 'backgrounds/kitchen.webp')
+    this.load.svg('cookware', 'props/kitchen.svg')
+    this.load.svg('signs', 'props/signs.svg')
     this.load.svg('cat', 'characters/cat-parts.svg')
     this.load.svg('stool', 'props/stool.svg')
     this.load.svg('props', 'props/lounge.svg')
@@ -25,6 +30,12 @@ export class Home extends Scene {
 
   create() {
     if (this.load.totalFailed) return
+    const signs = this.textures.get('signs')
+    if (!signs.has('flag')) {
+      signs.add('flag', 0, 0, 0, 96, 144)
+      signs.add('warning', 0, 104, 0, 86, 74)
+      signs.add('swipe', 0, 110, 79, 110, 65)
+    }
     const home = document.querySelector<HTMLElement>('#home')!
     const choices = home.querySelector<HTMLElement>('#breeds')!
     const name = home.querySelector<HTMLInputElement>('#cat-name')!
@@ -73,15 +84,22 @@ export class Home extends Scene {
       if (event.key === 'Enter' && !event.isComposing) name.blur()
     }
     home.hidden = false
-    start.onclick = () => {
+    const kitchen = document.querySelector<HTMLButtonElement>('#kitchen')!
+    kitchen.hidden = !kitchenUnlocked()
+    const enter = (id: string) => {
       name.blur()
-      this.scene.start('lounge', { cat: profile.selected, name: profile.name || profile.selected.label })
+      unlockSound()
+      play('start')
+      this.scene.start(id, { cat: profile.selected, name: profile.name || profile.selected.label })
     }
+    start.onclick = () => enter('lounge')
+    kitchen.onclick = () => enter('kitchen')
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       home.hidden = true
+      start.onclick = kitchen.onclick = null
       choices.replaceChildren()
       name.removeEventListener('compositionend', rename)
-      name.oninput = name.onkeydown = name.onblur = start.onclick = null
+      name.oninput = name.onkeydown = name.onblur = null
     })
   }
 }

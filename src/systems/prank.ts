@@ -1,34 +1,41 @@
 import { actions, cupMotion as motion } from '../config/game'
-import { lounge, type Point } from '../levels/lounge'
+import { lounge, type LevelDefinition, type Point } from '../levels/lounge'
 
-const { cup, robot, goal } = lounge
 type Phase = 'ready' | 'flying' | 'missed' | 'caught'
 
 export class Prank {
   phase: Phase = 'ready'
-  robotX = robot.right
+  robotX: number
+
+  constructor(private readonly level: LevelDefinition = lounge) {
+    this.robotX = level.robot.right
+  }
   private direction = -1
   private phaseMs = 0
 
   get lit() {
+    const { robot } = this.level
     return this.phase === 'ready' && this.aligned && (this.direction < 0 ||
       this.robotX + motion.patrolSpeed * motion.flightMs / 1000 <= robot.target + motion.catchRadius)
   }
 
   get aligned() {
+    const { robot } = this.level
     return Math.abs(this.robotX - robot.target) <= motion.catchRadius
   }
 
   swat(feet: Point, facing: number) {
-    const distance = cup.x - feet.x
+    const { prankItem } = this.level
+    const distance = prankItem.x - feet.x
     if (this.phase !== 'ready' || facing !== 1 || distance < 0 ||
-        distance > actions.punchReach || Math.abs(feet.y - cup.y) > 32) return false
+        distance > actions.punchReach || Math.abs(feet.y - prankItem.y) > 32) return false
     this.phase = 'flying'
     this.phaseMs = 0
     return true
   }
 
   step(ms: number) {
+    const { robot, goal } = this.level
     this.phaseMs += ms
     if (this.phase === 'caught') {
       this.robotX = Math.min(goal.x + 75, this.robotX + motion.deliverySpeed * ms / 1000)
@@ -46,8 +53,17 @@ export class Prank {
     if (this.phase === 'missed' && this.phaseMs >= motion.resetMs) this.phase = 'ready'
   }
 
+  get flourProgress() {
+    return this.phase === 'flying' ? Math.max(0, (this.phaseMs - 160) / (motion.flightMs - 160)) : 0
+  }
+
   get pose() {
+    const { robot, prankItem } = this.level
     const top = robot.y - motion.robotHeight
+    if (this.level.id === 'kitchen') {
+      const t = this.phase === 'ready' ? 0 : this.phase === 'flying' ? Math.min(1, this.phaseMs / 200) : 1
+      return { x: prankItem.x + t * 6, y: prankItem.y - t * 32, angle: 90 * t }
+    }
     if (this.phase === 'caught') return { x: this.robotX, y: top, angle: 0 }
     if (this.phase === 'missed') {
       const t = Math.min(1, this.phaseMs / 320)
@@ -55,8 +71,8 @@ export class Prank {
     }
     const t = this.phase === 'ready' ? 0 : this.phaseMs / motion.flightMs
     return {
-      x: cup.x + (robot.target - cup.x) * t,
-      y: cup.y + (top - cup.y) * t - 152 * t * (1 - t),
+      x: prankItem.x + (robot.target - prankItem.x) * t,
+      y: prankItem.y + (top - prankItem.y) * t - 152 * t * (1 - t),
       angle: 18 * Math.sin(t * Math.PI),
     }
   }

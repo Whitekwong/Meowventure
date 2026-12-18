@@ -1,10 +1,16 @@
-import { lounge } from '../levels/lounge'
+import { lounge, type LevelDefinition, type Point } from '../levels/lounge'
 import { Prank } from './prank'
 
 export class RunState {
-  checkpoint = lounge.spawn
+  checkpoint: Point
   collectedIds = new Set<string>()
-  prank = new Prank()
+  prank: Prank
+
+  constructor(readonly level: LevelDefinition = lounge) {
+    this.checkpoint = level.spawn
+    this.prank = new Prank(level)
+  }
+
   elapsedMs = 0
   falls = 0
   finished = false
@@ -15,13 +21,13 @@ export class RunState {
 
   get stars() {
     if (!this.finished) return 0
-    return 1 + Number(this.collectedIds.size === lounge.fish.length) + Number(this.prankDone)
+    return 1 + Number(this.collectedIds.size === this.level.fish.length) + Number(this.prankDone)
   }
 
   finish() {
     if (this.finished) return
     this.finished = true
-    return saveResult(this.stars, Math.round(this.elapsedMs))
+    return saveResult(this.level.id, this.stars, Math.round(this.elapsedMs))
   }
 }
 
@@ -32,25 +38,37 @@ export function clock(ms: number) {
 
 const key = 'meowventure.save.v1'
 type BestResult = { bestStars: number; bestTimeMs: number }
-let memory: BestResult | undefined
+type Records = Partial<Record<LevelDefinition['id'], BestResult>>
+const memory: Records = {}
 
-function saveResult(stars: number, ms: number) {
-  let previous: BestResult | undefined
+function records(): Records {
+  const results: Records = {}
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
-    const best = saved?.lounge
-    if (saved?.version === 1 && [1, 2, 3].includes(best?.bestStars) &&
-        Number.isSafeInteger(best.bestTimeMs) && best.bestTimeMs > 0) {
-      previous = best
+    for (const id of ['lounge', 'kitchen'] as const) {
+      const best = saved?.[id]
+      if (saved?.version === 1 && [1, 2, 3].includes(best?.bestStars) &&
+          Number.isSafeInteger(best.bestTimeMs) && best.bestTimeMs > 0) results[id] = best
     }
   } catch { /* Invalid or unavailable storage. */ }
+  return results
+}
+
+export function kitchenUnlocked() {
+  return !!(memory.lounge || records().lounge)
+}
+
+function saveResult(id: LevelDefinition['id'], stars: number, ms: number) {
+  const saved = records()
   const best = {
-    bestStars: Math.max(stars, previous?.bestStars ?? 0, memory?.bestStars ?? 0),
-    bestTimeMs: Math.min(ms, previous?.bestTimeMs ?? ms, memory?.bestTimeMs ?? ms),
+    bestStars: Math.max(stars, saved[id]?.bestStars ?? 0, memory[id]?.bestStars ?? 0),
+    bestTimeMs: Math.min(ms, saved[id]?.bestTimeMs ?? ms, memory[id]?.bestTimeMs ?? ms),
   }
+  saved[id] = best
+  memory[id] = best
   try {
-    localStorage.setItem(key, JSON.stringify({ version: 1, lounge: best }))
-    memory = undefined
-  } catch { memory = best }
+    localStorage.setItem(key, JSON.stringify({ version: 1, ...saved }))
+    delete memory[id]
+  } catch { /* Keep this level in memory. */ }
   return best
 }

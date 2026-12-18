@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="430" stroke="#57322a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="mint" x2=".12" y2="1"><stop stop-color="#97dfbc"/><stop offset=".55" stop-color="#4eb3a4"/><stop offset="1" stop-color="#22776e"/></linearGradient>
+    <linearGradient id="wood" x2=".16" y2="1"><stop stop-color="#ffd484"/><stop offset="1" stop-color="#cf7235"/></linearGradient>
+    <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff9d60"/><stop offset="1" stop-color="#cf4f39"/></linearGradient>
+    <linearGradient id="cream" x2="1" y2=".3"><stop stop-color="#ffe1a7"/><stop offset=".45" stop-color="#fffbe3"/><stop offset="1" stop-color="#edba79"/></linearGradient>
+    <g id="paw" stroke="none" fill="#fffbdf">
+      <ellipse rx="5" ry="7" cx="-17" cy="-3" transform="rotate(-15 -17 -3)"/>
+      <ellipse rx="5" ry="7" cx="17" cy="-3" transform="rotate(15 17 -3)"/>
+      <ellipse rx="5" ry="7" cx="-6" cy="-12"/><ellipse rx="5" ry="7" cx="6" cy="-12"/>
+      <path d="M-14 10Q0 -14 14 10C20 24 5 17 0 17C-6 17 -20 24 -14 10"/>
+    </g>
+  </defs>
+  <!-- Glazed saucer -->
+  <path d="M3 5Q18 31 57 32L62 36H166L171 32Q208 31 225 5Z" fill="url(#mint)"/>
+  <rect x="2" y="2" width="224" height="10" rx="5" fill="#fff4cf"/>
+  <path d="M33 20Q106 29 195 20" fill="none" stroke="#fff2b0" stroke-dasharray="8 11"/>
+  <!-- Biscuit tin -->
+  <g transform="translate(0 50)">
+    <rect x="9" y="12" width="188" height="70" rx="13" fill="url(#red)"/>
+    <path d="M15 36H191M15 70H191" stroke="#ffcc75" stroke-width="5" stroke-dasharray="6 7"/>
+    <rect x="2" y="2" width="202" height="21" rx="9" fill="url(#wood)"/>
+    <path d="M12 9H193" stroke="#fff2c7"/>
+    <ellipse cx="103" cy="52" rx="41" ry="26" fill="#fff0c2" stroke="#923f26" stroke-width="3"/>
+    <path d="M79 49Q91 35 118 46L127 39V65L118 58Q91 70 79 49" fill="#e9893d" stroke-width="2.5"/>
+    <circle cx="91" cy="50" r="3" stroke="none" fill="#57322a"/>
+  </g>
+  <!-- Butcher block -->
+  <g transform="translate(238 0)">
+    <rect x="14" y="14" width="352" height="152" rx="15" fill="url(#mint)"/>
+    <rect x="29" y="47" width="152" height="103" rx="11" fill="none" stroke="#246256"/>
+    <rect x="199" y="47" width="152" height="103" rx="11" fill="none" stroke="#246256"/>
+    <path d="M40 56H170M210 56H340" stroke="#99dec0"/>
+    <circle cx="153" cy="86" r="10" fill="url(#wood)"/><circle cx="227" cy="86" r="10" fill="url(#wood)"/>
+    <rect x="2" y="2" width="376" height="34" rx="10" fill="url(#wood)"/>
+    <path d="M10 9H369" stroke="#fff0aa" stroke-width="6"/>
+    <path d="M21 25Q52 19 89 23T139 22M299 27L349 23" stroke="#b56836" fill="none" stroke-width="3"/>
+  </g>
+  <!-- Flour sack with folded seam and wheat -->
+  <g transform="translate(630 0)">
+    <path d="M12 6H72L67 27Q85 65 79 100Q55 110 6 102Q1 70 16 27Z" fill="url(#cream)"/>
+    <rect x="9" y="3" width="66" height="14" rx="4" fill="url(#mint)"/>
+    <path d="M15 22L32 25M9 94L23 87M77 96L65 88" fill="none" stroke="#c28c4b" stroke-width="3"/>
+    <circle cx="42" cy="60" r="28" fill="#25877e" stroke="#d89641"/>
+    <use href="#paw" transform="translate(42 60) rotate(-10)"/>
+  </g>
+  <g transform="translate(735 0)">
+    <circle cx="34" cy="34" r="29" fill="#25877e" stroke="#fff2c7"/>
+    <use href="#paw" transform="translate(34 34) rotate(15)"/>
+  </g>
+  <!-- Tap -->
+  <g transform="translate(0 180)">
+    <path d="M103 0V71Q103 93 78 93H53V125" stroke="#4d3025" stroke-width="42" fill="none"/>
+    <path d="M103 0V71Q103 93 78 93H53V125" stroke="url(#wood)" stroke-width="34" fill="none"/>
+    <path d="M94 0V70Q94 84 78 84H53" stroke="#ffebad" stroke-width="6" fill="none"/>
+    <rect x="79" y="28" width="48" height="16" rx="5" fill="#ec9852"/>
+    <path d="M80 36H42" stroke-width="14"/>
+    <rect x="13" y="9" width="28" height="55" rx="10" fill="url(#red)"/>
+    <rect x="23" y="108" width="60" height="22" rx="7" fill="url(#mint)"/>
+  </g>
+  <!-- Sudsy sink -->
+  <g transform="translate(150 180)">
+    <rect x="5" y="19" width="650" height="70" rx="22" fill="url(#mint)"/>
+    <rect x="3" y="9" width="654" height="36" rx="18" fill="#80d9eb" stroke="#256574"/>
+    <path d="M7 20Q28 -8 55 15T108 17T166 16T232 15T290 16T370 14T450 14T536 16T594 18T649 18" fill="none" stroke="#fffce2" stroke-width="7"/>
+    <path d="M35 57H625" stroke="#abefd9" stroke-dasharray="17 8"/>
+    <g fill="#cfefea" stroke="#3e90a6" stroke-width="2"><circle r="9" cx="104" cy="26"/><circle r="5" cx="84" cy="28"/><circle r="8" cx="608" cy="16"/></g>
+  </g>
+</svg>
