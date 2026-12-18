@@ -503,9 +503,10 @@ for (const complete of [false, true]) {
     await jumpAt(865)
     await landOn(page, '第二只餐盘')
     if (complete) {
-      await stopAt(1120)
-      await snap('plates')
+      // Don't wait for screenshot encoding while the plate carries us past the fish.
+      await stopAt(1110)
       await input.jump(false)
+      await snap('plates')
       await expect(count).toHaveText('3/5')
       await landOn(page, '第二只餐盘')
       await input.holdRight()
@@ -516,9 +517,9 @@ for (const complete of [false, true]) {
     await input.holdRight()
     await jumpAt(1610, 1820)
     if (complete) {
-      await stopAt(2170)
-      await page.waitForSelector('#goal.lit', { timeout: 8000 })
+      await stopAt(2160)
       await snap('flour')
+      await page.waitForSelector('#goal.lit', { timeout: 8000 })
       await input.punch()
       await expect(page.locator('#mischief')).toHaveClass(/done/)
       await snap('stamp')
