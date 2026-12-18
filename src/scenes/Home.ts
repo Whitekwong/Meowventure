@@ -38,6 +38,7 @@ export class Home extends Scene {
       name.value = profile.name
       counter.textContent = `${nameCharacters(name.value).length}/${nameLimit}`
     }
+    choices.style.setProperty('--cat-count', String(cats.length))
     choices.replaceChildren(...cats.map(cat => {
       const label = document.createElement('label')
       const radio = document.createElement('input')

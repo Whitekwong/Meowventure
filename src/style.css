@@ -82,11 +82,11 @@ button svg { width: 1em; fill: currentColor; }
 #breeds {
   position: absolute;
   top: 39%;
-  left: 8%;
-  width: 40%;
+  left: 6%;
+  width: 44%;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.2cqw;
+  grid-template-columns: repeat(var(--cat-count), minmax(48px, 1fr));
+  gap: .75cqw;
   color: #593526;
   font-size: max(13px, 1.85cqw);
 }
@@ -113,7 +113,7 @@ button svg { width: 1em; fill: currentColor; }
   margin-bottom: .55cqw;
   border-radius: 50%;
   border: max(2px, .22cqw) solid #9e5b37;
-  background: #fff6dc url('/assets/characters/cat-parts.svg') right top / auto 400% no-repeat;
+  background: #fff6dc url('/assets/characters/cat-parts.svg') right top / auto calc(100% * var(--cat-count)) no-repeat;
   box-shadow: 0 .32cqw #ac6740, 0 .5cqw .45cqw #864b3044;
   pointer-events: none;
 }
@@ -384,7 +384,7 @@ kbd:nth-child(n+3) { margin-left: .7em; }
 .choices { gap: 1.8cqw; margin-top: 2cqw; }
 .choices button { height: 5.5cqw; padding-inline: 2.2cqw; }
 @container (width < 640px) {
-  #breeds { left: 6%; width: 44%; font-size: 2.4cqw; }
+  #breeds { width: 46%; left: 5%; font-size: 2.1cqw; gap: .4cqw; }
   .name-field { width: 36%; top: 60.5%; }
   #start { top: 79%; }
   #cat-name { padding-inline: 5.5cqw; }
@@ -412,7 +412,7 @@ kbd:nth-child(n+3) { margin-left: .7em; }
 }
 
 @container (width < 520px) {
-  #breeds { width: 46%; left: 5%; top: 37%; gap: .4cqw; }
+  #breeds { width: 51%; left: 2.5%; top: 37%; gap: 0; }
   #start { top: auto; bottom: 3%; }
   .name-field { top: 58%; width: 40%; }
 }
