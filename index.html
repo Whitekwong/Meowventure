@@ -57,6 +57,10 @@
           </svg>
           开始冒险
         </button>
+        <div class="settings">
+          <button data-mute>静音</button>
+          <button data-motion>减弱动效</button>
+        </div>
       </section>
       <section id="room" hidden aria-label="第一关 · 沙发底下有什么">
         <div class="toolbar">
@@ -111,7 +115,11 @@
         </svg>
         <span class="sr-only" role="status" id="landing"></span>
         <progress class="sr-only" aria-label="客厅位置" id="position"></progress>
-        <div id="pause" hidden><button class="primary" id="resume">继续游戏</button></div>
+        <div id="pause" hidden><div class="settings">
+          <button data-mute>静音</button>
+          <button data-motion>减弱动效</button>
+        </div>
+          <button class="primary" id="resume">继续游戏</button></div>
         <div id="result" role="dialog" aria-modal="true" aria-labelledby="win" hidden>
           <div class="card">
             <div class="chapter">第一关 · 沙发底下有什么</div>

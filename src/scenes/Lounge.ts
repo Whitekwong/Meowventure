@@ -1,3 +1,4 @@
+import { play, unlockSound } from '../systems/feedback'
 import { Physics, Scene, Scenes } from 'phaser'
 import { actions, dropHeight, movement } from '../config/game'
 import { createCat } from '../entities/cat'
@@ -110,6 +111,7 @@ export class Lounge extends Scene {
       const record = run.finish()
       if (!record) return
       freeze()
+      play('win')
       const stars = find('#stars')
       stars.setAttribute('aria-label', `${run.stars} 星`)
       stars.querySelectorAll('svg').forEach((star, i) => star.classList.toggle('earned', i < run.stars))
@@ -123,6 +125,7 @@ export class Lounge extends Scene {
     const visit = (feet: Point) => {
       const { water, checkpoint, goal } = lounge
       if (feet.y >= water.y && feet.x >= water.x && feet.x <= water.x + water.width) {
+        play('splash')
         run.falls++
         respawn()
         return
@@ -133,7 +136,10 @@ export class Lounge extends Scene {
       const touches = (point: Point, radius: number) => body.left <= point.x + radius &&
         body.right >= point.x - radius && body.top <= point.y + radius && body.bottom >= point.y - radius
       for (const fish of lounge.fish) {
-        if (touches(fish, actions.fishRadius)) run.collectedIds.add(fish.id)
+        if (!run.collectedIds.has(fish.id) && touches(fish, actions.fishRadius)) {
+          run.collectedIds.add(fish.id)
+          play('fish')
+        }
       }
       refresh()
       if (touches({ x: goal.x, y: goal.y - 44 }, 43)) finish()
@@ -148,9 +154,17 @@ export class Lounge extends Scene {
       const { speed, jump, punch } = input.step(!!surface, ms, cat.flat)
       cat.turn(speed)
       body.setVelocityX(speed)
-      if (jump) body.setVelocityY(-movement.jumpSpeed)
-      if (punch && cat.punch()) run.prank.swat(feet, cat.facing)
+      if (jump) {
+        body.setVelocityY(-movement.jumpSpeed)
+        play('jump')
+      }
+      if (punch && cat.punch()) {
+        run.prank.swat(feet, cat.facing)
+        play('punch')
+      }
+      const done = run.prankDone
       run.prank.step(ms)
+      if (!done && run.prankDone) play('success')
       const standing = !!surface && !jump
       setText(landing, standing ? `橘猫已落在${surface}上` : '')
       cat.render(ms, standing)
@@ -173,6 +187,7 @@ export class Lounge extends Scene {
     find('#again').addEventListener('click', restart, options)
     find('#suspend').addEventListener('click', suspend, options)
     find('#resume').addEventListener('click', () => {
+      unlockSound()
       reset()
       pause.hidden = true
       toolbar.inert = false

@@ -1,3 +1,4 @@
+import { reduced } from '../systems/feedback'
 import type { Scene } from 'phaser'
 import { lounge } from '../levels/lounge'
 import { actions, viewport } from '../config/game'
@@ -11,7 +12,6 @@ const frames: Record<string, [number, number, number, number]> = {
 }
 
 export function drawRoom(scene: Scene) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const texture = scene.textures.get('props')
   for (const [name, frame] of Object.entries(frames)) {
     if (!texture.has(name)) texture.add(name, 0, ...frame)
@@ -30,18 +30,12 @@ export function drawRoom(scene: Scene) {
     image.setOrigin(0).setDisplaySize(width, bottom - y)
   }
   prop(checkpoint.x, checkpoint.y + 8, 'rug')
-  const flag = scene.add.graphics().setPosition(checkpoint.x - 114, checkpoint.y)
-  flag.lineStyle(6, 0x693d2b).lineBetween(0, 0, 0, -118)
-  flag.fillStyle(0xffd451).fillCircle(0, -122, 7)
-  flag.fillStyle(0xffedbc).fillTriangle(3, -114, 66, -93, 3, -72)
-  const check = scene.add.graphics().setPosition(flag.x, flag.y)
+  const flag = scene.add.image(checkpoint.x - 126, checkpoint.y, 'signs', 'flag').setOrigin(0, 1)
+  const check = scene.add.graphics().setPosition(flag.x + 22, flag.y - 8)
   check.lineStyle(6, 0x25877e).lineBetween(11, -96, 19, -88).lineBetween(19, -88, 34, -102)
   const spill = water.x + water.width / 2
   prop(spill, water.y - 2, 'water')
-  const warning = scene.add.graphics().setPosition(spill, water.y - 66)
-  warning.fillStyle(0xc54446).lineStyle(4, 0xfff1d4)
-  warning.fillTriangle(0, -28, -29, 22, 29, 22).strokeTriangle(0, -28, -29, 22, 29, 22)
-  warning.lineStyle(5, 0xfff9db).lineBetween(0, -9, 0, 4).fillStyle(0xfff9db).fillCircle(0, 12, 3)
+  const warning = scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
 
   const fish = lounge.fish.map(({ x, y, id }) => {
     const hidden = id === 'fish3'

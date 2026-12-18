@@ -8,3 +8,4 @@
 | characters/cat.svg、characters/cat-parts.svg、props/stool.svg、props/cabinet.svg、props/sofa.svg、首页及按钮内联 SVG | Codex 为本项目编写，随项目代码使用，无外部素材 | 由原橘猫造型拆出身体、尾巴和脚掌供 Phaser 组合动画，脚凳、矮柜和沙发按平台矩形绘制，图标和标题装饰在 index.html |
 | props/lounge.svg、更新的 props/sofa.svg、内联按钮和结算图标 | Codex 为本项目绘制，随项目代码使用，无外部素材 | SVG 图集包含茶几、靠垫、扶手、书堆、餐车、机器人、杯子、鱼干、罐头、地毯与水洼。爪痕、灯光、旗子和警示标记使用 Phaser 绘制 |
 | fonts/kuaile.woff | The ZCOOL KuaiLe Project Authors，来自 [@fontsource/zcool-kuaile 5.3.1](https://www.npmjs.com/package/@fontsource/zcool-kuaile/v/5.3.1)，[SIL OFL 1.1](fonts/ofl.txt) | 从简体中文常规字重用 fonttools 提取界面用字，保留 WOFF 格式。添加文案时需同步检查字形覆盖 |
+| props/signs.svg、src/systems/feedback.ts | Codex 为本项目原创，随项目代码使用 | 用分帧插画替换安全旗、警示牌和挥爪临时图形。Web Audio 实时合成短音效，无采样 |

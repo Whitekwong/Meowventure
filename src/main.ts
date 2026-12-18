@@ -1,3 +1,4 @@
+import { bindFeedback } from './systems/feedback'
 import { CANVAS, Game, Scale } from 'phaser'
 import { gravity, viewport } from './config/game'
 import { bindOrientation } from './orientation'
@@ -19,3 +20,4 @@ const game = new Game({
 })
 
 bindOrientation(game)
+bindFeedback()

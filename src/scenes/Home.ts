@@ -1,3 +1,4 @@
+import { unlockSound, play } from '../systems/feedback'
 import { Scene, Scenes } from 'phaser'
 
 export class Home extends Scene {
@@ -10,6 +11,7 @@ export class Home extends Scene {
     this.load.setPath('./assets/')
     this.load.image('home', 'backgrounds/home.webp')
     this.load.image('lounge', 'backgrounds/lounge.webp')
+    this.load.svg('signs', 'props/signs.svg')
     this.load.svg('cat', 'characters/cat-parts.svg')
     this.load.svg('stool', 'props/stool.svg')
     this.load.svg('props', 'props/lounge.svg')
@@ -21,12 +23,22 @@ export class Home extends Scene {
 
   create() {
     if (this.load.totalFailed) return
+    const signs = this.textures.get('signs')
+    if (!signs.has('flag')) {
+      signs.add('flag', 0, 0, 0, 96, 144)
+      signs.add('warning', 0, 104, 0, 86, 74)
+      signs.add('swipe', 0, 110, 79, 110, 65)
+    }
     const home = document.querySelector<HTMLElement>('#home')!
     const start = document.querySelector<HTMLButtonElement>('#start')!
     this.add.image(0, 0, 'home').setOrigin(0).setDisplaySize(this.scale.width, this.scale.height)
     document.querySelector<HTMLElement>('#loading')!.hidden = true
     home.hidden = false
-    start.onclick = () => this.scene.start('lounge')
+    start.onclick = () => {
+      unlockSound()
+      play('start')
+      this.scene.start('lounge')
+    }
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       home.hidden = true
       start.onclick = null

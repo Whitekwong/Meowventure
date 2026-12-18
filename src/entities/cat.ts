@@ -1,3 +1,4 @@
+import { reduced } from '../systems/feedback'
 import { Geom, type Scene } from 'phaser'
 import { actions, catBody } from '../config/game'
 
@@ -22,15 +23,9 @@ export function createCat(scene: Scene) {
   const tail = scene.add.image(-24, -24, 'cat', 'tail').setOrigin(38 / 44, 60 / 84)
   const torso = scene.add.image(0, 0, 'cat', 'body').setOrigin(56 / 116, 1)
   const paws = [-10, 23, -21, 11].map(x => scene.add.image(x, -23, 'cat', 'paw').setOrigin(0.5, 61 / 84))
-  const swipe = scene.add.graphics().setVisible(false)
-  swipe.fillStyle(0xf69538).lineStyle(3, 0x502d28)
-  swipe.fillRoundedRect(18, -34, 62, 21, 10).strokeRoundedRect(18, -34, 62, 21, 10)
-  swipe.fillStyle(0xfff3d8).fillCircle(76, -24, 13).strokeCircle(76, -24, 13)
-  swipe.lineStyle(4, 0xfff6ce)
-  for (let i = 0; i < 3; i++) swipe.lineBetween(76 + i * 9, -60, 90 + i * 9, -42)
+  const swipe = scene.add.image(12, -69, 'signs', 'swipe').setOrigin(0).setVisible(false)
   sprite.add([tail, ...paws, torso, swipe])
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   let facing = 1
   let swipeMs = 0
   let grounded = false
@@ -74,7 +69,7 @@ export function createCat(scene: Scene) {
       grounded = standing
       const dx = body.x - body.prev.x
       swipeMs = Math.max(0, swipeMs - deltaMs)
-      swipe.setVisible(swipeMs > 0).setScale(0.8 + 0.35 * Math.sin(Math.PI * swipeMs / actions.punchMs), 1)
+      swipe.setVisible(swipeMs > 0).setScale(reduced ? 1 : 0.8 + 0.35 * Math.sin(Math.PI * swipeMs / actions.punchMs), 1)
       const running = standing && Math.abs(dx) > 0.1
       if (running) stride += Math.abs(dx)
       else stride = 0

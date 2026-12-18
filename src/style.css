@@ -278,3 +278,11 @@ kbd:nth-child(n+3) { margin-left: .7em; }
 .flat [data-action="flatten"] { background: #ffda82; }
 .flat [data-action="jump"], .flat [data-action="punch"] { opacity: .55; }
 #room:has(#result:not([hidden])) :is(.toolbar, #keys, #pad) { visibility: hidden; }
+
+.settings { display: flex; justify-content: center; gap: 1cqw; }
+#home .settings { position: absolute; top: 3cqw; right: 3cqw; }
+.settings button { font-size: max(15px, 1.8cqw); padding: .5em .85em; }
+.settings button::before { content: '○'; }
+.settings [aria-pressed="true"] { background: #206f66; color: #fff1d4; }
+.settings [aria-pressed="true"]::before { content: '✓'; }
+#pause { align-content: center; gap: 3cqw; }
