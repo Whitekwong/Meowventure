@@ -47,6 +47,14 @@
             </g>
           </svg>
         </h1>
+        <div id="breeds" role="radiogroup" aria-label="选择猫猫"></div>
+        <label class="name-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+            <path d="M3 21l1-6L17 2q1-1 2 0l3 3q1 1 0 2L9 20ZM14 5l5 5M4 15l5 5"/>
+          </svg>
+          <input id="cat-name" aria-label="猫猫的名字" aria-describedby="name-count" placeholder="给猫猫起名" autocomplete="off" enterkeyhint="done" />
+          <span id="name-count"></span>
+        </label>
         <button id="start" class="primary">
           <svg viewBox="0 0 48 44" aria-hidden="true">
             <ellipse cx="7" cy="19" rx="5" ry="7" transform="rotate(-24 7 19)"/>
@@ -69,6 +77,7 @@
             <svg id="mischief" viewBox="0 0 32 32" aria-label="捣蛋"><use href="#paw"/></svg>
             <span id="time">00:00</span>
           </div>
+          <span id="player-name" dir="auto"></span>
           <h2 id="goal">向右跳上脚凳</h2>
           <button id="suspend" aria-label="暂停">
             <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="4" width="7" height="24" rx="3"/><rect x="19" y="4" width="7" height="24" rx="3"/></svg>
@@ -115,7 +124,7 @@
         <div id="result" role="dialog" aria-modal="true" aria-labelledby="win" hidden>
           <div class="card">
             <div class="chapter">第一关 · 沙发底下有什么</div>
-            <h2 id="win">吃到罐头啦！</h2>
+            <h2 id="win"><bdi id="winner"></bdi>吃到罐头啦！</h2>
             <div id="stars" role="img">
               <svg viewBox="0 0 60 60"><use href="#star"/></svg>
               <svg viewBox="0 0 60 60"><use href="#star"/></svg>

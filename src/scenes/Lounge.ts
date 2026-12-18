@@ -1,4 +1,5 @@
 import { Physics, Scene, Scenes } from 'phaser'
+import type { Cat } from '../config/cats'
 import { actions, dropHeight, movement } from '../config/game'
 import { createCat } from '../entities/cat'
 import { drawRoom } from '../entities/room'
@@ -40,7 +41,7 @@ export class Lounge extends Scene {
     super('lounge')
   }
 
-  create() {
+  create(player: { cat: Cat; name: string }) {
     const room = document.querySelector<HTMLElement>('#room')!
     const find = (selector: string) => room.querySelector<HTMLElement>(selector)!
     const landing = find('#landing')
@@ -56,7 +57,9 @@ export class Lounge extends Scene {
     const { width, height } = lounge.worldBounds
     world.setBounds(0, 0, width, height)
     position.max = width
-    const cat = createCat(this)
+    const cat = createCat(this, player.cat)
+    setText(find('#player-name'), player.name)
+    setText(find('#winner'), player.name)
     const { body } = cat
     const renderRoom = drawRoom(this)
     let surface = ''
@@ -152,7 +155,7 @@ export class Lounge extends Scene {
       if (punch && cat.punch()) run.prank.swat(feet, cat.facing)
       run.prank.step(ms)
       const standing = !!surface && !jump
-      setText(landing, standing ? `橘猫已落在${surface}上` : '')
+      setText(landing, standing ? `${player.name}已落在${surface}上` : '')
       cat.render(ms, standing)
       visit(feet)
       surface = ''
