@@ -1,4 +1,4 @@
-import { catBody, viewport, watch } from '../config/game.ts'
+import { actions, catBody, checkout, viewport, watch } from '../config/game.ts'
 
 export type Point = { x: number; y: number }
 type Size = { width: number; height: number }
@@ -38,7 +38,13 @@ export interface GardenLevel extends RoomLayout {
   yarn: Item
 }
 
-export type LevelDefinition = RobotLevel | BalconyLevel | GardenLevel
+export interface StoreLevel extends RoomLayout {
+  id: 'store'
+  door: Item
+  register: Item
+}
+
+export type LevelDefinition = RobotLevel | BalconyLevel | GardenLevel | StoreLevel
 
 export const lounge: RobotLevel = {
   id: 'lounge',
@@ -86,7 +92,8 @@ export function validateLevel(level: LevelDefinition) {
   if (!id.trim() || !positive(width) || !positive(height)) throw new Error('Invalid level bounds or ID')
 
   const props = level.id === 'balcony' ? level.socks :
-    level.id === 'garden' ? [...level.guards, level.yarn] : [level.prankItem]
+    level.id === 'garden' ? [...level.guards, level.yarn] :
+    level.id === 'store' ? [level.door, level.register] : [level.prankItem]
   const ids = new Set<string>()
   for (const p of [...platforms, ...fish, goal, checkpoint, water, ...props, ...(level.sink ? [level.sink] : [])]) {
     if (!p.id.trim() || ids.has(p.id)) throw new Error('Invalid or duplicate object ID')
@@ -118,6 +125,14 @@ export function validateLevel(level: LevelDefinition) {
         edge = x + watch.boxRadius
       }
     }
+  } else if (level.id === 'store') {
+    const { door, register } = level
+    const rack = platforms.find(p => p.id === 'tunnel')
+    const gap = rack && spawn.y - rack.y - rack.height
+    if (!rack || !gap || gap < actions.flatHeight || gap >= catBody.height) throw new Error('Invalid tunnel')
+    if (!(rack.x + rack.width < checkpoint.x && checkpoint.x + checkout.sensorRange < door.x &&
+      door.x + checkout.sensorRange < register.x - actions.punchReach && register.x < water.x &&
+      water.x + water.width < goal.x)) throw new Error('Invalid store route')
   } else {
     const { robot, prankItem } = level
     if (!(prankItem.x < robot.left && robot.left <= robot.target && robot.target < robot.right &&
@@ -131,6 +146,8 @@ export function validateLevel(level: LevelDefinition) {
   const supportedPoints = [spawn, checkpoint, goal]
   if ('robot' in level) supportedPoints.push(level.prankItem)
   if (level.id === 'garden') supportedPoints.push(level.yarn)
+  if (level.id === 'store') supportedPoints.push(level.door, level.register,
+    { x: level.register.x - actions.punchReach, y: level.register.y })
   for (const point of supportedPoints) {
     const half = catBody.width / 2
     const supported = platforms.some(p => !p.slide && p.y === point.y && p.x <= point.x - half &&

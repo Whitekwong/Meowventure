@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2560" height="720" viewBox="0 0 2560 720">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#252456"/><stop offset=".65" stop-color="#675693"/><stop offset="1" stop-color="#f49e92"/></linearGradient>
+  <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#ffdb99"/><stop offset="1" stop-color="#e89d82"/></linearGradient>
+  <linearGradient id="glass" x2=".4" y2="1"><stop stop-color="#61b8cf"/><stop offset="1" stop-color="#326889"/></linearGradient>
+  <linearGradient id="light" x2="0" y2="1"><stop stop-color="#ffeab0" stop-opacity=".4"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#fffbb0" stop-opacity=".53"/><stop offset="1" stop-color="#fff8aa" stop-opacity="0"/></radialGradient>
+  <pattern id="stars" width="360" height="240" patternUnits="userSpaceOnUse">
+   <path fill="#ffe6a1" d="M42 178l4 11 9 3-9 3-4 11-4-11-9-3 9-3zM242 62l3 9 7 2-7 2-3 9-3-9-7-2 7-2z"/>
+   <path stroke="#fff8d4" stroke-width="4" stroke-linecap="round" d="M18 98h.1M148 166h.1M220 136h.1M284 210h.1M95 50h.1M311 126h.1"/>
+  </pattern>
+  <pattern id="city" width="648" height="360" patternUnits="userSpaceOnUse">
+   <path fill="#444475" d="M0 70h70V35h85v111h62V70h80v60h114V15h93v86h38V58h90v43h16v259H0Z"/>
+   <path fill="#393862" d="M0 145h52l62-43 62 43v60h38v-45h53v-38h124v82h90v-70l62-47 65 47v11h40v215H0Z"/>
+   <path stroke="#ffb683" stroke-width="16" stroke-dasharray="12 12" d="M89 59h48M247 89h25M428 36h58M428 64h26M299 150h74M299 182h26M530 141h30M86 153h40"/>
+  </pattern>
+  <pattern id="valance" width="128" height="142" patternUnits="userSpaceOnUse">
+   <path fill="#e0746d" d="M0 0h128v94q-32 45-64 0-32 45-64 0Z"/>
+   <path fill="#ffcd95" d="M0 0h64v94q-32 45-64 0Z"/>
+   <path fill="none" stroke="#803f5d" stroke-width="6" d="M0 94q32 45 64 0 32 45 64 0"/>
+  </pattern>
+  <g id="lamp">
+   <circle cy="171" r="119" fill="url(#halo)"/>
+   <path d="M-58 162H58L210 570H-210Z" fill="url(#light)"/>
+   <path stroke="#473754" stroke-width="8" d="M0 0v138"/>
+   <circle cy="160" r="25" fill="#fff8b2"/>
+   <path fill="#f79765" stroke="#743d47" stroke-width="6" d="M-64 159Q-50 115 0 115T64 159Z"/>
+   <path stroke="#ffefa0" stroke-width="9" stroke-linecap="round" d="M-58 160H58"/>
+  </g>
+  <pattern id="drink" width="110" height="84" patternUnits="userSpaceOnUse">
+   <g fill="#f6bd85"><path id="b" d="M15 21h16v10q10 3 10 11v31H6V42q0-8 9-11Z"/></g>
+   <use xlink:href="#b" x="52" fill="#bfe6c8"/>
+   <path stroke="#ffebbf" stroke-width="13" d="M6 53h35M58 53h35M0 79h110"/>
+   <path stroke="#d66b71" stroke-width="7" d="M14 21h19M66 21h19"/>
+  </pattern>
+  <g id="cooler" stroke="#613f60" stroke-width="7" stroke-linejoin="round">
+   <rect width="387" height="357" rx="20" fill="#fcb783"/>
+   <rect x="14" y="49" width="359" height="290" rx="12" fill="url(#glass)"/>
+   <path fill="url(#drink)" stroke="none" d="M25 82h333v247H25Z"/>
+   <path fill="#f0ffff" opacity=".18" stroke="none" d="M24 60h85L24 241ZM139 60h34L46 329H24ZM285 60h72L234 329h-30Z"/>
+   <path d="M192 49v290M171 163v57M213 163v57" stroke-linecap="round"/>
+   <path d="M30 25H356" stroke="#fff1b6" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <g id="sign" fill="none" stroke="#ffb3a1" stroke-linejoin="round" stroke-linecap="round">
+   <rect x="-105" y="-53" width="210" height="106" rx="47" fill="#463465" stroke-width="5"/>
+   <path d="M-68 12l-1-36 19 13q20-5 39 0L8-24 5 12Q4 35-32 35T-68 12Z" stroke-width="6"/>
+   <path d="M-48 5v4m33-4v4M32 0h38L54-15M70 0 54 15" stroke="#ffe28f" stroke-width="7"/>
+  </g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h2560v604H0Z"/>
+ <path fill="url(#stars)" d="M0 0h2560v480H0Z"/>
+ <circle cx="302" cy="242" r="130" fill="url(#halo)"/>
+ <path fill="#fff3ac" d="M315 183a61 61 0 1 0 46 84 53 53 0 0 1-46-84Z"/>
+ <path fill="url(#city)" d="M0 360h2560v244H0Z"/>
+ <path fill="#a3cffb" opacity=".09" d="M375 100h90L227 566h-90ZM489 100h22L273 566h-22ZM1950 100h120l-238 466h-120Z"/>
+ <path stroke="#a36571" stroke-width="27" d="M80 96v487M550 96v487M1050 96v487M1490 96v487M1950 96v487M2440 96v487"/>
+ <path fill="#cc7371" stroke="#793e53" stroke-width="6" d="M-5 552h2570v53H-5Z"/>
+ <path fill="url(#valance)" d="M0 0h2560v140H0Z"/>
+ <use xlink:href="#lamp" x="550"/><use xlink:href="#lamp" x="1490"/><use xlink:href="#lamp" x="2440"/>
+ <use xlink:href="#sign" x="1260" y="231"/><use xlink:href="#sign" x="2200" y="234"/>
+ <g opacity=".84"><use xlink:href="#cooler" x="648" y="237"/><use xlink:href="#cooler" x="1530" y="237"/></g>
+ <path fill="url(#tile)" d="M0 604h2560v116H0Z"/>
+ <path stroke="#a75e65" stroke-width="5" d="M0 604h2560"/>
+ <path stroke="#ffeac0" stroke-width="4" opacity=".62" d="M0 661h2560M140 604 58 720M370 604l-71 116M600 604l-55 116M830 604l-34 116M1060 604l-15 116M1290 604v116M1520 604l14 116M1750 604l30 116M1980 604l49 116M2210 604l67 116M2440 604l81 116"/>
+</svg>

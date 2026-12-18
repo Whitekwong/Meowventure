@@ -441,10 +441,58 @@ kbd:nth-child(n+3) { margin-left: .7em; }
   right: 5%;
 }
 .chapters button {
+  gap: 0;
   font-size: max(16px, 2.35cqw);
   padding: .45em 1em;
   white-space: nowrap;
 }
 @container (width < 560px) {
   .choices button { font-size: 3.2cqw; }
+}
+
+#ending {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  padding: 7cqw 0 3cqw;
+}
+#epilogue {
+  font-size: 3.1cqw;
+  text-align: center;
+  line-height: 1.35;
+  padding: 1.2cqw 3cqw;
+  background: #fff1d4;
+  color: #593526;
+  border: .35cqw solid;
+  border-radius: 3cqw;
+  box-shadow: 0 .6cqw #78432655;
+}
+#room:has(#ending:not([hidden])) :is(.toolbar, #keys, #pad) { visibility: hidden; }
+@container (width < 720px) {
+  .chapters:has(#store:not([hidden])) {
+    right: 2%;
+    bottom: 3%;
+    gap: .85cqw;
+  }
+  .chapters button { font-size: max(14px, 2.35cqw); }
+}
+@container (width < 660px) {
+  .chapters:has(button:nth-child(4 of :not([hidden]))) {
+    width: 44%;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5cqw;
+  }
+  .chapters:has(button:nth-child(4 of :not([hidden]))) button { padding-inline: 0; }
+  .chapters:has(button:nth-child(4 of :not([hidden]))) span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+#room:has(#ending:not([hidden])) ~ #restore {
+  top: 2cqw;
+  right: 2cqw;
+  bottom: auto;
+  transform: none;
 }

@@ -1,3 +1,4 @@
+import { drawStore } from './store'
 import { drawGarden } from './garden'
 import { reduced } from '../systems/feedback'
 import type { Scene } from 'phaser'
@@ -23,11 +24,12 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
   const prop = (x: number, y: number, frame: string) => scene.add.image(x, y, 'props', frame)
   const { checkpoint, goal, water } = level
   const balcony = level.id === 'balcony'
-  if (balcony || level.id === 'garden') scene.add.image(0, 0, level.id).setOrigin(0).setScrollFactor(0.5, 1)
+  if (balcony || level.id === 'garden' || level.id === 'store') scene.add.image(0, 0, level.id).setOrigin(0).setScrollFactor(0.5, 1)
   else for (let i = 0; i < 2; i++) {
     scene.add.image(viewport.width * i, 0, level.id).setOrigin(0).setFlipX(i === 1)
       .setDisplaySize(viewport.width, viewport.height).setScrollFactor(0.5, 1)
   }
+  const store = level.id === 'store' ? drawStore(scene, level) : undefined
   const garden = level.id === 'garden' ? drawGarden(scene, level) : undefined
   const kitchen = level.id === 'kitchen' ? drawKitchen(scene, level) : undefined
   const laundry = balcony ? drawBalcony(scene, level, slides) : undefined
@@ -36,7 +38,8 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
     if (!art) continue
     const bottom = art === 'sofa' ? y + 172 : y + height
     if (!slides.has(id)) scene.add.ellipse(x + width / 2, bottom, width + 15, 18, 0x733b21, 0.24)
-    const image = garden ? scene.add.image(x, y, 'outdoors', art)
+    const image = store ? scene.add.image(x, y, 'goods', art)
+      : garden ? scene.add.image(x, y, 'outdoors', art)
       : balcony ? scene.add.image(x, y, 'laundry', art)
       : kitchen ? scene.add.image(x, y, 'cookware', art)
       : art === 'sofa' || art === 'stool' ? scene.add.image(x, y, art) : prop(x, y, art)
@@ -53,7 +56,7 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
   const warning = balcony ? undefined : scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
 
   const fish = level.fish.map(({ x, y, id }) => {
-    const hidden = id === 'fish3'
+    const hidden = id === 'fish3' || id === 'under'
     const icon = prop(x, y, 'fish').setScale(hidden ? 0.73 : 1)
     return { icon, id, y, hidden }
   })
@@ -70,6 +73,7 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
   const camera = scene.cameras.main.setBounds(0, 0, level.worldBounds.width, viewport.height)
 
   return (run: RunState, x: number) => {
+    store?.(run)
     garden?.(run)
     kitchen?.(run)
     laundry?.(run)

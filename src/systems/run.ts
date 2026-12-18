@@ -1,3 +1,4 @@
+import { Checkout } from './checkout'
 import { DogWatch } from './dogWatch'
 import { Laundry } from './laundry'
 import { lounge, type LevelDefinition, type Point } from '../levels/lounge'
@@ -6,11 +7,12 @@ import { Prank } from './prank'
 export class RunState {
   checkpoint: Point
   collectedIds = new Set<string>()
-  prank: Prank | Laundry | DogWatch
+  prank: Prank | Laundry | DogWatch | Checkout
 
   constructor(readonly level: LevelDefinition = lounge) {
     this.checkpoint = level.spawn
-    this.prank = level.id === 'garden' ? new DogWatch(level) :
+    this.prank = level.id === 'store' ? new Checkout(level) :
+      level.id === 'garden' ? new DogWatch(level) :
       level.id === 'balcony' ? new Laundry(level) : new Prank(level)
   }
 
@@ -48,7 +50,7 @@ function records(): Records {
   const results: Records = {}
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
-    for (const id of ['lounge', 'kitchen', 'balcony', 'garden'] as const) {
+    for (const id of ['lounge', 'kitchen', 'balcony', 'garden', 'store'] as const) {
       const best = saved?.[id]
       if (saved?.version === 1 && [1, 2, 3].includes(best?.bestStars) &&
           Number.isSafeInteger(best.bestTimeMs) && best.bestTimeMs > 0) results[id] = best
@@ -67,6 +69,10 @@ export function balconyUnlocked() {
 
 export function gardenUnlocked() {
   return !!(memory.balcony || records().balcony)
+}
+
+export function storeUnlocked() {
+  return !!(memory.garden || records().garden)
 }
 
 function saveResult(id: LevelDefinition['id'], stars: number, ms: number) {

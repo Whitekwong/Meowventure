@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="560" viewBox="0 0 800 560" fill="#ffcd76" stroke="#573548" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <linearGradient id="mint" x2=".1" y2="1"><stop stop-color="#87e6c1"/><stop offset="1" stop-color="#289789"/></linearGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffebae"/><stop offset="1" stop-color="#f49551"/></linearGradient>
+  <g id="pack" stroke-width="3">
+   <path d="M0 0H58L53 11V45L58 53H0L4 44V11Z"/>
+   <path stroke="#fff3ca" stroke-width="5" d="M10 8h38M10 45h38"/>
+   <path fill="#fff3ca" stroke="none" d="M10 27Q30 5 39 25L48 19V36L39 30Q27 46 10 27"/>
+   <circle cx="22" cy="26" r="2" fill="#533546" stroke="none"/>
+  </g>
+  <g id="row">
+   <use xlink:href="#pack" x="21" fill="#f18060"/><use xlink:href="#pack" x="86" fill="#6dccac"/>
+   <use xlink:href="#pack" x="151" fill="#ffd465"/><use xlink:href="#pack" x="216" fill="#e68c96"/><use xlink:href="#pack" x="281" fill="#7abacc"/>
+  </g>
+  <g id="paw" stroke="none" fill="#fff5bd">
+   <ellipse cx="-14" cy="-5" rx="4" ry="6"/><ellipse cx="-5" cy="-12" rx="4" ry="6"/>
+   <ellipse cx="5" cy="-12" rx="4" ry="6"/><ellipse cx="14" cy="-5" rx="4" ry="6"/>
+   <path d="M-12 6Q0-14 12 6Q19 19 0 15Q-19 19-12 6"/>
+  </g>
+ </defs>
+ <rect x="6" y="6" width="348" height="158" rx="11" fill="#8f4e49"/>
+ <use xlink:href="#row" y="22"/><use xlink:href="#row" y="91" transform="translate(360 0) scale(-1 1)"/>
+ <g fill="url(#gold)">
+  <rect x="3" y="3" width="354" height="18" rx="7"/><rect x="3" y="74" width="354" height="17" rx="5"/>
+  <rect x="3" y="145" width="354" height="19" rx="6"/>
+ </g>
+ <path stroke="#fff4c1" stroke-width="6" d="M15 10H345"/>
+ <path stroke="#fff4c1" stroke-width="10" stroke-dasharray="30 35" d="M36 82h290M36 154h290"/>
+ <g transform="translate(370 0)">
+  <rect x="7" y="9" width="182" height="71" rx="9" fill="url(#mint)"/>
+  <rect x="3" y="3" width="190" height="18" rx="6" fill="#b0f2da"/>
+  <path stroke="#26525c" stroke-width="12" d="M29 42v16M50 42v16M71 42v16M125 42v16M146 42v16M167 42v16"/>
+  <path fill="#fff1d5" stroke-width="3" d="M87 65V47l5-9v-8h12v8l5 9v18Z"/>
+ </g>
+ <g transform="translate(0 180)">
+  <rect x="8" y="8" width="524" height="72" rx="8" fill="url(#mint)"/>
+  <path stroke="#217971" d="M29 40H509M29 60H509"/>
+  <rect x="3" y="3" width="534" height="23" rx="7" fill="url(#gold)"/>
+  <path stroke="#fff5bf" stroke-width="6" d="M19 10H520"/>
+  <rect x="213" y="4" width="102" height="74" rx="18" fill="#196e68"/>
+  <use xlink:href="#paw" transform="translate(264 40) scale(1.6)"/>
+ </g>
+ <g transform="translate(580 0)">
+  <rect x="44" y="41" width="113" height="69" rx="13" fill="#cf7668"/>
+  <rect x="32" y="4" width="121" height="77" rx="15" fill="#ffcf83"/>
+  <rect x="43" y="15" width="99" height="53" rx="9" fill="#234452"/>
+  <path fill="url(#gold)" d="M5 116L34 79H153L174 116V147H5Z"/>
+  <path d="M8 116h162M83 93h42M75 104h58M63 131h60"/>
+  <ellipse cx="26" cy="100" rx="21" ry="14" fill="#238678"/>
+  <use xlink:href="#paw" transform="translate(26 99) scale(.62)"/>
+ </g>
+ <g transform="translate(0 280)">
+  <path fill="#68c9d3" fill-opacity=".8" d="M5 4H75V270H5Z"/>
+  <path fill="#dcfcfc" opacity=".65" stroke="none" d="M9 82L71 30V70L9 122ZM9 146L71 94V107L9 159Z"/>
+  <path fill="url(#gold)" d="M3 247H77V276H3Z"/>
+  <path d="M14 267l11-12m10 12 11-12m10 12 11-12"/>
+  <path fill="#247674" stroke="#ffefb1" d="M15 199L40 174 65 199H50V222H30V199Z"/>
+ </g>
+ <g transform="translate(100 280)">
+  <path fill="url(#gold)" d="M10 56L37 12H225L250 56V192H10Z"/>
+  <path fill="#9d5239" d="M10 56L37 12H225L250 56Z"/>
+  <path fill="#ffefbb" d="M108 56H152V188L141 178L129 187L119 179L108 187Z"/>
+  <path fill="#ffe69a" d="M11 56H128L108 95H3ZM130 56H249L257 95H145Z"/>
+  <path d="M28 151H88M28 164H62M215 168V126L201 140M215 126L229 140" fill="none"/>
+ </g>
+ <g transform="translate(380 280)">
+  <path fill="url(#mint)" d="M4 87L27 20H166L188 87Z"/>
+  <ellipse cx="96" cy="21" rx="70" ry="17" fill="#fff4c1"/>
+  <ellipse cx="96" cy="22" rx="56" ry="9" fill="#8c5550" stroke="none"/>
+  <use xlink:href="#paw" transform="translate(96 61) scale(1.1)"/>
+ </g>
+</svg>
