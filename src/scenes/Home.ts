@@ -1,5 +1,5 @@
 import { unlockSound, play } from '../systems/feedback'
-import { balconyUnlocked, kitchenUnlocked } from '../systems/run'
+import { balconyUnlocked, gardenUnlocked, kitchenUnlocked } from '../systems/run'
 import { Scene, Scenes } from 'phaser'
 import { cats, nameLimit } from '../config/cats'
 import { loadProfile, nameCharacters } from '../systems/catProfile'
@@ -17,6 +17,8 @@ export class Home extends Scene {
     this.load.image('home', 'backgrounds/home.webp')
     this.load.image('lounge', 'backgrounds/lounge.webp')
     this.load.image('kitchen', 'backgrounds/kitchen.webp')
+    this.load.svg('garden', 'backgrounds/garden.svg')
+    this.load.svg('outdoors', 'props/garden.svg')
     this.load.svg('balcony', 'backgrounds/balcony.svg')
     this.load.svg('laundry', 'props/balcony.svg')
     this.load.svg('cookware', 'props/kitchen.svg')
@@ -88,7 +90,12 @@ export class Home extends Scene {
     home.hidden = false
     const kitchen = document.querySelector<HTMLButtonElement>('#kitchen')!
     const balcony = home.querySelector<HTMLButtonElement>('#balcony')!
-    balcony.hidden = !balconyUnlocked() && new URLSearchParams(location.search).get('level') !== '3'
+    const garden = document.querySelector<HTMLButtonElement>('#garden')!
+    const preview = new URLSearchParams(location.search).get('level')
+    garden.hidden = !gardenUnlocked() && preview !== '4'
+    balcony.hidden = !balconyUnlocked() && preview !== '3'
+    balcony.classList.toggle('primary', garden.hidden || preview === '3')
+    garden.classList.toggle('primary', preview !== '3')
     kitchen.hidden = !kitchenUnlocked()
     const enter = (id: string) => {
       name.blur()
@@ -98,10 +105,11 @@ export class Home extends Scene {
     }
     start.onclick = () => enter('lounge')
     kitchen.onclick = () => enter('kitchen')
+    garden.onclick = () => enter('garden')
     balcony.onclick = () => enter('balcony')
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       home.hidden = true
-      start.onclick = kitchen.onclick = balcony.onclick = null
+      start.onclick = kitchen.onclick = balcony.onclick = garden.onclick = null
       choices.replaceChildren()
       name.removeEventListener('compositionend', rename)
       name.oninput = name.onkeydown = name.onblur = null

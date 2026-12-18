@@ -1,3 +1,4 @@
+import { garden } from './levels/garden'
 import { balcony } from './levels/balcony'
 import { bindFeedback } from './systems/feedback'
 import { CANVAS, Game, Scale } from 'phaser'
@@ -19,7 +20,7 @@ const game = new Game({
     default: 'arcade',
     arcade: { gravity: { x: 0, y: gravity }, fixedStep: true, fps: 60 },
   },
-  scene: [Home, new Room(lounge), new Room(kitchen), new Room(balcony)],
+  scene: [Home, new Room(lounge), new Room(kitchen), new Room(balcony), new Room(garden)],
 })
 
 bindOrientation(game)

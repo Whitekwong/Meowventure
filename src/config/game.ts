@@ -27,3 +27,15 @@ export const cupMotion = {
   catchRadius: 59,
   robotHeight: 54,
 }
+
+export const watch = {
+  napMs: 1750,
+  warningMs: 950,
+  lookMs: 1800,
+  spottedMs: 300,
+  boxRadius: 82,
+  tossMs: 850,
+  lapMs: 3800,
+  trackWidth: 620,
+  trackHeight: 110,
+}

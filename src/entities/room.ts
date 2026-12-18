@@ -1,3 +1,4 @@
+import { drawGarden } from './garden'
 import { reduced } from '../systems/feedback'
 import type { Scene } from 'phaser'
 import { drawBalcony } from './balcony'
@@ -22,11 +23,12 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
   const prop = (x: number, y: number, frame: string) => scene.add.image(x, y, 'props', frame)
   const { checkpoint, goal, water } = level
   const balcony = level.id === 'balcony'
-  if (balcony) scene.add.image(0, 0, level.id).setOrigin(0).setScrollFactor(0.5, 1)
+  if (balcony || level.id === 'garden') scene.add.image(0, 0, level.id).setOrigin(0).setScrollFactor(0.5, 1)
   else for (let i = 0; i < 2; i++) {
     scene.add.image(viewport.width * i, 0, level.id).setOrigin(0).setFlipX(i === 1)
       .setDisplaySize(viewport.width, viewport.height).setScrollFactor(0.5, 1)
   }
+  const garden = level.id === 'garden' ? drawGarden(scene, level) : undefined
   const kitchen = level.id === 'kitchen' ? drawKitchen(scene, level) : undefined
   const laundry = balcony ? drawBalcony(scene, level, slides) : undefined
   const moving: (() => void)[] = []
@@ -34,7 +36,8 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
     if (!art) continue
     const bottom = art === 'sofa' ? y + 172 : y + height
     if (!slides.has(id)) scene.add.ellipse(x + width / 2, bottom, width + 15, 18, 0x733b21, 0.24)
-    const image = balcony ? scene.add.image(x, y, 'laundry', art)
+    const image = garden ? scene.add.image(x, y, 'outdoors', art)
+      : balcony ? scene.add.image(x, y, 'laundry', art)
       : kitchen ? scene.add.image(x, y, 'cookware', art)
       : art === 'sofa' || art === 'stool' ? scene.add.image(x, y, art) : prop(x, y, art)
     const slide = slides.get(id)
@@ -62,11 +65,12 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
       94 * Math.cos(angle), -94 * Math.sin(angle))
   }
   prop(goal.x, goal.y - 45, 'dinner')
-  const robot = balcony ? undefined : drawRobot(scene, level, prop)
+  const robot = 'robot' in level ? drawRobot(scene, level, prop) : undefined
   const visitor = scene.add.image(0, 0, 'cat', 'british').setScale(-0.84, 0.84)
   const camera = scene.cameras.main.setBounds(0, 0, level.worldBounds.width, viewport.height)
 
   return (run: RunState, x: number) => {
+    garden?.(run)
     kitchen?.(run)
     laundry?.(run)
     for (const sync of moving) sync()

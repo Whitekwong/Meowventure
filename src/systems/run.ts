@@ -1,3 +1,4 @@
+import { DogWatch } from './dogWatch'
 import { Laundry } from './laundry'
 import { lounge, type LevelDefinition, type Point } from '../levels/lounge'
 import { Prank } from './prank'
@@ -5,11 +6,12 @@ import { Prank } from './prank'
 export class RunState {
   checkpoint: Point
   collectedIds = new Set<string>()
-  prank: Prank | Laundry
+  prank: Prank | Laundry | DogWatch
 
   constructor(readonly level: LevelDefinition = lounge) {
     this.checkpoint = level.spawn
-    this.prank = level.id === 'balcony' ? new Laundry(level) : new Prank(level)
+    this.prank = level.id === 'garden' ? new DogWatch(level) :
+      level.id === 'balcony' ? new Laundry(level) : new Prank(level)
   }
 
   elapsedMs = 0
@@ -46,7 +48,7 @@ function records(): Records {
   const results: Records = {}
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
-    for (const id of ['lounge', 'kitchen', 'balcony'] as const) {
+    for (const id of ['lounge', 'kitchen', 'balcony', 'garden'] as const) {
       const best = saved?.[id]
       if (saved?.version === 1 && [1, 2, 3].includes(best?.bestStars) &&
           Number.isSafeInteger(best.bestTimeMs) && best.bestTimeMs > 0) results[id] = best
@@ -61,6 +63,10 @@ export function kitchenUnlocked() {
 
 export function balconyUnlocked() {
   return !!(memory.kitchen || records().kitchen)
+}
+
+export function gardenUnlocked() {
+  return !!(memory.balcony || records().balcony)
 }
 
 function saveResult(id: LevelDefinition['id'], stars: number, ms: number) {
