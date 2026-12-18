@@ -19,7 +19,7 @@ const test = base.extend({
 // A landing can last less than the next locator polling interval while running.
 async function landOn(page: Page, label: string) {
   await page.waitForFunction(name =>
-    document.querySelector('#landing')?.textContent === `橘猫已落在${name}上`,
+    document.querySelector('#landing')?.textContent === `加菲猫已落在${name}上`,
     label, { timeout: 5000 })
 }
 
@@ -106,7 +106,7 @@ test('按住方向连续跳上三级平台，失焦或旋转后清空输入并�
   await press('开始冒险')
   await expect(start).toBeHidden()
   await expect(page.getByRole('heading', { name: '向右跳上脚凳' })).toBeVisible()
-  await expect(landing).toHaveText('橘猫已落在地面上')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
   await capture('floor')
   const actions = await controls(page, hasTouch)
   await actions.holdRight()
@@ -120,7 +120,7 @@ test('按住方向连续跳上三级平台，失焦或旋转后清空输入并�
   await actions.release()
   await capture('pillow')
   await press('重试')
-  await expect(landing).toHaveText('橘猫已落在地面上')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
   await expect(page.locator('#count')).toHaveText('0/5')
   await actions.holdRight()
 
@@ -140,12 +140,12 @@ test('按住方向连续跳上三级平台，失焦或旋转后清空输入并�
   // The desktop key is still held. Stale input would land on the stool.
   await actions.jump(false)
   await expect(landing).toBeEmpty()
-  await expect(landing).toHaveText('橘猫已落在地面上')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
   if (!hasTouch) await actions.release()
   await press('返回首页')
   await expect(start).toBeVisible()
   await press('开始冒险')
-  await expect(landing).toHaveText('橘猫已落在地面上')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
   await actions.holdRight()
   await actions.jump(true)
   await landOn(page, '脚凳')
@@ -178,7 +178,7 @@ test('按住后取消不会开始，重新输入可进入，刷新可回首页',
     await start.click()
     await page.keyboard.up('Space')
   }
-  await expect(page.locator('#landing')).toHaveText('橘猫已落在地面上')
+  await expect(page.locator('#landing')).toHaveText('加菲猫已落在地面上')
   await page.reload()
   await expect(start).toBeVisible()
 })
@@ -204,7 +204,7 @@ test('竖屏首次加载、手动横屏和恢复自动旋转', async ({ page, ha
   await expect(page.locator('canvas')).toBeInViewport({ ratio: 0.99 })
   await page.screenshot({ path: info.outputPath('manual.png') })
   await activate('开始冒险')
-  await expect(page.locator('#landing')).toHaveText('橘猫已落在地面上')
+  await expect(page.locator('#landing')).toHaveText('加菲猫已落在地面上')
   await activate('恢复自动旋转')
   await expect(prompt).toBeVisible()
 
@@ -238,7 +238,7 @@ test('切后台清空方向和排队的跳跃，恢复后可反向走下脚凳',
   await page.goto('./')
   await page.getByRole('button', { name: '开始冒险' }).click()
   const landing = page.locator('#landing')
-  await expect(landing).toHaveText('橘猫已落在地面上')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
   const actions = await controls(page, hasTouch)
   await actions.holdRight()
   await actions.jump(true)
@@ -265,12 +265,12 @@ test('切后台清空方向和排队的跳跃，恢复后可反向走下脚凳',
     await session.send('Input.dispatchTouchEvent', {
       type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
     })
-    await expect(landing).toHaveText('橘猫已落在地面上')
+    await expect(landing).toHaveText('加菲猫已落在地面上')
     await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
     await expect(page.locator('#pad .pressed')).toHaveCount(0)
   } else {
     await page.keyboard.down('a')
-    await expect(landing).toHaveText('橘猫已落在地面上')
+    await expect(landing).toHaveText('加菲猫已落在地面上')
     await page.keyboard.up('a')
   }
 })
@@ -288,7 +288,7 @@ test('双向钻沙发、折返收集、捣蛋、回地毯和三星通关', async
   const room = page.locator('#room')
   const count = page.locator('#count')
   const landing = page.locator('#landing')
-  await expect(landing).toHaveText('橘猫已落在地面上')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
   await input.holdRight()
   await jumpAt(405)
   await jumpAt(605)
@@ -301,7 +301,7 @@ test('双向钻沙发、折返收集、捣蛋、回地毯和三星通关', async
 
   await input.holdLeft()
   await reach(page, 1455, true)
-  await expect(landing).toHaveText('橘猫已落在地面上')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
   await input.crawl(true)
   await reach(page, 1280, true)
   await input.stand()
@@ -318,7 +318,7 @@ test('双向钻沙发、折返收集、捣蛋、回地毯和三星通关', async
   await input.release()
   await expect(room).toHaveClass(/flat/)
   await input.jump(false)
-  await expect(landing).toHaveText('橘猫已落在地面上')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
   await page.screenshot({ path: info.outputPath('flat.png') })
   await input.holdRight()
   await at(1480)
@@ -339,7 +339,7 @@ test('双向钻沙发、折返收集、捣蛋、回地毯和三星通关', async
   await input.release()
   await expect(count).toHaveText('4/5')
   await expect(page.locator('#mischief')).toHaveClass(/done/)
-  await expect(landing).toHaveText('橘猫已落在地面上')
+  await expect(landing).toHaveText('加菲猫已落在地面上')
 
   await input.holdRight()
   for (const x of [1740, 1975, 2340, 2705, 3040, 3280]) await jumpAt(x)
@@ -370,7 +370,7 @@ test('连续三次重试、暂停冻结和直达一星', async ({ page, hasTouch
     await reach(page, 420)
     await input.release()
     await page.locator('#retry').click()
-    await expect(page.locator('#landing')).toHaveText('橘猫已落在地面上')
+    await expect(page.locator('#landing')).toHaveText('加菲猫已落在地面上')
     await expect(page.locator('#position')).toHaveJSProperty('value', 334)
   }
   await page.locator('#suspend').click()
@@ -395,8 +395,10 @@ test('连续三次重试、暂停冻结和直达一星', async ({ page, hasTouch
 test('只完成一项附加目标得二星，刷新后保留纪录', async ({ page, hasTouch }, info) => {
   test.setTimeout(60000)
   await page.goto('./')
+  await page.getByRole('radio', { name: '布偶猫' }).check()
+  await page.getByRole('textbox', { name: '猫猫的名字' }).fill('小汤圆')
   await page.locator('#start').click()
-  await expect(page.locator('#landing')).toHaveText('橘猫已落在地面上')
+  await expect(page.locator('#landing')).toHaveText('小汤圆已落在地面上')
   const input = await controls(page, hasTouch)
   async function jumpAt(...points: number[]) {
     for (const x of points) {
@@ -431,10 +433,64 @@ test('只完成一项附加目标得二星，刷新后保留纪录', async ({ pa
   await jumpAt(2340, 2705, 3040, 3280, 3490)
   await expect(page.locator('#result')).toBeVisible()
   await input.release()
+  await expect(page.locator('#win')).toHaveText('小汤圆吃到罐头啦！')
   await expect(page.locator('#stars .earned')).toHaveCount(2)
   await expect(page.locator('#title')).toContainText(hasTouch ? '捣蛋未完成' : '移动杯架')
   await page.screenshot({ path: info.outputPath('two-stars.png') })
   await page.reload()
   await expect(page.locator('#start')).toBeVisible()
+  await expect(page.getByRole('radio', { name: '布偶猫' })).toBeChecked()
+  await expect(page.locator('#cat-name')).toHaveValue('小汤圆')
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!).lounge.bestStars)).toBe(2)
+})
+
+test('切换猫猫分别起名，刷新、重试和回首页后仍保留', async ({ page, hasTouch }, info) => {
+  await page.goto('./')
+  const select = async (label: string) => {
+    const choice = page.getByRole('radio', { name: label })
+    const box = (await choice.boundingBox())!
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48)
+    if (hasTouch) await choice.tap()
+    else await choice.check()
+    await expect(choice).toBeChecked()
+  }
+  const name = page.getByRole('textbox', { name: '猫猫的名字' })
+  await expect(page.getByRole('radio')).toHaveCount(5)
+  await expect(page.getByRole('radio', { name: '加菲猫' })).toBeChecked()
+  await name.fill('曲奇')
+  await select('橘猫')
+  await expect(name).toHaveValue('')
+  await name.fill('  南瓜  ')
+  await select('英短蓝猫')
+  await expect(name).toHaveValue('')
+  await name.fill('蓝莓')
+  await select('橘猫')
+  await expect(name).toHaveValue('南瓜')
+  await select('加菲猫')
+  await expect(name).toHaveValue('曲奇')
+  await select('暹罗猫')
+  await name.fill('一二三四五六七八九')
+  await expect(name).toHaveValue('一二三四五六七八')
+  await name.fill('奶茶')
+  await page.reload()
+  await expect(page.getByRole('radio', { name: '暹罗猫' })).toBeChecked()
+  await expect(name).toHaveValue('奶茶')
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: info.outputPath('cats.png') })
+  const start = page.locator('#start')
+  if (hasTouch) await start.tap()
+  else await start.click()
+  await expect(page.locator('#landing')).toHaveText('奶茶已落在地面上')
+  await expect(page.locator('#player-name')).toHaveText('奶茶')
+  await page.screenshot({ path: info.outputPath('siamese.png') })
+  await page.locator('#retry').click()
+  await expect(page.locator('#landing')).toHaveText('奶茶已落在地面上')
+  await page.locator('#back').click()
+  await expect(name).toHaveValue('奶茶')
+  await select('英短蓝猫')
+  await expect(name).toHaveValue('蓝莓')
+  await name.fill('   ')
+  await start.click()
+  await expect(page.locator('#landing')).toHaveText('英短蓝猫已落在地面上')
+  await page.screenshot({ path: info.outputPath('british.png') })
 })

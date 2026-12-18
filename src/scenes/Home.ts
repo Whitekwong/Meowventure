@@ -1,6 +1,10 @@
 import { Scene, Scenes } from 'phaser'
+import { cats, nameLimit } from '../config/cats'
+import { loadProfile, nameCharacters } from '../systems/catProfile'
 
 export class Home extends Scene {
+  private readonly profile = loadProfile()
+
   constructor() {
     super('home')
   }
@@ -22,14 +26,62 @@ export class Home extends Scene {
   create() {
     if (this.load.totalFailed) return
     const home = document.querySelector<HTMLElement>('#home')!
-    const start = document.querySelector<HTMLButtonElement>('#start')!
+    const choices = home.querySelector<HTMLElement>('#breeds')!
+    const name = home.querySelector<HTMLInputElement>('#cat-name')!
+    const counter = home.querySelector<HTMLElement>('#name-count')!
+    const start = home.querySelector<HTMLButtonElement>('#start')!
+    const { profile } = this
     this.add.image(0, 0, 'home').setOrigin(0).setDisplaySize(this.scale.width, this.scale.height)
     document.querySelector<HTMLElement>('#loading')!.hidden = true
+
+    const showName = () => {
+      name.value = profile.name
+      counter.textContent = `${nameCharacters(name.value).length}/${nameLimit}`
+    }
+    choices.style.setProperty('--cat-count', String(cats.length))
+    choices.replaceChildren(...cats.map(cat => {
+      const label = document.createElement('label')
+      const radio = document.createElement('input')
+      radio.type = 'radio'
+      radio.name = 'breed'
+      radio.value = cat.id
+      radio.checked = cat === profile.selected
+      radio.onchange = () => {
+        profile.select(cat)
+        showName()
+      }
+      const portrait = document.createElement('span')
+      portrait.className = 'portrait'
+      portrait.style.backgroundPositionY = `${100 * cat.row / (cats.length - 1)}%`
+      label.append(radio, portrait, cat.label)
+      return label
+    }))
+    showName()
+    const rename = () => {
+      const characters = nameCharacters(name.value.trimStart())
+      const value = characters.join('')
+      counter.textContent = `${characters.length}/${nameLimit}`
+      if (name.value !== value) name.value = value
+      profile.rename(value)
+    }
+    name.oninput = event => {
+      if (!(event instanceof InputEvent && event.isComposing)) rename()
+    }
+    name.addEventListener('compositionend', rename)
+    name.onblur = showName
+    name.onkeydown = event => {
+      if (event.key === 'Enter' && !event.isComposing) name.blur()
+    }
     home.hidden = false
-    start.onclick = () => this.scene.start('lounge')
+    start.onclick = () => {
+      name.blur()
+      this.scene.start('lounge', { cat: profile.selected, name: profile.name || profile.selected.label })
+    }
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       home.hidden = true
-      start.onclick = null
+      choices.replaceChildren()
+      name.removeEventListener('compositionend', rename)
+      name.oninput = name.onkeydown = name.onblur = start.onclick = null
     })
   }
 }

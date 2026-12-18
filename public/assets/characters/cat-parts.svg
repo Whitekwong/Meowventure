@@ -1,32 +1,124 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="184" height="84" viewBox="0 0 184 84" stroke-linejoin="round" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="268" height="420" viewBox="0 0 268 420" stroke-linejoin="round" stroke-linecap="round">
   <defs>
     <linearGradient id="fur" x2=".2" y2="1">
       <stop stop-color="#ffca61"/><stop offset=".65" stop-color="#f69538"/><stop offset="1" stop-color="#ec742b"/>
     </linearGradient>
-  </defs>
-  <!-- Body (116 × 84), tail (44 × 84), paw (24 × 84). -->
-  <path d="M26 61C18 20 79 26 86 48Q93 75 55 74Q29 75 26 61Z" fill="url(#fur)" stroke="#502d28" stroke-width="3"/>
-  <path fill="#bf5425" d="M37 36Q43 53 45 34L51 33Q58 52 59 34Z"/>
-  <path fill="#fff3d8" d="M35 64Q52 71 63 53L85 53Q85 74 55 72Q41 72 35 64"/>
-  <g transform="translate(116)">
-    <path d="M38 67C7 69 18 42 8 33C-2 23 5 6 17 9C29 12 26 25 18 23C15 22 14 23 17 26C34 38 20 55 39 54Z" fill="url(#fur)" stroke="#502d28" stroke-width="3"/>
-    <path fill="#bf5425" d="M11 33L19 30L22 34L14 39ZM16 46L25 43L26 49L17 52Z"/>
-  </g>
-  <g transform="translate(160)">
-    <path d="M4 61Q11 54 17 61L18 72Q26 82 13 82H8Q2 82 3 75Z" fill="#f69538" stroke="#502d28" stroke-width="3"/>
-    <path d="M5 72Q10 70 16 72Q23 81 13 81H8Q3 81 5 72" fill="#fff3d8"/>
-  </g>
-  <g transform="rotate(-6 78 37)">
-    <path d="M49 28Q44 13 49 4Q53 0 69 12Q77 10 87 13Q101 2 104 7L103 29C120 56 95 65 76 64Q34 63 49 28Z" fill="url(#fur)" stroke="#502d28" stroke-width="3"/>
-    <path d="M53 22L52 10L62 16M92 17L100 12L99 23" fill="#f27b64"/>
-    <path d="M66 14Q72 30 72 13M75 12Q80 33 82 13M85 14Q86 31 91 12M47 34Q62 39 46 40M46 44Q61 45 48 49" fill="#bf5425"/>
-    <path d="M51 52Q61 54 75 43Q84 34 93 43Q98 48 106 46Q103 63 75 62Q58 61 51 52" fill="#fff6dd"/>
-    <g fill="#392d37">
-      <ellipse cx="69" cy="35" rx="5.5" ry="7"/><ellipse cx="97" cy="34" rx="4.5" ry="6.5"/>
-      <path d="M81 42Q85 40 89 42L85 46Z"/>
+    <linearGradient id="blue" x2=".25" y2="1">
+      <stop stop-color="#bdcfe2"/><stop offset=".6" stop-color="#8193ac"/><stop offset="1" stop-color="#62718e"/>
+    </linearGradient>
+    <linearGradient id="seal" x2=".1" y2="1">
+      <stop stop-color="#966354"/><stop offset="1" stop-color="#4b3336"/>
+    </linearGradient>
+    <linearGradient id="cream" x2=".25" y2="1">
+      <stop stop-color="#fff5d8"/><stop offset="1" stop-color="#d9b797"/>
+    </linearGradient>
+    <linearGradient id="silk" x2=".25" y2="1">
+      <stop stop-color="#fffdf4"/><stop offset="1" stop-color="#e4d5c9"/>
+    </linearGradient>
+    <path id="torso" d="M26 61C18 20 79 26 86 48Q93 75 55 74Q29 75 26 61Z" stroke="#502d28" stroke-width="3"/>
+    <path id="bib" d="M35 64Q52 71 63 53L85 53Q85 74 55 72Q41 72 35 64"/>
+    <path id="tail" d="M38 67C7 69 18 42 8 33C-2 23 5 6 17 9C29 12 26 25 18 23C15 22 14 23 17 26C34 38 20 55 39 54Z" stroke="#502d28" stroke-width="3"/>
+    <path id="paw" d="M4 61Q11 54 17 61L18 72Q26 82 13 82H8Q2 82 3 75Z" stroke="#502d28" stroke-width="3"/>
+    <path id="sock" d="M5 72Q10 70 16 72Q23 81 13 81H8Q3 81 5 72"/>
+    <path id="head" d="M49 28Q44 13 49 4Q53 0 69 12Q77 10 87 13Q101 2 104 7L103 29C120 56 95 65 76 64Q34 63 49 28Z" stroke="#502d28" stroke-width="3"/>
+    <path id="ears" d="M53 22L52 10L62 16M92 17L100 12L99 23"/>
+    <path id="muzzle" d="M51 52Q61 54 75 43Q84 34 93 43Q98 48 106 46Q103 63 75 62Q58 61 51 52"/>
+    <g id="face">
+      <g fill="#392d37">
+        <ellipse cx="69" cy="35" rx="5.5" ry="7"/><ellipse cx="97" cy="34" rx="4.5" ry="6.5"/>
+        <path d="M81 42Q85 40 89 42L85 46Z"/>
+      </g>
+      <path d="M85 45Q80 51 77 46M85 45Q89 51 92 46M58 44L40 41M58 48L42 51M104 41L114 39M104 45L114 48" fill="none" stroke="#502d28" stroke-width="1.7"/>
+      <g fill="#fffcf5"><circle cx="71" cy="32" r="2.2"/><circle cx="98" cy="31" r="2"/></g>
+      <path d="M63 45L68 44M99 42L101 42" stroke="#f67555" stroke-width="4"/>
     </g>
-    <path d="M85 45Q80 51 77 46M85 45Q89 51 92 46M58 44L40 41M58 48L42 51M104 41L114 39M104 45L114 48" fill="none" stroke="#502d28" stroke-width="1.7"/>
-    <g fill="#fffcdd"><circle cx="71" cy="32" r="2.2"/><circle cx="98" cy="31" r="2"/></g>
-    <path d="M63 45L68 44M99 42L101 42" stroke="#f67555" stroke-width="4"/>
+    <g id="iris" stroke="#392d37" stroke-width="1.8">
+      <ellipse cx="68" cy="35" rx="8.5" ry="9.5"/><ellipse cx="97" cy="34" rx="7" ry="9"/>
+    </g>
+    <g id="orange" transform="rotate(-6 78 37)">
+      <use xlink:href="#head" fill="url(#fur)"/>
+      <use xlink:href="#ears" fill="#f27b64"/>
+      <path d="M66 14Q72 30 72 13M75 12Q80 33 82 13M85 14Q86 31 91 12M47 34Q62 39 46 40M46 44Q61 45 48 49" fill="#bf5425"/>
+      <use xlink:href="#muzzle" fill="#fff6dd"/>
+      <use xlink:href="#face"/>
+    </g>
+    <g id="british" transform="rotate(-5 78 37)">
+      <path d="M47 26Q43 11 49 7Q55 4 65 12Q76 9 88 13Q101 5 104 11L104 27C122 49 102 68 75 67C46 67 31 48 47 26Z" fill="url(#blue)" stroke="#45323b" stroke-width="3"/>
+      <path d="M51 21L51 12L60 16M93 17L100 14L100 23" fill="#dc9392"/>
+      <path d="M47 41Q49 57 64 60M55 29L61 26M99 24L102 26" stroke="#dae4ee" stroke-width="3" fill="none"/>
+      <use xlink:href="#muzzle" fill="#c1cfdf"/>
+      <use xlink:href="#iris" fill="#ffbf4e"/>
+      <use xlink:href="#face"/>
+    </g>
+    <g id="siamese" transform="rotate(-6 78 37)">
+      <use xlink:href="#head" fill="url(#cream)"/>
+      <path d="M50 28Q46 12 50 5Q54 3 68 13ZM87 14Q101 4 103 8L102 28Z" fill="#63413d"/>
+      <use xlink:href="#ears" fill="#d78978"/>
+      <path d="M54 33Q57 19 73 23Q83 27 93 22Q104 19 107 37Q110 55 85 59Q60 58 54 33" fill="url(#seal)"/>
+      <path d="M73 49Q73 40 85 40Q96 39 96 48Q86 59 73 49" fill="#bb8974"/>
+      <use xlink:href="#iris" fill="#7cdfef"/>
+      <use xlink:href="#face"/>
+    </g>
+    <g id="ragdoll" transform="rotate(-6 78 37)">
+      <path d="M49 27Q45 10 50 4Q55 1 68 13Q78 10 87 14Q100 4 104 8L103 27Q110 34 109 46L113 51L106 52L108 57Q101 58 97 62Q74 74 49 60L42 55L46 53L39 48L44 45Q41 37 49 27Z" fill="url(#silk)" stroke="#502d28" stroke-width="3"/>
+      <path d="M49 29Q47 10 51 5Q54 4 68 14Q78 11 88 15Q100 6 103 9L102 28Q109 36 107 43Q92 44 84 23Q77 44 47 47Q43 37 49 29" fill="#977769"/>
+      <path d="M47 36Q55 16 73 18L61 23L66 23Q57 31 47 36" fill="#baa098"/>
+      <use xlink:href="#ears" fill="#f7af9a"/>
+      <use xlink:href="#iris" fill="#6cbdf4"/>
+      <use xlink:href="#face"/>
+    </g>
+    <linearGradient id="biscuit" x2=".2" y2="1">
+      <stop stop-color="#f9ce92"/><stop offset=".62" stop-color="#d99a68"/><stop offset="1" stop-color="#b97250"/>
+    </linearGradient>
+    <g id="exotic" transform="rotate(-4 77 38)">
+      <path d="M46 26Q41 12 48 8Q52 6 62 12Q76 7 90 13Q102 5 106 12L105 27C121 51 104 69 76 69C45 69 31 50 46 26Z" fill="url(#biscuit)" stroke="#502d28" stroke-width="3"/>
+      <path d="M49 21Q46 10 57 16ZM95 16Q104 11 101 22Z" fill="#ef8e81"/>
+      <path d="M43 43Q67 47 75 26Q81 13 87 27Q94 46 110 40Q111 66 76 67Q45 67 43 43Z" fill="#fff9ee"/>
+      <g fill="#ffbd63" stroke="#502d28" stroke-width="2">
+        <circle cx="63" cy="35" r="10"/><circle cx="97" cy="35" r="9"/>
+      </g>
+      <g fill="#392d37"><circle cx="64" cy="34" r="7.5"/><circle cx="97" cy="34" r="7"/></g>
+      <g fill="#fff"><circle cx="67" cy="31" r="2.8"/><circle cx="100" cy="31" r="2.6"/></g>
+      <path d="M76 37Q81 35 86 37Q81 46 76 37Z" fill="#f18e83" stroke="#723d35" stroke-width="1.6"/>
+      <path d="M81 41V45M74 48Q81 42 88 48M55 48L38 45M55 52L40 55M104 47L114 45M104 51L114 54" stroke="#502d28" stroke-width="2" fill="none"/>
+      <path d="M60 50H65M96 50H99" stroke="#ffac91" stroke-width="4"/>
+    </g>
+  </defs>
+  <!-- Body (116 × 84), tail (44 × 84), paw (24 × 84), portrait (84 × 84). -->
+  <g fill="url(#fur)">
+    <use xlink:href="#torso"/>
+    <path fill="#bf5425" d="M37 36Q43 53 45 34L51 33Q58 52 59 34Z"/>
+    <use xlink:href="#bib" fill="#fff3d8"/>
+    <use xlink:href="#tail" x="116"/>
+    <path transform="translate(116)" fill="#bf5425" d="M11 33L19 30L22 34L14 39ZM16 46L25 43L26 49L17 52Z"/>
+    <use xlink:href="#paw" x="160" fill="#f69538"/>
+    <use xlink:href="#sock" x="160" fill="#fff3d8"/>
+    <use xlink:href="#orange"/><use xlink:href="#orange" x="149" y="8"/>
+  </g>
+  <g transform="translate(0 84)" fill="url(#blue)">
+    <use xlink:href="#torso"/><use xlink:href="#bib" fill="#a8bcd1"/>
+    <use xlink:href="#tail" x="116"/>
+    <use xlink:href="#paw" x="160"/><use xlink:href="#sock" x="160" fill="#a8bcd1"/>
+    <use xlink:href="#british"/><use xlink:href="#british" x="149" y="8"/>
+  </g>
+  <g transform="translate(0 168)" fill="url(#seal)">
+    <use xlink:href="#torso" fill="url(#cream)"/><use xlink:href="#bib" fill="#fff5d8"/>
+    <use xlink:href="#tail" x="116"/><use xlink:href="#paw" x="160"/>
+    <use xlink:href="#siamese"/><use xlink:href="#siamese" x="149" y="8"/>
+  </g>
+  <g transform="translate(0 252)" fill="url(#silk)">
+    <use xlink:href="#torso"/><use xlink:href="#bib" fill="#fffaf0"/>
+    <path transform="translate(116)" d="M39 68Q17 72 10 54L14 55Q7 49 9 38L5 40C-3 21 5 4 18 6Q31 8 27 24L24 21Q25 30 31 34L27 34Q25 52 40 52Z" fill="#977769" stroke="#502d28" stroke-width="3"/>
+    <path transform="translate(116)" d="M6 26Q6 10 18 9L15 12L20 13Q12 15 6 26" fill="#e5cec2"/>
+    <use xlink:href="#paw" x="160"/><use xlink:href="#sock" x="160" fill="#fffaf0"/>
+    <use xlink:href="#ragdoll"/><use xlink:href="#ragdoll" x="149" y="8"/>
+  </g>
+  <g transform="translate(0 336)" fill="url(#biscuit)">
+    <path d="M23 58C19 19 80 25 87 49Q93 77 52 76Q25 76 23 58Z" stroke="#502d28" stroke-width="3"/>
+    <path d="M26 58Q42 64 43 48Q56 51 80 54L82 66Q74 76 48 74Q30 73 26 58" fill="#fff9ee"/>
+    <path transform="translate(116)" d="M38 68C6 69 19 48 7 35C-3 21 9 8 19 13Q29 18 22 29Q19 30 22 33C33 44 22 53 39 52Z" stroke="#502d28" stroke-width="3"/>
+    <path transform="translate(116)" d="M6 28C3 16 15 9 22 18Q25 22 21 28Q11 22 6 28" fill="#fff9ee"/>
+    <use xlink:href="#paw" x="160"/><use xlink:href="#sock" x="160" fill="#fff9ee"/>
+    <use xlink:href="#exotic"/><use xlink:href="#exotic" x="149" y="5"/>
   </g>
 </svg>

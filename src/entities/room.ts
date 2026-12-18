@@ -62,7 +62,7 @@ export function drawRoom(scene: Scene) {
   const lamp = scene.add.circle(0, robot.y - 44, 7, 0xffffad).setStrokeStyle(2, 0x23796b)
   const light = scene.add.circle(0, robot.y - 45, 23, 0xfcff7c, 0.43)
   const cup = prop(0, 0, 'cup').setOrigin(0.4, 1)
-  const visitor = scene.add.image(0, 0, 'cat', 'body').setTint(0xababbf).setScale(-0.84, 0.84)
+  const visitor = scene.add.image(0, 0, 'cat', 'british').setScale(-0.84, 0.84)
   const camera = scene.cameras.main.setBounds(0, 0, lounge.worldBounds.width, viewport.height)
 
   return (run: RunState, x: number) => {
