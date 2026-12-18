@@ -91,5 +91,5 @@
 
 ## 0.7.1 P0 小细节与猫猫犯罪记录验收记录
 
-- 在 Node.js 24.19.0、npm 11.17.0 与本地 Playwright Chromium 159.0.8154.6 下执行 `npm ci`、`npm run typecheck`、`npm test`（10 个文件共 69/69 条单测通过）、`npm run build`（主分块约 1,245.52 KB，gzip 后约 339.26 KB），以及 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=... npm run test:e2e -- --workers=2 --trace off`（全量 40/40 条静态预览浏览器用例通过，桌面 1280×720 与手机横屏 844×390/320×568 均通过，零脚本/控制台/资源错误）。
+- 合并最新 `main`（`910ac87`，含场景配乐、触屏防误放大与渐进难度提示）后，在 Node.js 24.19.0、npm 11.17.0 与本地 Playwright Chromium 159.0.8154.6 下执行 `npm run typecheck`、`npm test`（12 个文件共 81/81 条单测通过）、`npm run build`（主分块约 1,265.66 kB，gzip 后约 344.21 kB），以及 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=... npm run test:e2e -- --workers=2 --trace off`（全量 44/44 条静态预览浏览器用例通过，桌面 1280×720 与手机横屏 844×390/320×568 均通过，零脚本/控制台/资源错误）。
 - 覆盖「猫猫犯罪记录」结算档案（真实损失、血压、失误数、心情、案情备注与分级印章）、静止 6 秒舔毛及任意输入打断、落水回档落地尴尬张望（仅视觉翻转不改逻辑朝向）、每条鱼干视觉微胖（不改变碰撞与跳高）及失误 3/5 次右上角背景层围观猫（排除主角防撞脸）。截图见 `test-results/` 对应目录中的 `groom.png`、`embarrassed.png`、`visitors.png`、`one-star.png` 和 `three-stars.png`。真机体感与扬声器仍待验证。

@@ -38,7 +38,8 @@ export interface GardenLevel extends RoomLayout {
   yarn: Item
 }
 
-export interface StoreLevel extends RoomLayout {
+export interface StoreLevel extends Omit<RoomLayout, 'checkpoint'> {
+  checkpoint: null
   id: 'store'
   door: Item
   register: Item
@@ -95,7 +96,10 @@ export function validateLevel(level: LevelDefinition) {
     level.id === 'garden' ? [...level.guards, level.yarn] :
     level.id === 'store' ? [level.door, level.register] : [level.prankItem]
   const ids = new Set<string>()
-  for (const p of [...platforms, ...fish, goal, checkpoint, water, ...props, ...(level.sink ? [level.sink] : [])]) {
+  const items = [...platforms, ...fish, goal, water, ...props]
+  if (checkpoint) items.push(checkpoint)
+  if (level.sink) items.push(level.sink)
+  for (const p of items) {
     if (!p.id.trim() || ids.has(p.id)) throw new Error('Invalid or duplicate object ID')
     ids.add(p.id)
     if (!(p.x >= 0 && p.x < width && p.y >= 0 && p.y < height)) throw new Error(`Item outside bounds: ${p.id}`)
@@ -115,7 +119,7 @@ export function validateLevel(level: LevelDefinition) {
     if (level.socks.length !== 3 || !platforms.some(p => p.id === 'pot')) throw new Error('Invalid laundry')
   } else if (level.id === 'garden') {
     const [pup, hound] = level.guards
-    if (!(spawn.x < pup.left && pup.x < checkpoint.x && checkpoint.x < level.yarn.x &&
+    if (!(spawn.x < pup.left && pup.x < level.checkpoint.x && level.checkpoint.x < level.yarn.x &&
       level.yarn.x < hound.left && hound.x < water.x)) throw new Error('Invalid garden route')
     for (const guard of level.guards) {
       let edge = guard.left
@@ -127,10 +131,14 @@ export function validateLevel(level: LevelDefinition) {
     }
   } else if (level.id === 'store') {
     const { door, register } = level
+    const crate = platforms.find(p => p.id === 'juice')
+    if (!crate || crate.x <= water.x || crate.x + crate.width >= water.x + water.width) {
+      throw new Error('Invalid spill crossing')
+    }
     const rack = platforms.find(p => p.id === 'tunnel')
     const gap = rack && spawn.y - rack.y - rack.height
     if (!rack || !gap || gap < actions.flatHeight || gap >= catBody.height) throw new Error('Invalid tunnel')
-    if (!(rack.x + rack.width < checkpoint.x && checkpoint.x + checkout.sensorRange < door.x &&
+    if (!(rack.x + rack.width + checkout.sensorRange < door.x &&
       door.x + checkout.sensorRange < register.x - actions.punchReach && register.x < water.x &&
       water.x + water.width < goal.x)) throw new Error('Invalid store route')
   } else {
@@ -143,7 +151,8 @@ export function validateLevel(level: LevelDefinition) {
   }
   if (water.timing && !Object.values(water.timing).every(positive)) throw new Error('Invalid water timing')
 
-  const supportedPoints = [spawn, checkpoint, goal]
+  const supportedPoints = [spawn, goal]
+  if (checkpoint) supportedPoints.push(checkpoint)
   if ('robot' in level) supportedPoints.push(level.prankItem)
   if (level.id === 'garden') supportedPoints.push(level.yarn)
   if (level.id === 'store') supportedPoints.push(level.door, level.register,
