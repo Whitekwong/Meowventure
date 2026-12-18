@@ -1,3 +1,4 @@
+import { store } from './levels/store'
 import { garden } from './levels/garden'
 import { balcony } from './levels/balcony'
 import { bindFeedback } from './systems/feedback'
@@ -20,7 +21,7 @@ const game = new Game({
     default: 'arcade',
     arcade: { gravity: { x: 0, y: gravity }, fixedStep: true, fps: 60 },
   },
-  scene: [Home, new Room(lounge), new Room(kitchen), new Room(balcony), new Room(garden)],
+  scene: [Home, new Room(lounge), new Room(kitchen), new Room(balcony), new Room(garden), new Room(store)],
 })
 
 bindOrientation(game)

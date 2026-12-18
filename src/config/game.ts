@@ -39,3 +39,13 @@ export const watch = {
   trackWidth: 620,
   trackHeight: 110,
 }
+
+export const checkout = {
+  doorWidth: 80,
+  sensorRange: 165,
+  openMs: 560,
+  scanMs: 750,
+  tailOffset: 50,
+  padRadius: 48,
+  buttonOffset: 66,
+}

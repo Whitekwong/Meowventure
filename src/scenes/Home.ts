@@ -1,5 +1,5 @@
 import { unlockSound, play } from '../systems/feedback'
-import { balconyUnlocked, gardenUnlocked, kitchenUnlocked } from '../systems/run'
+import { balconyUnlocked, gardenUnlocked, kitchenUnlocked, storeUnlocked } from '../systems/run'
 import { Scene, Scenes } from 'phaser'
 import { cats, nameLimit } from '../config/cats'
 import { loadProfile, nameCharacters } from '../systems/catProfile'
@@ -17,6 +17,8 @@ export class Home extends Scene {
     this.load.image('home', 'backgrounds/home.webp')
     this.load.image('lounge', 'backgrounds/lounge.webp')
     this.load.image('kitchen', 'backgrounds/kitchen.webp')
+    this.load.svg('store', 'backgrounds/store.svg')
+    this.load.svg('goods', 'props/store.svg')
     this.load.svg('garden', 'backgrounds/garden.svg')
     this.load.svg('outdoors', 'props/garden.svg')
     this.load.svg('balcony', 'backgrounds/balcony.svg')
@@ -91,11 +93,14 @@ export class Home extends Scene {
     const kitchen = document.querySelector<HTMLButtonElement>('#kitchen')!
     const balcony = home.querySelector<HTMLButtonElement>('#balcony')!
     const garden = document.querySelector<HTMLButtonElement>('#garden')!
+    const store = home.querySelector<HTMLButtonElement>('#store')!
     const preview = new URLSearchParams(location.search).get('level')
+    store.hidden = !storeUnlocked() && preview !== '5'
     garden.hidden = !gardenUnlocked() && preview !== '4'
     balcony.hidden = !balconyUnlocked() && preview !== '3'
-    balcony.classList.toggle('primary', garden.hidden || preview === '3')
-    garden.classList.toggle('primary', preview !== '3')
+    const featured = preview === '3' ? balcony : preview === '4' ? garden :
+      !store.hidden ? store : !garden.hidden ? garden : balcony
+    for (const button of [balcony, garden, store]) button.classList.toggle('primary', button === featured)
     kitchen.hidden = !kitchenUnlocked()
     const enter = (id: string) => {
       name.blur()
@@ -105,11 +110,12 @@ export class Home extends Scene {
     }
     start.onclick = () => enter('lounge')
     kitchen.onclick = () => enter('kitchen')
+    store.onclick = () => enter('store')
     garden.onclick = () => enter('garden')
     balcony.onclick = () => enter('balcony')
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       home.hidden = true
-      start.onclick = kitchen.onclick = balcony.onclick = garden.onclick = null
+      start.onclick = kitchen.onclick = balcony.onclick = garden.onclick = store.onclick = null
       choices.replaceChildren()
       name.removeEventListener('compositionend', rename)
       name.oninput = name.onkeydown = name.onblur = null

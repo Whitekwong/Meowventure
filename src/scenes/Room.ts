@@ -1,10 +1,12 @@
+import { Checkout } from '../systems/checkout'
+import { drawEnding } from '../entities/store'
 import { DogWatch } from '../systems/dogWatch'
 import { Prank } from '../systems/prank'
 import { Laundry } from '../systems/laundry'
 import { play, unlockSound } from '../systems/feedback'
 import { Physics, Scene, Scenes } from 'phaser'
 import type { Cat } from '../config/cats'
-import { actions, dropHeight, movement } from '../config/game'
+import { actions, checkout, dropHeight, movement } from '../config/game'
 import { createCat } from '../entities/cat'
 import { drawRoom } from '../entities/room'
 import { blockedAbove, lounge, type LevelDefinition, type Point } from '../levels/lounge'
@@ -129,6 +131,31 @@ function gardenHint(x: number, y: number, run: RunState, facing: number) {
   return '睡着了，跑向纸箱！'
 }
 
+function storeHint(x: number, y: number, run: RunState, facing: number) {
+  const task = run.prank
+  if (!(task instanceof Checkout)) return ''
+  const { door, register, checkpoint, water } = task.level
+  if (x < 458) return '夜间便利店 · 跳上牛奶箱'
+  if (x < 720) return '从箱子右侧跳上零食架'
+  if (x < 1100 && !run.collectedIds.has('high')) return '在零食架上原地跳'
+  if (x < 1694) return '按住猫饼钻过货架'
+  if (x < door.x - checkout.sensorRange) return run.checkpoint === checkpoint ? '地毯已点亮' : '走到感应门前'
+  if (x < door.x + checkout.doorWidth) {
+    if (task.open) return '绿灯亮啦，向右走！'
+    return task.flat ? '松开猫饼，站起来' : '站在门前等绿灯'
+  }
+  if (x < 2420) return '跳上收银台'
+  if (x < register.x + 100) {
+    if (run.prankDone) return '捣蛋成功 · 尾巴收银员'
+    if (task.phase === 'scanning') return '别动，正在扫尾巴！'
+    if (task.aligned({ x, y }, facing)) return '站稳，向右拍收银机！'
+    if (x > task.padX + checkout.padRadius) return '退到爪印左边再向右走'
+    return '站到爪印上，面向右'
+  }
+  if (x < water.x + water.width) return '从台边跳过水洼'
+  return '踩果汁箱跳上罐头架'
+}
+
 function setText(element: Element, text: string) {
   if (element.textContent !== text) element.textContent = text
 }
@@ -140,8 +167,8 @@ export class Room extends Scene {
 
   create(player: { cat: Cat; name: string }) {
     const { level } = this
-    const hint = { lounge: loungeHint, kitchen: kitchenHint, balcony: balconyHint, garden: gardenHint }[level.id]
-    const next = ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: null } as const)[level.id]
+    const hint = { lounge: loungeHint, kitchen: kitchenHint, balcony: balconyHint, garden: gardenHint, store: storeHint }[level.id]
+    const next = ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: null } as const)[level.id]
     const room = document.querySelector<HTMLElement>('#room')!
     const find = (selector: string) => room.querySelector<HTMLElement>(selector)!
     const landing = find('#landing')
@@ -153,13 +180,14 @@ export class Room extends Scene {
     const toolbar = find('.toolbar')
     const pause = find('#pause')
     const result = find('#result')
+    const ending = find('#ending')
     room.setAttribute('aria-label', level.chapter)
-    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置' }[level.id])
+    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', store: '便利店位置' }[level.id])
     const socks = find('#socks')
     socks.hidden = level.id !== 'balcony'
     setText(find('.chapter'), level.chapter)
     find('#next').hidden = !next
-    if (next) setText(find('#next'), '下一关 · ' + { kitchen: '厨房', balcony: '阳台', garden: '花园' }[next])
+    if (next) setText(find('#next'), '下一关 · ' + { kitchen: '厨房', balcony: '阳台', garden: '花园', store: '便利店' }[next])
     find('#again').classList.toggle('primary', !next)
     const world = this.physics.world
     const { width, height } = level.worldBounds
@@ -190,7 +218,10 @@ export class Room extends Scene {
       })
     }
 
+    const gate = level.id === 'store' ? this.physics.add.collider(body, this.physics.add.staticBody(
+      level.door.x - checkout.doorWidth / 2, 0, checkout.doorWidth, level.door.y)) : undefined
     const renderRoom = drawRoom(this, level, slides)
+    const finale = level.id === 'store' ? drawEnding(this, player.cat) : undefined
     const controls = new AbortController()
     const options = { signal: controls.signal }
     const { input, reset } = bindControls(room, controls.signal)
@@ -204,7 +235,7 @@ export class Room extends Scene {
       if (run.prank instanceof Laundry) setText(socks, `袜子 ${run.prank.count}/3`)
       const message = hint(x, body.bottom, run, cat.facing, slides, surface?.id)
       setText(goal, message)
-      goal.classList.toggle('lit', message === strikeHint ||
+      goal.classList.toggle('lit', message === strikeHint || (level.id === 'store' && message.endsWith('！')) ||
         (run.prank instanceof DogWatch && (run.prank.hiddenAt !== undefined ||
           message === '向右拍毛线球！' || message.startsWith('睡着了'))) || (level.id === 'balcony' && message.endsWith('！')))
       paw.classList.toggle('done', run.prankDone)
@@ -228,7 +259,9 @@ export class Room extends Scene {
         }
       }
       toolbar.inert = false
-      result.hidden = pause.hidden = true
+      result.hidden = pause.hidden = ending.hidden = true
+      finale?.hide()
+      if (gate) gate.active = true
       world.resume()
       respawn()
     }
@@ -239,6 +272,12 @@ export class Room extends Scene {
       toolbar.inert = true
       world.pause()
     }
+    const showScore = () => {
+      ending.hidden = true
+      result.hidden = false
+      find('#again').focus()
+    }
+    find('#score').addEventListener('click', showScore, options)
     const finish = () => {
       const record = run.finish()
       if (!record) return
@@ -250,8 +289,11 @@ export class Room extends Scene {
       setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
       setText(find('#title'), run.prankDone ? '捣蛋成功 · ' + level.title : '捣蛋未完成 · 乖巧小猫')
       setText(find('#best'), `最佳 ${record.bestStars} 星　最快 ${clock(record.bestTimeMs)}`)
-      result.hidden = false
-      find('#again').focus()
+      if (finale) {
+        finale.show()
+        ending.hidden = false
+        find('#score').focus()
+      } else showScore()
     }
 
     const visit = (feet: Point, ms: number) => {
@@ -305,6 +347,10 @@ export class Room extends Scene {
       if (jump) {
         body.setVelocityY(-movement.jumpSpeed)
         play('jump')
+      }
+      if (gate && run.prank instanceof Checkout) {
+        run.prank.observe(feet, cat.flat, cat.facing, ms)
+        gate.active = !run.prank.open
       }
       if (punch && cat.punch()) {
         run.prank.swat(feet, cat.facing)
