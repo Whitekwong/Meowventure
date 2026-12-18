@@ -77,6 +77,7 @@
 ## 设计与开发文档
 
 - [游戏设计](docs/GDD.md) 包括操作、五关路线和故事结尾
+- [好友挑战与排行榜设计](docs/CHALLENGE.md) 附离线交互样稿和免费额度预算，尚未上线
 - [技术架构](docs/ARCHITECTURE.md) 说明模块边界、输入和存档
 - [美术规范](docs/ART_STYLE.md) 定义角色、交互提示和资源格式
 - [版本计划](docs/ROADMAP.md) 列出各阶段的试玩目标

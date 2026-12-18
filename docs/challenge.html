@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>今晚谁先吃到罐头？ · 好友挑战样稿</title>
+<style>
+* { box-sizing: border-box }
+body {
+  margin: 0; min-height: 100svh; padding: 1.5vh 3vw; display: grid; place-items: center;
+  background: linear-gradient(#50270d33,#4c240b66), url('../public/assets/backgrounds/home.webp') center/cover fixed;
+  font: bold clamp(16px,min(1.55vw,2.55vh),22px)/1.45 system-ui,sans-serif; color: #512f22;
+}
+main { width: min(100%, 1020px) }
+header, nav, footer, .row, .line { display: flex; align-items: center; justify-content: space-between; gap: .6em }
+header { margin: 0 0 .65em; color: #fff6df; text-shadow: 0 2px 2px #482716 }
+h1 { margin: 0; font-size: clamp(25px,3.3vw,46px); letter-spacing: .035em; paint-order: stroke; -webkit-text-stroke: .16em #572c19 }
+button {
+  font: inherit; color: inherit; cursor: pointer; background: #fff4d8; border: 2px solid #743f26;
+  box-shadow: 0 3px #743f26; min-height: 48px; padding: .38em .9em; border-radius: 100px;
+}
+header button[aria-pressed=false] { color: #693c29 }
+button:disabled { opacity: .68; cursor: default }
+button:hover { filter: brightness(1.05) }
+button:active { transform: translateY(2px); box-shadow: none }
+button:focus-visible { outline: 4px solid #219991; outline-offset: 4px }
+button[aria-pressed=true], .primary { background: #19756c; color: #fffbe5; border-color: #124940; box-shadow: 0 3px #124940 }
+article { display: grid; grid-template-columns: 34% 1fr; border-radius: 32px; background: #fff9e9; border: 4px solid #683b25; box-shadow: 0 7px #683b25,0 18px 32px #472a3055 }
+aside { display: flex; flex-direction: column; align-items: center; padding: 1.4em .85em; border-radius: 28px 0 0 28px;
+  background: repeating-linear-gradient(135deg,#ffdf9a 0 14px,#ffe6ae 14px 28px); text-align: center; border-right: 3px dashed #ce8a49 }
+.cat { display: inline-block; width: 2.25em; aspect-ratio: 1; flex-shrink: 0; border-radius: 50%; background: #ffedc6 url('../public/assets/characters/cat-parts.svg') right var(--y,100%) / auto 500% no-repeat; border: 2px solid #ac6843 }
+aside .cat { width: clamp(86px,10vw,130px); background-color: #fff7df; border: .18em solid #94522c; box-shadow: 0 .2em #cb8147; margin: .6em 0 }
+strong { font-size: 1.85em; color: #953f20 }
+#hint { font-size: .82em; margin: .35em 0 1.2em; min-height: 2.9em; display: grid; place-items: center }
+aside button { width: 92%; margin-top: .65em }
+#retry { margin-top: auto }
+section { padding: 1.2em 1.4em; min-width: 0 }
+nav button { flex: 1 }
+.line { font-size: .86em; margin: .65em 0 .25em; color: #815839 }
+.line button { padding: 0 .52em; box-shadow: none; border: 0; background: none; color: #805d47 }
+.line button[aria-pressed=true] { color: #a83d13; background: #ffe2b5; box-shadow: none }
+.row { min-height: 3em; padding: .25em .6em; border-bottom: 1px dashed #d3b084; font-variant-numeric: tabular-nums }
+.me { background: #d2f2de; color: #105d55; border-radius: 14px; border: 2px solid #298677 }
+.rank { width: 1.6em; text-align: center; border-radius: 50%; font-weight: 900 }
+.row:first-child .rank { background: #ffcf52; outline: 2px solid #cd772c }
+.name { flex: 1 }
+.stars { color: #ffbb1a; letter-spacing: .04em; -webkit-text-stroke: 1px #ac5714 }
+time { min-width: 4.9em; text-align: right }
+footer { margin-top: 1em; font-size: .78em; background: #492719e8; color: #fff2d5; border-radius: 18px; padding: .15em 1em }
+footer button { background: transparent; color: inherit; box-shadow: none; border: none; text-decoration: underline }
+dialog { max-width: min(420px,92vw); border: 3px solid #754322; border-radius: 26px; background: #fffae9; color: inherit; padding: 1.3em }
+dialog::backdrop { background: #341e14aa }
+dialog p { font-size: .85em }
+#status { font-size: .8em; color: #815839; margin: 1em 0 0; text-align: center }
+@media (max-height: 570px) and (orientation: landscape) {
+  body { font-size: 15px; padding: 2px 2vw }
+  main { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; padding-bottom: 7px; align-items: center }
+  header, footer { display: contents }
+  h1 { font-size: 22px; color: #fff9e9 }
+  header button, footer button { color: #693c29; background: #fff5dc; font-size: 14px; text-decoration: none }
+  footer span { grid-area: 1/2; background: #482716; padding: .45em .9em; border-radius: 25px; font-size: 12px }
+  article { grid-area: 2/1/3/-1 }
+  #board { max-height: max(120px, calc(100svh - 209px)); overflow: auto }
+  #status { padding-top: .15em }
+  aside, section { padding: .5em .8em }
+  aside .cat { width: 62px; margin: .2em }
+  .line, #status, #hint { margin: 0; min-height: 0 }
+  .row { min-height: 2.05em; padding: .12em .45em }
+  .cat { width: 1.68em }
+  .line button { min-width: 52px }
+  strong { font-size: 1.4em }
+  aside button { margin-top: .35em }
+}
+@media (max-width: 660px) and (orientation: portrait) {
+  article { grid-template-columns: 1fr }
+  aside { border: 0; border-radius: 28px 28px 0 0; padding: .75em }
+  aside .cat { width: 68px }
+  section { padding: .75em }
+  .row { font-size: 14px; gap: .35em }
+  header, footer { flex-wrap: wrap }
+}
+</style>
+<main>
+  <header>
+    <h1>今晚谁先吃到罐头？</h1>
+    <button id="network" aria-pressed="false">模拟断网</button>
+  </header>
+  <article>
+    <aside>
+      <span>第一关 · 客厅</span>
+      <span class="cat"></span>
+      <span id="result"></span>
+      <strong id="place" aria-live="polite"></strong>
+      <div id="hint"></div>
+      <button id="retry" class="primary">模拟再跑一局</button>
+      <button id="action">邀请好友</button>
+    </aside>
+    <section aria-label="挑战榜">
+      <nav aria-label="榜单范围">
+        <button id="friends">好友榜</button>
+        <button id="world">全球榜</button>
+      </nav>
+      <div class="line">
+        <span id="summary"></span>
+        <div role="group" aria-label="排名规则">
+          <button id="overall">综合</button>
+          <button id="speed">速通</button>
+        </div>
+      </div>
+      <div id="board"></div>
+      <p id="status" role="status"></p>
+    </section>
+  </article>
+  <footer>
+    <span>交互样稿 · 示例成绩，不会联网</span>
+    <button id="reset">重置演示</button>
+  </footer>
+</main>
+<dialog aria-labelledby="title">
+  <b id="title"></b>
+  <p id="message"></p>
+  <nav><button id="close">返回</button><button class="primary" id="confirm">模拟公开</button></nav>
+</dialog>
+<script>
+const $ = id => document.getElementById(id)
+const dialog = document.querySelector('dialog')
+const cats = [
+  { name: '大橘', y: 0, runs: [[3,32560],[1,16200]] },
+  { name: '奶盖', y: 25, runs: [[3,36210],[2,18700]] },
+  { name: '汤圆', y: 75, runs: [[3,41080],[1,14850]] },
+  { name: '布丁', y: 50, runs: [[2,28300]] },
+  { name: '年糕', y: 0, runs: [[3,29910],[1,13200]] }
+]
+const runs = [[3,43520],[3,38700],[1,14500],[3,31200],[3,29100]]
+let world = false, speed = false, offline = false, turn = 0
+const shared = new Set()
+const room = new Set([0])
+const fmt = ms => (ms / 1000).toFixed(3)
+function render() {
+  for (const [id, value] of Object.entries({ friends: !world, world, overall: !speed, speed, network: offline })) {
+    $(id).setAttribute('aria-pressed', String(value))
+  }
+  const compare = ([a,t], [b,u]) => (speed ? 0 : b-a) || t-u
+  const entries = cats.slice(0, world ? 5 : 4)
+  const mine = [...(world ? shared : room)].map(index => runs[index % runs.length])
+  if (mine.length) entries.push({ name: '你', y: 100, runs: mine })
+  const rows = entries.map(cat => ({ ...cat, best: [...cat.runs].sort(compare)[0] }))
+    .sort((a,b) => compare(a.best,b.best))
+  const pos = rows.findIndex(cat => cat.name === '你')
+  const [stars, ms] = runs[turn % runs.length]
+  $('result').textContent = '本局 ' + stars + ' 星 · ' + fmt(ms) + ' 秒'
+  $('summary').textContent = world ? '客厅 · 公开成绩' : '好友挑战 · 剩余 6 天'
+  $('board').replaceChildren(...rows.map(({name,y,best:[count,time]},i) => {
+    const row = document.createElement('div')
+    row.className = i === pos ? 'row me' : 'row'
+    row.innerHTML = '<span class="rank"></span><span class="cat"></span><span class="name"></span><span class="stars"></span><time></time>'
+    row.style.setProperty('--y', y + '%')
+    row.children[0].textContent = i + 1
+    row.children[2].textContent = name
+    row.children[3].textContent = '★'.repeat(count)
+    row.children[4].textContent = fmt(time) + ' s'
+    return row
+  }))
+  $('place').textContent = pos < 0 ? '尚未公开' : '第 ' + (pos+1) + ' 名'
+  $('hint').textContent = pos < 0 ? '公开后，所有人都能看见这局成绩' : pos === 0 ? '暂列第一，快邀请朋友来挑战！' :
+    '追平第 ' + pos + ' 名还差 ' + fmt(rows[pos].best[1]-rows[pos-1].best[1]) + ' 秒'
+  $('status').textContent = speed ? '只比用时，每只猫保留最快的一局' : '先比星数，星数相同再比用时'
+  $('network').textContent = offline ? '恢复网络' : '模拟断网'
+  if (offline) {
+    $('place').textContent = '本机成绩'
+    $('hint').textContent = '暂时无法确认上榜，仍可再玩'
+    $('status').textContent = '当前离线，显示上次查看的成绩'
+  }
+  $('action').textContent = world ? (shared.has(turn) ? '本局已公开' : '公开本局') :
+    room.has(turn) ? '邀请好友' : '重试提交'
+  $('action').disabled = offline || (world && shared.has(turn))
+}
+$('friends').onclick = () => { world = false; render() }
+$('world').onclick = () => { world = true; render() }
+$('overall').onclick = () => { speed = false; render() }
+$('speed').onclick = () => { speed = true; render() }
+$('network').onclick = () => { offline = !offline; render() }
+$('retry').onclick = () => {
+  turn++
+  if (!offline) room.add(turn)
+  render()
+}
+$('action').onclick = () => {
+  if (!world && !room.has(turn)) { room.add(turn); render(); return }
+  $('title').textContent = world ? '公开本局成绩？' : '一起挑战客厅！'
+  $('message').textContent = world ? '全球榜将展示你本局的猫名、头像、星数和用时。好友房间信息不会公开。' :
+    '拿到链接的人都能查看本房成绩和加入挑战。房间创建后 7 天有效。正式版可在这里分享或复制链接。'
+  $('confirm').hidden = !world
+  dialog.showModal()
+}
+$('close').onclick = () => dialog.close()
+$('confirm').onclick = () => { shared.add(turn); dialog.close(); render() }
+$('reset').onclick = () => location.reload()
+render()
+</script>
+</html>
