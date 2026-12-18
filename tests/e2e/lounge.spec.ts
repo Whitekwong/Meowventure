@@ -30,6 +30,12 @@ async function reach(page: Page, x: number, left = false) {
   }, { x, left }, { timeout: 5000 })
 }
 
+// An already-lit lamp can go dark between observing it and delivering the input.
+async function waitForNewSignal(page: Page) {
+  await page.waitForSelector('#goal:not(.lit)', { timeout: 8000 })
+  await page.waitForSelector('#goal.lit', { timeout: 8000 })
+}
+
 async function controls(page: Page, touch: boolean | undefined) {
   const session = await page.context().newCDPSession(page)
   const point = async (name: string, id: number) => {
@@ -329,7 +335,7 @@ test('双向钻沙发、折返收集、捣蛋、回地毯和三星通关', async
   await input.release()
   await expect(count).toHaveText('4/5')
   await page.screenshot({ path: info.outputPath('table.png') })
-  await page.waitForSelector('#goal.lit', { timeout: 8000 })
+  await waitForNewSignal(page)
   await input.punch()
   await expect(page.locator('#mischief')).toHaveClass(/done/)
   await input.holdRight()
@@ -430,7 +436,7 @@ test('只完成一项附加目标得二星，刷新后保留纪录', async ({ pa
   if (!hasTouch) {
     await reach(page, 2240)
     await input.release()
-    await page.waitForSelector('#goal.lit', { timeout: 8000 })
+    await waitForNewSignal(page)
     await input.punch()
     await expect(page.locator('#mischief')).toHaveClass(/done/)
     await input.holdRight()
@@ -531,7 +537,7 @@ for (const complete of [false, true]) {
     if (complete) {
       await stopAt(2160)
       await snap('flour')
-      await page.waitForSelector('#goal.lit', { timeout: 8000 })
+      await waitForNewSignal(page)
       await input.punch()
       await expect(page.locator('#mischief')).toHaveClass(/done/)
       await snap('stamp')
