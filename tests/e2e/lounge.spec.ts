@@ -879,6 +879,10 @@ for (const complete of [false, true]) {
       await landOn(page, '地面')
       await expect(paw).toHaveClass(/done/)
       await expect(count).toHaveText('4/5')
+      // The full 1240 px return takes over four seconds of physics time.
+      // Check the fourth fish on the way back instead of racing one five-second wait.
+      await runTo(2450)
+      await expect(count).toHaveText('4/5')
     } else {
       await runTo(1880)
       await cue('等狗睡着再出发')

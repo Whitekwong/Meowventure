@@ -86,3 +86,5 @@
 - 执行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep 夜间便利店` 验证普通和三星路线，4/4 通过。调整小屏选关布局后以 `--grep 五关解锁` 验证 320×568 手动横屏选关和按钮互不遮挡，2/2 通过。
 - 桌面 1280×720、横屏触控模拟 844×390 均在货架下松开猫饼，出通道后恢复站立，在感应门前变扁再站起开门。普通路线 4/5 鱼干、一星，使用减弱动效。三星路线 5/5 鱼干、尾巴收银员，扫描中失焦暂停，恢复后拿到小票，踩水回地毯保留进度。验证结尾、查看成绩、重开清空与独立存档。未发现脚本、控制台或资源错误。真机体验待验证。
 - 截图保存在 `test-results/` 各便利店用例下的 `store.png`、`door.png`、`register.png`、`receipt.png`、`ending.png`、`store-one.png`、`store-three.png` 和 `all-levels.png`。
+- [PR #9](https://github.com/Whitekwong/Meowventure/pull/9) 的[第五关试玩](https://codex-store-level-five.paws-and-chaos.pages.dev/?level=5)由 Cloudflare Pages 部署。代理对该域名返回 CONNECT 403，外网页面未直接验证。
+- 去掉上述命令的 `--grep` 后运行五关回归，37/38 通过。第五关 6/6 通过，花园普通路线在两端均成功进入便利店。花园触控三星回档后跑到树桩的 1240 px 长路超过单次 5 秒等待。在第四条鱼干处增加进度检查，验证折返不重复计数。未更改游戏逻辑。重新执行 `npm run typecheck` 和追加 `--grep 拍球追一圈三星` 的回归命令，类型检查及桌面和触控两项复测均通过。
