@@ -22,6 +22,7 @@ export function unlockSound() {
   try {
     if (!context) {
       context = new AudioContext()
+      context.addEventListener('statechange', () => music.sync())
       output = context.createGain()
       output.connect(context.destination)
 
@@ -106,6 +107,14 @@ export function bindFeedback() {
   })
   if (!lifecycleBound) {
     lifecycleBound = true
+    // A browser may suspend audio again after the page returns from the background.
+    const resumeOnGesture = (event: Event) => {
+      if (context?.state === 'running' || document.hidden) return
+      if (event.target instanceof Element && event.target.closest('[data-mute]')) return
+      unlockSound()
+    }
+    document.addEventListener('click', resumeOnGesture, true)
+    document.addEventListener('keydown', resumeOnGesture, true)
     document.addEventListener('visibilitychange', () => music.setHidden(document.hidden))
     window.addEventListener('pagehide', () => music.setHidden(true))
     window.addEventListener('pageshow', () => music.setHidden(document.hidden))

@@ -1396,3 +1396,10 @@ test('静止舔毛、失误尴尬张望与连续三次失误出现围观猫', as
   await expect(landing).toHaveText('加菲猫已落在地面上')
   await expect(room).toHaveAttribute('data-visitors', '0')
 })
+
+test('首页点击名字框即可加载配乐', async ({ page }) => {
+  await page.goto('/')
+  const music = page.waitForResponse(response => response.url().endsWith('/audio/home.m4a'))
+  await page.locator('#cat-name').click()
+  expect((await music).ok()).toBe(true)
+})
