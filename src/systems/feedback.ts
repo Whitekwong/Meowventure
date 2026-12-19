@@ -17,11 +17,23 @@ const notes = {
   bark: [196, 147, 196, 131], splash: [392, 262, 165], success: [523, 659, 784], win: [523, 659, 784, 1047],
 }
 
+// On iOS the default Web Audio session may follow the ring/silent switch.
+function setPlaybackSession(active: boolean) {
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+    const type = active ? 'playback' : 'auto'
+    if (session && session.type !== type) session.type = type
+  } catch { /* Embedded browsers may expose a read-only session. */ }
+}
+
 export function unlockSound() {
-  if (muted || !window.AudioContext) return
+  const AudioContextClass = window.AudioContext ??
+    (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (muted || !AudioContextClass || document.hidden) return
+  setPlaybackSession(true)
   try {
     if (!context) {
-      context = new AudioContext()
+      context = new AudioContextClass()
       context.addEventListener('statechange', () => music.sync())
       output = context.createGain()
       output.connect(context.destination)
@@ -47,7 +59,9 @@ export function unlockSound() {
     } else {
       music.sync()
     }
-  } catch { /* The game remains playable without audio. */ }
+  } catch {
+    setPlaybackSession(false)
+  }
 }
 
 export function setMusic(track: TrackId | null, options?: { delaySec?: number }) {
@@ -94,6 +108,7 @@ export function bindFeedback() {
   sound.forEach(b => b.onclick = () => {
     muted = !muted
     if (output) output.gain.value = muted ? 0 : 1
+    if (muted && context) setPlaybackSession(false)
     music.setMuted(muted)
     if (!muted) {
       unlockSound()
@@ -113,11 +128,17 @@ export function bindFeedback() {
       if (event.target instanceof Element && event.target.closest('[data-mute]')) return
       unlockSound()
     }
+    // The touch pad cancels default touch events, so a click may never follow.
+    document.addEventListener('touchend', resumeOnGesture, { capture: true, passive: true })
     document.addEventListener('click', resumeOnGesture, true)
     document.addEventListener('keydown', resumeOnGesture, true)
-    document.addEventListener('visibilitychange', () => music.setHidden(document.hidden))
-    window.addEventListener('pagehide', () => music.setHidden(true))
-    window.addEventListener('pageshow', () => music.setHidden(document.hidden))
+    const setHidden = (hidden: boolean) => {
+      if (context && !muted) setPlaybackSession(!hidden)
+      music.setHidden(hidden)
+    }
+    document.addEventListener('visibilitychange', () => setHidden(document.hidden))
+    window.addEventListener('pagehide', () => setHidden(true))
+    window.addEventListener('pageshow', () => setHidden(document.hidden))
   }
   sync()
 }

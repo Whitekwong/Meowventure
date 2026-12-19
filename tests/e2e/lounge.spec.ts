@@ -1459,11 +1459,76 @@ test('静止舔毛、失误尴尬张望与连续三次失误出现围观猫', as
   await expect(room).toHaveAttribute('data-visitors', '0')
 })
 
-test('首页点击名字框即可加载配乐', async ({ page }) => {
+async function monitorOutput(page: Page) {
+  await page.addInitScript(() => {
+    // Tap the first gain (the page master output), without replacing its speaker connection.
+    const createGain = AudioContext.prototype.createGain
+    AudioContext.prototype.createGain = function () {
+      const output = createGain.call(this)
+      const analyser = this.createAnalyser()
+      output.connect(analyser)
+      const samples = new Float32Array(analyser.fftSize)
+      Object.assign(window, { hasSignal: () => {
+        analyser.getFloatTimeDomainData(samples)
+        return samples.some(value => Math.abs(value) > 0.001)
+      } })
+      AudioContext.prototype.createGain = createGain
+      return output
+    }
+  })
+  return () => page.evaluate(() => Boolean(Reflect.get(window, 'hasSignal')?.()))
+}
+
+test('手柄触摸或键盘输入在没有 click 时也能恢复被挂起的音频', async ({ page, hasTouch }) => {
+  const press = (selector: string) => hasTouch ? page.locator(selector).tap() : page.locator(selector).click()
+  const hasSignal = await monitorOutput(page)
+  await page.addInitScript(() => {
+    // Model the Safari API while keeping the browser's real Web Audio graph.
+    Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } })
+    const NativeContext = window.AudioContext
+    window.AudioContext = class extends NativeContext {
+      constructor() {
+        super()
+        Object.assign(window, { gameAudio: this })
+      }
+    }
+    document.addEventListener('click', event => {
+      if (event.target instanceof Element && event.target.closest('#pad')) event.stopImmediatePropagation()
+    }, true)
+  })
+  await page.goto('./')
+  await press('#start')
+  await landOn(page, '地面')
+  const sessionType = () => page.evaluate(() => Reflect.get(navigator, 'audioSession').type)
+  const audioState = () => page.evaluate(() => Reflect.get(window, 'gameAudio').state)
+  await expect.poll(audioState).toBe('running')
+  await page.evaluate(() => Reflect.get(window, 'gameAudio').suspend())
+  expect(await audioState()).toBe('suspended')
+  if (hasTouch) await page.locator('[data-action="jump"]').tap()
+  else await page.keyboard.press('Space')
+  await expect.poll(audioState).toBe('running')
+  expect(await sessionType()).toBe('playback')
+  await press('#suspend')
+  await press('#pause [data-mute]')
+  expect(await sessionType()).toBe('auto')
+  await expect.poll(hasSignal).toBe(false)
+  // While paused the unmute cue is the only sound.
+  await press('#pause [data-mute]')
+  expect(await sessionType()).toBe('playback')
+  await expect.poll(hasSignal, { intervals: [20] }).toBe(true)
+})
+
+test('首页点击名字框后，即使音频会话只读也能输出配乐', async ({ page, hasTouch }) => {
+  const hasSignal = await monitorOutput(page)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'audioSession', { value: Object.freeze({ type: 'auto' }) })
+  })
   await page.goto('/')
   const music = page.waitForResponse(response => response.url().endsWith('/audio/home.m4a'))
-  await page.locator('#cat-name').click()
+  if (hasTouch) await page.locator('#cat-name').tap()
+  else await page.locator('#cat-name').click()
   expect((await music).ok()).toBe(true)
+  await expect.poll(hasSignal, { timeout: 10000 }).toBe(true)
 })
 
 test('好友挑战 · 接受邀请、重试、比成绩和回敬，不解锁普通关卡', async ({ page, hasTouch }, info) => {
