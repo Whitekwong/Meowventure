@@ -29,9 +29,10 @@ export class RunState {
     return 1 + Number(this.collectedIds.size === this.level.fish.length) + Number(this.prankDone)
   }
 
-  finish() {
+  finish(mode: 'adventure' | 'challenge' = 'adventure') {
     if (this.finished) return
     this.finished = true
+    if (mode === 'challenge') return
     return saveResult(this.level.id, this.stars, Math.round(this.elapsedMs))
   }
 }

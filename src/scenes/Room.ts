@@ -1,3 +1,5 @@
+import { bindShare } from './share'
+import { clearChallenge, scoreText, verdict, type Challenge } from '../systems/challenge'
 import { Checkout } from '../systems/checkout'
 import { drawEnding } from '../entities/store'
 import { DogWatch } from '../systems/dogWatch'
@@ -25,9 +27,10 @@ export class Room extends Scene {
     super(level.id)
   }
 
-  create(player: { cat: Cat; name: string }) {
+  create(player: { cat: Cat; name: string; challenge?: Challenge }) {
     const { level } = this
-    const next = ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: null } as const)[level.id]
+    const { challenge } = player
+    const next = challenge ? null : ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: null } as const)[level.id]
     const room = document.querySelector<HTMLElement>('#room')!
     const find = (selector: string) => room.querySelector<HTMLElement>(selector)!
     const landing = find('#landing')
@@ -43,6 +46,10 @@ export class Room extends Scene {
     room.setAttribute('aria-label', level.chapter)
     room.classList.toggle('tutorial', level.id === 'lounge')
     position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', store: '便利店位置' }[level.id])
+    const target = find('#target')
+    target.hidden = !challenge
+    if (challenge) setText(target, '好友 ' + scoreText(challenge))
+    setText(find('#challenge'), challenge ? '回敬好友' : '好友挑战')
     const socks = find('#socks')
     socks.hidden = level.id !== 'balcony'
     setText(find('.chapter'), level.chapter)
@@ -85,6 +92,9 @@ export class Room extends Scene {
     const controls = new AbortController()
     const options = { signal: controls.signal }
     const { input, reset } = bindControls(room, controls.signal)
+
+    const currentScore = () => ({ level, stars: run.stars, ms: Math.round(run.elapsedMs) })
+    bindShare(result, controls.signal, currentScore)
 
     const refresh = () => {
       const x = body.center.x
@@ -147,8 +157,8 @@ export class Room extends Scene {
     }
     find('#score').addEventListener('click', showScore, options)
     const finish = () => {
-      const record = run.finish()
-      if (!record) return
+      if (run.finished) return
+      const record = run.finish(challenge ? 'challenge' : 'adventure')
       freeze()
       play('win')
       if (finale) {
@@ -161,9 +171,15 @@ export class Room extends Scene {
       const stars = find('#stars')
       stars.setAttribute('aria-label', `${run.stars} 星`)
       stars.querySelectorAll('svg').forEach((star, i) => star.classList.toggle('earned', i < run.stars))
-      setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
+      if (challenge) {
+        const score = currentScore()
+        setText(find('#summary'), `我 ${scoreText(score)}　好友 ${scoreText(challenge)}`)
+        setText(find('#best'), verdict(score, challenge))
+      } else if (record) {
+        setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
+        setText(find('#best'), `最佳 ${record.bestStars} 星　最快 ${clock(record.bestTimeMs)}`)
+      }
       setText(find('#title'), run.prankDone ? '捣蛋成功 · ' + level.title : '捣蛋未完成 · 乖巧小猫')
-      setText(find('#best'), `最佳 ${record.bestStars} 星　最快 ${clock(record.bestTimeMs)}`)
       const report = buildCrimeReport(run)
       const portrait = find('#result-portrait')
       portrait.style.setProperty('--cat-count', String(cats.length))
@@ -265,7 +281,10 @@ export class Room extends Scene {
       pauseMusic()
       pause.hidden = false
     }
-    const home = () => this.scene.start('home')
+    const home = () => {
+      if (challenge) clearChallenge()
+      this.scene.start('home')
+    }
     find('#back').addEventListener('click', home, options)
     find('#home-again').addEventListener('click', home, options)
     find('#retry').addEventListener('click', restart, options)

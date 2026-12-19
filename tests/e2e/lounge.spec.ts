@@ -401,6 +401,17 @@ test('双向钻沙发、折返收集、捣蛋、回地毯和三星通关', async
   await expect(page.locator('#result')).toBeHidden()
 })
 
+async function finishLounge(page: Page, input: Awaited<ReturnType<typeof controls>>) {
+  await input.holdRight()
+  for (const x of [405, 605, 940, 1180, 1740, 1975, 2340, 2705, 3040, 3280, 3490]) {
+    await reach(page, x)
+    await input.jump(true)
+  }
+  await expect(page.locator('#result')).toBeVisible()
+  await input.release()
+  await expect(page.locator('#stars .earned')).toHaveCount(1)
+}
+
 test('连续三次重试、暂停冻结和直达一星', async ({ page, hasTouch }, info) => {
   test.setTimeout(60000)
   await page.goto('./')
@@ -419,16 +430,17 @@ test('连续三次重试、暂停冻结和直达一星', async ({ page, hasTouch
   await page.waitForTimeout(1200)
   await expect(page.locator('#time')).toHaveText(time!)
   await page.locator('#resume').click()
-  await input.holdRight()
-  for (const x of [405, 605, 940, 1180, 1740, 1975, 2340, 2705, 3040, 3280, 3490]) {
-    await reach(page, x)
-    await input.jump(true)
-  }
-  await expect(page.locator('#result')).toBeVisible()
-  await input.release()
-  await expect(page.locator('#stars .earned')).toHaveCount(1)
+  await finishLounge(page, input)
   await expect(page.locator('#title')).toContainText('捣蛋未完成')
   await page.screenshot({ path: info.outputPath('one-star.png') })
+  await page.locator('#challenge').click()
+  const link = await page.locator('#share-link').inputValue()
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!).lounge)
+  expect(link).toBe(page.url() + '?challenge=v1.lounge.1.' + saved.bestTimeMs)
+  await page.context().grantPermissions(['clipboard-write'])
+  await page.locator('#copy-link').click()
+  await expect(page.locator('#share-status')).toContainText('已复制')
+  await page.locator('#close-share').click()
   await page.locator('#next').click()
   await expect(page.locator('#room')).toHaveAttribute('aria-label', '第二关 · 厨房滑滑梯')
   await landOn(page, '地面')
@@ -1395,4 +1407,61 @@ test('静止舔毛、失误尴尬张望与连续三次失误出现围观猫', as
   await press('#retry')
   await expect(landing).toHaveText('加菲猫已落在地面上')
   await expect(room).toHaveAttribute('data-visitors', '0')
+})
+
+test('好友挑战 · 接受邀请、重试、比成绩和回敬，不解锁普通关卡', async ({ page, hasTouch }, info) => {
+  test.setTimeout(60000)
+  const press = (selector: string) => hasTouch ? page.locator(selector).tap() : page.locator(selector).click()
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: async ({ url }: ShareData) => {
+      document.body.dataset.shared = url
+    } })
+  })
+  await page.goto('./?challenge=v1.lounge.1.60000')
+  await expect(page.locator('#invite-level')).toContainText('第一关')
+  await page.screenshot({ path: info.outputPath('invite.png') })
+  await press('#accept')
+  await press('#retry')
+  await expect(page.locator('#target')).toContainText('01:00.000')
+  await finishLounge(page, await controls(page, hasTouch))
+  await expect(page.locator('#best')).toHaveText('挑战成功！')
+  await expect(page.locator('#next')).toBeHidden()
+  await page.screenshot({ path: info.outputPath('duel.png') })
+  await press('#challenge')
+  const link = await page.locator('#share-link').inputValue()
+  expect(link).toMatch(/\?challenge=v1\.lounge\.1\.\d+$/)
+  expect(link).not.toBe(page.url())
+  await press('#send-link')
+  await expect(page.locator('body')).toHaveAttribute('data-shared', link)
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await press('#copy-link')
+  await expect(page.locator('#share-status')).toContainText('手动复制')
+  await page.screenshot({ path: info.outputPath('share.png') })
+  await press('#close-share')
+  await press('#again')
+  await expect(page.locator('#target')).toBeVisible()
+  await press('#back')
+  await expect(page.locator('#start')).toBeVisible()
+  await expect(page.locator('#kitchen')).toBeHidden()
+  expect(new URL(page.url()).search).toBe('')
+  expect(await page.evaluate(() => localStorage.getItem('meowventure.save.v1'))).toBeNull()
+})
+
+test('好友挑战 · 无效链接可退出，未解锁也能应战第五关', async ({ page }) => {
+  await page.goto('./?challenge=v2.store.3.55555')
+  await expect(page.locator('#accept')).toBeHidden()
+  await page.locator('#decline').click()
+  await expect(page.locator('#store')).toBeHidden()
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('./?challenge=v1.store.3.55555')
+  await page.locator('#rotate').click()
+  await expect(page.locator('#invite')).toBeInViewport({ ratio: 1 })
+  const restore = (await page.locator('#restore').boundingBox())!
+  const invite = (await page.locator('#invite').boundingBox())!
+  expect(restore.y + restore.height).toBeLessThanOrEqual(invite.y)
+  await page.locator('#accept').click()
+  await expect(page.locator('#room')).toHaveAttribute('aria-label', /第五关/)
+  await page.locator('#back').click()
+  await page.locator('#start').click()
+  await expect(page.locator('#target')).toBeHidden()
 })

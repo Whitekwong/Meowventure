@@ -65,6 +65,14 @@
           </svg>
           开始冒险
         </button>
+        <div id="invite" hidden>
+          <h2>好友挑战</h2>
+          <div id="invite-level"></div>
+          <strong id="invite-score"></strong>
+          <p>星多者胜，同星比谁更快<br>挑战不影响冒险进度</p>
+          <button class="primary" id="accept">接受挑战</button>
+          <button id="decline">普通冒险</button>
+        </div>
         <div class="chapters">
           <button id="kitchen" hidden><span>第二关 · </span>厨房滑滑梯</button>
           <button id="balcony" class="primary" hidden><span>第三关 · </span>阳台晾猫日</button>
@@ -88,6 +96,7 @@
             <time id="time" datetime="PT0S">00:00</time>
           </div>
           <span id="player-name" dir="auto"></span>
+          <span id="target" hidden></span>
           <span id="socks" hidden></span>
           <h2 id="goal" hidden></h2>
           <button id="suspend" aria-label="暂停">
@@ -141,7 +150,19 @@
           <button class="primary" id="score">看看成绩</button>
         </div>
         <div id="result" role="dialog" aria-modal="true" aria-labelledby="win" hidden>
-          <div class="card">
+          <div class="card" id="share-card" hidden>
+            <h2 id="share-title">好友挑战</h2>
+            <div id="share-score"></div>
+            <p>把链接发给好友，看看谁的星更多、跑得更快！</p>
+            <input readonly aria-label="挑战链接" id="share-link" />
+            <div role="status" id="share-status"></div>
+            <div class="choices">
+              <button id="close-share">返回成绩</button>
+              <button id="copy-link" class="primary">复制链接</button>
+              <button id="send-link" class="primary" hidden>系统分享</button>
+            </div>
+          </div>
+          <div class="card" id="score-card">
             <div class="dossier-head">
               <span id="result-portrait" class="portrait" aria-hidden="true"></span>
               <div class="dossier-meta">
@@ -171,6 +192,7 @@
             <div class="choices">
               <button id="home-again">返回首页</button>
               <button id="again">再玩一次</button>
+              <button id="challenge">好友挑战</button>
               <button class="primary" id="next">下一关 · 厨房</button>
             </div>
           </div>

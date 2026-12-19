@@ -1,3 +1,4 @@
+import { clearChallenge, readChallenge, scoreText, type Challenge } from '../systems/challenge'
 import { play, resumeMusic, setMusic, setMusicDucked, unlockSound } from '../systems/feedback'
 import { balconyUnlocked, gardenUnlocked, kitchenUnlocked, storeUnlocked } from '../systems/run'
 import { Scene, Scenes } from 'phaser'
@@ -98,7 +99,26 @@ export class Home extends Scene {
     const balcony = home.querySelector<HTMLButtonElement>('#balcony')!
     const garden = document.querySelector<HTMLButtonElement>('#garden')!
     const store = home.querySelector<HTMLButtonElement>('#store')!
-    const preview = new URLSearchParams(location.search).get('level')
+    const params = new URLSearchParams(location.search)
+    const preview = params.get('level')
+    const challenge = readChallenge(params)
+    const invite = home.querySelector<HTMLElement>('#invite')!
+    const accept = home.querySelector<HTMLButtonElement>('#accept')!
+    const decline = home.querySelector<HTMLButtonElement>('#decline')!
+    const chapters = home.querySelector<HTMLElement>('.chapters')!
+    invite.hidden = !params.has('challenge')
+    start.hidden = chapters.hidden = !invite.hidden
+    accept.hidden = !challenge
+    if (!invite.hidden) {
+      invite.querySelector('#invite-level')!.textContent = challenge?.level.chapter ?? '挑战链接无效或版本不兼容'
+      invite.querySelector('#invite-score')!.textContent = challenge ? '好友 ' + scoreText(challenge) : ''
+      decline.onclick = () => {
+        clearChallenge()
+        invite.hidden = true
+        start.hidden = chapters.hidden = false
+        start.focus()
+      }
+    }
     store.hidden = !storeUnlocked() && preview !== '5'
     garden.hidden = !gardenUnlocked() && preview !== '4'
     balcony.hidden = !balconyUnlocked() && preview !== '3'
@@ -106,13 +126,14 @@ export class Home extends Scene {
       !store.hidden ? store : !garden.hidden ? garden : balcony
     for (const button of [balcony, garden, store]) button.classList.toggle('primary', button === featured)
     kitchen.hidden = !kitchenUnlocked()
-    const enter = (id: 'lounge' | 'kitchen' | 'balcony' | 'garden' | 'store') => {
+    const enter = (id: Challenge['level']['id'], target?: Challenge) => {
       name.blur()
       setMusic(id)
       unlockSound()
       play('start')
-      this.scene.start(id, { cat: profile.selected, name: profile.name || profile.selected.label })
+      this.scene.start(id, { challenge: target, cat: profile.selected, name: profile.name || profile.selected.label })
     }
+    if (challenge) accept.onclick = () => enter(challenge.level.id, challenge)
     start.onclick = () => enter('lounge')
     kitchen.onclick = () => enter('kitchen')
     store.onclick = () => enter('store')
@@ -120,6 +141,7 @@ export class Home extends Scene {
     balcony.onclick = () => enter('balcony')
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       home.hidden = true
+      accept.onclick = decline.onclick = null
       start.onclick = kitchen.onclick = balcony.onclick = garden.onclick = store.onclick = null
       choices.replaceChildren()
       name.removeEventListener('compositionend', rename)
