@@ -65,6 +65,15 @@
           </svg>
           开始冒险
         </button>
+        <button id="open-center">挑战中心</button>
+        <div id="invite" hidden>
+          <h2 id="inviter"></h2>
+          <div id="invite-level"></div>
+          <strong id="invite-score"></strong>
+          <p id="invite-note"></p>
+          <button class="primary" id="accept">接受挑战</button>
+          <button id="decline">普通冒险</button>
+        </div>
         <div class="chapters">
           <button id="kitchen" hidden><span>第二关 · </span>厨房滑滑梯</button>
           <button id="balcony" class="primary" hidden><span>第三关 · </span>阳台晾猫日</button>
@@ -74,6 +83,25 @@
         <div class="settings">
           <button data-mute>静音</button>
           <button data-motion>减弱动效</button>
+        </div>
+      </section>
+      <section id="center" class="veil" hidden aria-label="挑战中心">
+        <div class="card">
+          <header><h2>挑战中心</h2><span id="stats"></span><button id="continue-cup" hidden></button><button id="close-center">返回</button></header>
+          <div class="choices">
+            <button class="primary" id="cup">五关全能赛</button>
+            <select id="single-level" aria-label="选择单关"></select>
+            <button id="single">单关挑战</button>
+          </div>
+          <p id="rules">先比总星数，同星比总用时。五关赛重试累计用时，退出后从本关起点继续。</p>
+          <div id="history"></div>
+          <div class="choices" id="history-actions">
+            <button id="newer">上一场</button>
+            <button id="older">下一场</button>
+            <button id="reshare">回邀</button>
+            <button class="primary" id="rematch">再战</button>
+          </div>
+          <small id="storage-note"></small>
         </div>
       </section>
       <section id="room" hidden aria-label="第一关 · 沙发底下有什么">
@@ -88,6 +116,7 @@
             <time id="time" datetime="PT0S">00:00</time>
           </div>
           <span id="player-name" dir="auto"></span>
+          <span id="target" hidden></span>
           <span id="socks" hidden></span>
           <h2 id="goal" hidden></h2>
           <button id="suspend" aria-label="暂停">
@@ -141,7 +170,7 @@
           <button class="primary" id="score">看看成绩</button>
         </div>
         <div id="result" role="dialog" aria-modal="true" aria-labelledby="win" hidden>
-          <div class="card">
+          <div class="card" id="score-card">
             <div class="dossier-head">
               <span id="result-portrait" class="portrait" aria-hidden="true"></span>
               <div class="dossier-meta">
@@ -168,13 +197,30 @@
             </div>
             <div id="title"></div>
             <div id="best"></div>
+            <div id="standings" hidden></div>
             <div class="choices">
               <button id="home-again">返回首页</button>
               <button id="again">再玩一次</button>
+              <button id="challenge">好友挑战</button>
               <button class="primary" id="next">下一关 · 厨房</button>
             </div>
           </div>
         </div>
+      </section>
+      <section class="veil" id="share" hidden role="dialog" aria-modal="true" aria-labelledby="share-title">
+          <div class="card" id="share-card">
+            <h2 id="share-title">好友挑战</h2>
+            <div id="share-score"></div>
+            <p id="share-by"></p>
+            <label><input type="checkbox" id="anonymous" /> 匿名分享（隐藏猫名和头像）</label>
+            <input readonly aria-label="挑战链接" id="share-link" />
+            <div role="status" id="share-status"></div>
+            <div class="choices">
+              <button id="close-share">返回</button>
+              <button id="copy-link" class="primary">复制链接</button>
+              <button id="send-link" class="primary" hidden>系统分享</button>
+            </div>
+          </div>
       </section>
       <button id="restore" hidden>恢复自动旋转</button>
     </main>

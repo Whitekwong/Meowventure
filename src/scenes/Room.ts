@@ -1,3 +1,8 @@
+import { openShare } from './share'
+import { standings } from './standings'
+import { book } from '../systems/challengeBook'
+import { advance, newRace, route, ticket, total, type Race, type Ticket } from '../systems/tournament'
+import { compare, scoreText, verdict } from '../systems/challenge'
 import { Checkout } from '../systems/checkout'
 import { drawEnding } from '../entities/store'
 import { DogWatch } from '../systems/dogWatch'
@@ -25,9 +30,13 @@ export class Room extends Scene {
     super(level.id)
   }
 
-  create(player: { cat: Cat; name: string }) {
+  create(player: { cat: Cat; name: string; race?: Race }) {
     const { level } = this
-    const next = ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: null } as const)[level.id]
+    const { race } = player
+    const cup = race?.mode === 'all'
+    const rival = race?.target
+    const challenge = race?.target?.scores[race.done.length]
+    const next = race && !cup ? null : ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: null } as const)[level.id]
     const room = document.querySelector<HTMLElement>('#room')!
     const find = (selector: string) => room.querySelector<HTMLElement>(selector)!
     const landing = find('#landing')
@@ -43,6 +52,21 @@ export class Room extends Scene {
     room.setAttribute('aria-label', level.chapter)
     room.classList.toggle('tutorial', level.id === 'lounge')
     position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', store: '便利店位置' }[level.id])
+    const target = find('#target')
+    target.hidden = !race
+    if (race) {
+      const prefix = cup ? `第 ${race.done.length + 1}/5 关　` : ''
+      setText(target, prefix + (challenge ? '好友 ' + scoreText(challenge) : '发起挑战'))
+    }
+    const share = find('#challenge')
+    share.hidden = cup && !!next
+    setText(share, rival ? '回敬好友' : '好友挑战')
+    const again = find('#again')
+    again.hidden = cup && !!next
+    setText(again, cup ? '重赛五关' : '再玩一次')
+    const board = find('#standings')
+    board.hidden = !cup
+    result.classList.toggle('cup', cup)
     const socks = find('#socks')
     socks.hidden = level.id !== 'balcony'
     setText(find('.chapter'), level.chapter)
@@ -86,13 +110,23 @@ export class Room extends Scene {
     const options = { signal: controls.signal }
     const { input, reset } = bindControls(room, controls.signal)
 
+    let finishedTicket: Ticket
+    let following: Race | undefined
+    let spent = race?.spent ?? 0
+    let falls = race?.falls ?? 0
+    const progress = () => ({ spent: spent + Math.round(run.elapsedMs), falls: falls + run.falls })
+    const checkpoint = () => {
+      if (cup && !run.finished) book.checkpoint({ ...race, ...progress() })
+    }
+    share.addEventListener('click', () => openShare(finishedTicket, share, room), options)
+
     const refresh = () => {
       const x = body.center.x
       renderRoom(run, x)
       if (position.value !== x) position.value = x
       const duration = `PT${(run.elapsedMs / 1000).toFixed(1)}S`
       if (timer.dateTime !== duration) timer.dateTime = duration
-      setText(timer, clock(run.elapsedMs))
+      setText(timer, clock(spent + run.elapsedMs))
       setText(count, `${run.collectedIds.size}/${level.fish.length}`)
       if (run.prank instanceof Laundry) setText(socks, `袜子 ${run.prank.count}/3`)
       const message = hintFor(run, x, body.bottom)
@@ -115,7 +149,13 @@ export class Room extends Scene {
       refresh()
     }
     const restart = () => {
+      if (cup && run) {
+        const previous = progress()
+        spent = previous.spent
+        falls = previous.falls
+      }
       run = new RunState(level)
+      checkpoint()
       for (const p of level.platforms) {
         if (p.slide) {
           const platform = slides.get(p.id)!
@@ -143,12 +183,13 @@ export class Room extends Scene {
     const showScore = () => {
       ending.hidden = true
       result.hidden = false
-      find('#again').focus()
+      if (again.hidden) find('#next').focus()
+      else again.focus()
     }
     find('#score').addEventListener('click', showScore, options)
     const finish = () => {
-      const record = run.finish()
-      if (!record) return
+      if (run.finished) return
+      const record = run.finish(race ? 'challenge' : 'adventure')
       freeze()
       play('win')
       if (finale) {
@@ -161,9 +202,38 @@ export class Room extends Scene {
       const stars = find('#stars')
       stars.setAttribute('aria-label', `${run.stars} 星`)
       stars.querySelectorAll('svg').forEach((star, i) => star.classList.toggle('earned', i < run.stars))
-      setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
+      const score = { stars: run.stars, ms: Math.round(run.elapsedMs), falls: run.falls }
+      const by = { cat: player.cat.id, name: player.name }
+      if (race) {
+        following = advance({ ...race, spent, falls }, score)
+        if (cup) {
+          book.checkpoint(next ? following : undefined)
+          standings(board, race.mode, following.done, rival)
+          const mine = total(following.done)
+          const other = rival && total(rival.scores.slice(0, following.done.length))
+          let caption = next ? '五关全能赛 · 还剩 ' + (route(race.mode).length - following.done.length) + ' 关' : '五关全能赛 · 完赛！'
+          if (other) {
+            const diff = compare(mine, other)
+            caption = next ? (diff > 0 ? '暂时领先' : diff < 0 ? '暂时落后' : '暂时打平') : verdict(mine, other)
+          }
+          setText(find('#best'), caption)
+        } else if (challenge) {
+          setText(find('#summary'), `我 ${scoreText(score)}　好友 ${scoreText(challenge)}`)
+          setText(find('#best'), verdict(score, challenge))
+        } else {
+          setText(find('#summary'), scoreText(score))
+          setText(find('#best'), '单关挑战完成 · 邀请好友来比一比')
+        }
+        if (!next) {
+          finishedTicket = ticket(race.mode, race.by, following.done, rival?.id === 'legacy' ? undefined : rival?.id)
+          if (rival) book.record(finishedTicket, rival)
+        }
+      } else if (record) {
+        finishedTicket = ticket(level.id, by, [score])
+        setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
+        setText(find('#best'), `最佳 ${record.bestStars} 星　最快 ${clock(record.bestTimeMs)}`)
+      }
       setText(find('#title'), run.prankDone ? '捣蛋成功 · ' + level.title : '捣蛋未完成 · 乖巧小猫')
-      setText(find('#best'), `最佳 ${record.bestStars} 星　最快 ${clock(record.bestTimeMs)}`)
       const report = buildCrimeReport(run)
       const portrait = find('#result-portrait')
       portrait.style.setProperty('--cat-count', String(cats.length))
@@ -260,17 +330,24 @@ export class Room extends Scene {
     world.on(Physics.Arcade.Events.WORLD_STEP, step)
     const suspend = () => {
       if (run.finished || world.isPaused) return
+      checkpoint()
       stayHidden = run.prank instanceof DogWatch && run.prank.hiddenAt !== undefined
       freeze()
       pauseMusic()
       pause.hidden = false
     }
-    const home = () => this.scene.start('home')
+    const home = () => {
+      checkpoint()
+      this.scene.start('home')
+    }
     find('#back').addEventListener('click', home, options)
     find('#home-again').addEventListener('click', home, options)
     find('#retry').addEventListener('click', restart, options)
-    if (next) find('#next').addEventListener('click', () => this.scene.start(next, player), options)
-    find('#again').addEventListener('click', restart, options)
+    if (next) find('#next').addEventListener('click', () => this.scene.start(next, { ...player, race: following }), options)
+    again.addEventListener('click', () => {
+      if (cup) this.scene.start('lounge', { ...player, race: newRace('all', race.by, rival) })
+      else restart()
+    }, options)
     find('#suspend').addEventListener('click', suspend, options)
     find('#resume').addEventListener('click', () => {
       unlockSound()
