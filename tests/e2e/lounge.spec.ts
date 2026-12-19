@@ -1022,6 +1022,7 @@ for (const scenario of ['感应门和普通结局', '扫描猫尾、回档和三
         saved.resume.done = Array(4).fill({ stars: 1, ms: 80000, falls: 2 })
         localStorage.setItem(key, JSON.stringify(saved))
       })
+      await waitForHomeMusic(page)
       await page.reload()
       await press('#open-center')
       await press('#continue-cup')
@@ -1519,6 +1520,13 @@ test('好友挑战 · 无效链接可退出，未解锁也能应战第五关', a
   await expect(page.locator('#target')).toBeHidden()
 })
 
+// Returning from a race starts a new audio fetch. Let it finish before
+// navigating so the browser doesn't abort it during the reload.
+async function waitForHomeMusic(page: Page) {
+  await page.waitForFunction(() => performance.getEntriesByType('resource')
+    .some(entry => entry.name.endsWith('/assets/audio/home.m4a')))
+}
+
 const cupUrl = './?challenge=v2.all.1111111111111111..' + Array(5).fill('1-60000-0').join('_') + '&cat=orange&name=奶糖'
 
 test('五关全能赛 · 好友邀请、重试计时、累计成绩和跨刷新续赛', async ({ page, hasTouch }, info) => {
@@ -1540,6 +1548,7 @@ test('五关全能赛 · 好友邀请、重试计时、累计成绩和跨刷新�
   await expect(page.locator('#target')).toContainText('第 2/5 关')
   await press('#back')
   await expect(page.locator('#start')).toBeVisible()
+  await waitForHomeMusic(page)
   await page.reload()
   await press('#open-center')
   await expect(page.locator('#continue-cup')).toContainText('继续第 2 关')
@@ -1563,6 +1572,7 @@ test('挑战中心 · 发起五关与单关，回邀去重和小屏战绩翻页'
   await expect(page.locator('#room')).toHaveAttribute('aria-label', /第四关/)
   await press('#back')
   await expect(page.locator('#start')).toBeVisible()
+  await waitForHomeMusic(page)
   const sent = readInvite(new URL(cupUrl, page.url()).searchParams)!
   await page.evaluate(t => {
     const key = 'meowventure.challenges.v2'
