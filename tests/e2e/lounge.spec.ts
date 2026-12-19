@@ -1,3 +1,4 @@
+import { readInvite } from '../../src/systems/tournament'
 import { expect, test as base, type Page } from '@playwright/test'
 import { cupMotion, watch } from '../../src/config/game'
 import { balcony } from '../../src/levels/balcony'
@@ -436,7 +437,8 @@ test('连续三次重试、暂停冻结和直达一星', async ({ page, hasTouch
   await page.locator('#challenge').click()
   const link = await page.locator('#share-link').inputValue()
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!).lounge)
-  expect(link).toBe(page.url() + '?challenge=v1.lounge.1.' + saved.bestTimeMs)
+  const parsed = readInvite(new URL(link).searchParams)
+  expect(parsed).toMatchObject({ mode: 'lounge', scores: [{ stars: 1, ms: saved.bestTimeMs }] })
   await page.context().grantPermissions(['clipboard-write'])
   await page.locator('#copy-link').click()
   await expect(page.locator('#share-status')).toContainText('已复制')
@@ -999,15 +1001,36 @@ test('纸箱花园 · 藏好后失焦，继续时留在箱内直到再次操作'
   await expect(page.locator('#room')).not.toHaveClass(/flat/)
 })
 
-for (const complete of [false, true]) {
-  test('夜间便利店 · ' + (complete ? '扫描猫尾、回档和三星' : '感应门和普通结局'), async ({ page, hasTouch }, info) => {
+for (const scenario of ['感应门和普通结局', '扫描猫尾、回档和三星', '五关全能赛完赛、分享、历史与复仇']) {
+  const complete = scenario === '扫描猫尾、回档和三星'
+  const cup = scenario.startsWith('五关')
+  test('夜间便利店 · ' + scenario, async ({ page, hasTouch }, info) => {
     test.setTimeout(55000)
     const press = (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
     const snap = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') })
     if (!complete) await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('./?level=5')
-    await expect(page.locator('#garden')).toBeHidden()
-    await press('#store')
+    if (cup) {
+      await page.goto(cupUrl)
+      await press('#accept')
+      await landOn(page, '地面')
+      await press('#back')
+      await expect(page.locator('#start')).toBeVisible()
+      // Start with four recorded stages, then play the entire fifth stage.
+      await page.evaluate(() => {
+        const key = 'meowventure.challenges.v2'
+        const saved = JSON.parse(localStorage.getItem(key)!)
+        saved.resume.done = Array(4).fill({ stars: 1, ms: 80000, falls: 2 })
+        localStorage.setItem(key, JSON.stringify(saved))
+      })
+      await waitForHomeMusic(page)
+      await page.reload()
+      await press('#open-center')
+      await press('#continue-cup')
+    } else {
+      await page.goto('./?level=5')
+      await expect(page.locator('#garden')).toBeHidden()
+      await press('#store')
+    }
     const input = await controls(page, hasTouch)
     const count = page.locator('#count')
     const paw = page.locator('#mischief')
@@ -1094,6 +1117,33 @@ for (const complete of [false, true]) {
     await page.waitForTimeout(1500)
     await snap('ending')
     await press('#score')
+    if (cup) {
+      await expect(page.locator('#standings tr')).toHaveCount(7)
+      await expect(page.locator('#best')).toHaveText('好友领先')
+      await snap('cup-result')
+      await press('#challenge')
+      const link = new URL(await page.locator('#share-link').inputValue())
+      const invite = readInvite(link.searchParams)!
+      expect(invite.scores).toHaveLength(5)
+      expect(invite.reply).toBe('1111111111111111')
+      await snap('cup-share')
+      await press('#close-share')
+      await press('#home-again')
+      await press('#open-center')
+      await expect(page.locator('#continue-cup')).toBeHidden()
+      await expect(page.locator('#stats')).toContainText('1 场 · 0 胜')
+      await expect(page.locator('#history')).toContainText('奶糖')
+      await expect(page.locator('#rematch')).toHaveText('复仇')
+      await snap('cup-history')
+      await press('#reshare')
+      await expect(page.locator('#share-link')).toHaveValue(link.href)
+      await press('#close-share')
+      await press('#rematch')
+      await expect(page.locator('#target')).toContainText('第 1/5 关')
+      await expect(page.locator('#room')).toHaveAttribute('aria-label', /第一关/)
+      expect(await page.evaluate(() => localStorage.getItem('meowventure.save.v1'))).toBeNull()
+      return
+    }
     await expect(page.locator('#stars .earned')).toHaveCount(complete ? 3 : 1)
     await expect(page.locator('#title')).toContainText(complete ? '尾巴收银员' : '捣蛋未完成')
     await expect(page.locator('#summary')).toContainText(complete ? '5/5' : '4/5')
@@ -1126,7 +1176,7 @@ test('夜间便利店 · 五关解锁后小屏手动横屏仍能选关', async (
   await expect(page.locator('#store')).toBeVisible()
   await page.screenshot({ path: info.outputPath('all-levels.png') })
   const buttons = page.locator('#home button:visible, #restore:visible')
-  await expect(buttons).toHaveCount(8)
+  await expect(buttons).toHaveCount(9)
   const boxes = await buttons.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()))
   for (const [i, a] of boxes.entries()) {
     expect(Math.min(a.width, a.height)).toBeGreaterThanOrEqual(48)
@@ -1429,10 +1479,14 @@ test('好友挑战 · 接受邀请、重试、比成绩和回敬，不解锁普�
   await page.screenshot({ path: info.outputPath('duel.png') })
   await press('#challenge')
   const link = await page.locator('#share-link').inputValue()
-  expect(link).toMatch(/\?challenge=v1\.lounge\.1\.\d+$/)
+  expect(readInvite(new URL(link).searchParams)).toMatchObject({ mode: 'lounge', by: { cat: 'exotic' } })
   expect(link).not.toBe(page.url())
   await press('#send-link')
   await expect(page.locator('body')).toHaveAttribute('data-shared', link)
+  await press('#anonymous')
+  const anonymous = new URL(await page.locator('#share-link').inputValue())
+  expect(anonymous.searchParams.has('name')).toBe(false)
+  expect(anonymous.searchParams.has('cat')).toBe(false)
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
   await press('#copy-link')
   await expect(page.locator('#share-status')).toContainText('手动复制')
@@ -1464,4 +1518,84 @@ test('好友挑战 · 无效链接可退出，未解锁也能应战第五关', a
   await page.locator('#back').click()
   await page.locator('#start').click()
   await expect(page.locator('#target')).toBeHidden()
+})
+
+// Returning from a race starts a new audio fetch. Let it finish before
+// navigating so the browser doesn't abort it during the reload.
+async function waitForHomeMusic(page: Page) {
+  await page.waitForFunction(() => performance.getEntriesByType('resource')
+    .some(entry => entry.name.endsWith('/assets/audio/home.m4a')))
+}
+
+const cupUrl = './?challenge=v2.all.1111111111111111..' + Array(5).fill('1-60000-0').join('_') + '&cat=orange&name=奶糖'
+
+test('五关全能赛 · 好友邀请、重试计时、累计成绩和跨刷新续赛', async ({ page, hasTouch }, info) => {
+  test.setTimeout(60000)
+  const press = (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
+  await page.goto(cupUrl)
+  await expect(page.locator('#inviter')).toHaveText('奶糖')
+  await page.screenshot({ path: info.outputPath('cup-invite.png') })
+  await press('#accept')
+  await expect(page.locator('#time')).toHaveText('00:01')
+  await press('#retry')
+  await expect(page.locator('#time')).not.toHaveText('00:00')
+  await finishLounge(page, await controls(page, hasTouch))
+  await expect(page.locator('#standings')).toContainText('暂计')
+  await expect(page.locator('#best')).toHaveText('暂时领先')
+  await expect(page.locator('#challenge')).toBeHidden()
+  await page.screenshot({ path: info.outputPath('cup-stage.png') })
+  await press('#next')
+  await expect(page.locator('#target')).toContainText('第 2/5 关')
+  await press('#back')
+  await expect(page.locator('#start')).toBeVisible()
+  await waitForHomeMusic(page)
+  await page.reload()
+  await press('#open-center')
+  await expect(page.locator('#continue-cup')).toContainText('继续第 2 关')
+  await page.screenshot({ path: info.outputPath('cup-continue.png') })
+  await press('#continue-cup')
+  await expect(page.locator('#room')).toHaveAttribute('aria-label', /厨房/)
+  await expect(page.locator('#target')).toContainText('好友')
+  expect(await page.evaluate(() => localStorage.getItem('meowventure.save.v1'))).toBeNull()
+})
+
+test('挑战中心 · 发起五关与单关，回邀去重和小屏战绩翻页', async ({ page, hasTouch }, info) => {
+  const press = (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
+  await page.goto('./')
+  await press('#open-center')
+  await press('#cup')
+  await expect(page.locator('#target')).toContainText('发起挑战')
+  await press('#back')
+  await press('#open-center')
+  await page.locator('#single-level').selectOption('garden')
+  await press('#single')
+  await expect(page.locator('#room')).toHaveAttribute('aria-label', /第四关/)
+  await press('#back')
+  await expect(page.locator('#start')).toBeVisible()
+  await waitForHomeMusic(page)
+  const sent = readInvite(new URL(cupUrl, page.url()).searchParams)!
+  await page.evaluate(t => {
+    const key = 'meowventure.challenges.v2'
+    const data = JSON.parse(localStorage.getItem(key)!)
+    data.sent = [t]
+    localStorage.setItem(key, JSON.stringify(data))
+  }, sent)
+  const reply = cupUrl.replace('1111111111111111..', '2222222222222222.1111111111111111.').replace('奶糖', '朋友甲')
+  await page.goto(reply)
+  await expect(page.locator('#invite-note')).toContainText('已记入挑战中心')
+  await page.reload()
+  await press('#decline')
+  await expect(page.locator('#stats')).toContainText('1 场')
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto(reply.replace('2222222222222222', '3333333333333333').replace('朋友甲', '朋友乙'))
+  await press('#rotate')
+  await press('#decline')
+  await expect(page.locator('#stats')).toContainText('2 场')
+  await expect(page.locator('#history')).toContainText('朋友乙')
+  await page.screenshot({ path: info.outputPath('center-small.png') })
+  await expect(page.locator('#history-actions')).toBeInViewport({ ratio: 0.99 })
+  await press('#older')
+  await expect(page.locator('#history')).toContainText('朋友甲')
+  await press('#newer')
+  await expect(page.locator('#history')).toContainText('朋友乙')
 })

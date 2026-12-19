@@ -99,3 +99,11 @@
 - 五关均支持按本局星数和用时发起链接挑战、接受邀请、比较成绩、重试和回邀。挑战不写入普通冒险成绩。试玩步骤见 [README](../README.md#好友挑战)。
 - Node.js 24.22.3、Chromium 156.0.8078.79。执行 `npm ci --no-audit`、`npm run typecheck`、`npm test` 和 `npm run build`。100/100 条单测通过，类型检查和构建成功，Vite 仍提示 Phaser 所在分块较大。
 - 首轮执行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep 好友挑战`，桌面 1280×720 与横屏触控模拟 844×390 共 4/4 通过，检查了无效邀请、第五关直达、重试、对比、回邀、手动复制和存档隔离。截图见测试产物中对应目录的 `invite.png`、`duel.png` 和 `share.png`。真机和原生分享面板待验证。
+
+## 好友挑战 V2
+
+- 在第一版（PR #15）基础上增加首页挑战中心、五关连续挑战、逐关与全程对比、历史与胜率、头像昵称及匿名分享、中途续赛和历史再战。操作见 [README](../README.md#好友挑战-v2)。
+- 执行 `npm run typecheck`、`npm test`、`npm run build`，109/109 条单测、类型检查和构建通过。Vite 仍提示主分块偏大。
+- 执行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off` 并按用例名分组验证。首测发现共享弹层内部仍被隐藏、手动横屏同时展示续赛和历史时按钮溢出。修正后桌面及横屏触控模拟均已复测分享与小屏翻页。五关赛验证第一关到第二关的计时与刷新续赛，另用前四关成绩夹具从第五关起点实玩至完赛，检查对比、分享、历史和复仇。截图见 `cup-invite.png`、`cup-stage.png`、`cup-result.png`、`cup-history.png`、`cup-share.png`、`center-small.png`。系统分享使用模拟接口，未验证真机。
+- [PR #16](https://github.com/Whitekwong/Meowventure/pull/16) 的 `c5a8020` 在 GitHub Actions 通过。本地 Chromium 156.0.8078.79 全量首跑 53/54，手机续赛刷新打断首页音乐请求，触发 `home.m4a net::ERR_ABORTED`。测试改为等待音乐资源完成再跳转，保留请求失败检查。复跑类型检查与追加 `--grep '跨刷新续赛|五关全能赛完赛|挑战中心'` 的测试，6/6 通过。
+- 另用临时 Playwright 脚本串联五关普通路线，从好友邀请连续玩至第五关，全程不注入存档。桌面 5 星、01:31.767、2 次失误，回邀包含五关成绩，历史记为一场一胜，普通存档为空。

@@ -658,3 +658,105 @@ html.zoomed #breeds label {
   writing-mode: vertical-rl;
   padding: 1em .4em;
 }
+
+/* 挑战中心与五关总成绩 */
+#start, #open-center {
+  top: 79%;
+  width: 21%;
+  height: 13%;
+  font-size: 2.9cqw;
+  letter-spacing: 0;
+}
+#start { left: 17%; }
+#open-center {
+  position: absolute;
+  left: 29%;
+  background: linear-gradient(#ffe699, #ffc058);
+  box-shadow: inset 0 .25cqw #fff6da, 0 .48cqw #954926;
+}
+.veil {
+  display: grid;
+  place-items: center;
+  background: #422435a8;
+}
+#center .card { width: 82cqw; padding: 1.2cqw 2.6cqw; }
+#center header, .match-head, #inviter, .match-head bdi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+}
+#center header { justify-content: space-between; }
+#center h2 { margin: 0; font-size: 3.2cqw; color: #a64228; }
+#stats { color: #18655e; }
+#center button, #center select {
+  padding: 0 1.55cqw;
+  height: 4.7cqw;
+  font-size: 2.1cqw;
+}
+#single-level {
+  background: #fffaf0;
+  color: #663422;
+  font: inherit;
+  border: .2cqw solid #be8455;
+  border-radius: 1cqw;
+  max-width: 32cqw;
+}
+#rules, #center small, #standings small {
+  display: block;
+  margin: .85cqw 0 0;
+  font: 1.55cqw/1.3 system-ui, sans-serif;
+  color: #824530;
+}
+#continue-cup { margin: 0; background: #ffda81; }
+#history, #standings {
+  background: #fffdf4;
+  border: .18cqw dashed #c89b6e;
+  border-radius: 1.4cqw;
+  margin-top: 1cqw;
+  padding: .7cqw 1cqw;
+}
+#history { font-size: 1.85cqw; }
+#history-actions button:disabled { opacity: .5; }
+.match-head { margin-bottom: .55cqw; }
+.match-head bdi { color: #18655e; }
+#inviter .portrait, .match-head .portrait { width: 3.55cqw; margin: 0; flex-shrink: 0; }
+#inviter { font-size: 3cqw; }
+#center table, #standings table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 1.72cqw/1.42 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#standings table { font-size: 1.95cqw; }
+#center td, #standings td { padding: .08cqw; }
+.veil tr:first-child, #standings tr:first-child { background: #ffedcb; color: #79472f; }
+.veil tr:last-child, #standings tr:last-child { color: #18655e; font-weight: bold; border-top: .14cqw dashed #c89b6e; }
+#result.cup :is(#dossier, #title, #stars) { display: none; }
+#result.cup .card { width: 78cqw; }
+#result.cup #best { margin-top: .8cqw; font-size: 2.6cqw; }
+#share-by { margin: 1cqw 0; }
+#share-card label { display: flex; align-items: center; justify-content: center; gap: .5em; min-height: 44px; }
+#anonymous { width: 2.6cqw; height: 2.6cqw; accent-color: #18655e; }
+#share-link { margin-top: 1cqw; }
+#center:not([hidden]) ~ #restore, #share:not([hidden]) ~ #restore {
+  right: .3cqw;
+  top: 2cqw;
+  bottom: auto;
+  transform: none;
+  writing-mode: vertical-rl;
+  padding: 1em .4em;
+}
+@container (width < 760px) {
+  #center .card { padding: .7cqw 1.2cqw; }
+  #center button, #center select { font-size: 2.4cqw; }
+  #center .choices { margin-top: .8cqw; }
+  #center:has(#history-actions:not([hidden])) #storage-note { display: none; }
+  #center table { line-height: 1.25; }
+  #invite { width: 42%; right: 4%; bottom: 3%; }
+  #center:has(#history-actions:not([hidden])) #rules { display: none; }
+  #center:has(#continue-cup:not([hidden])) h2 { display: none; }
+  #center #continue-cup { font-size: 2.15cqw; }
+  #center #history { margin-top: .7cqw; padding-block: .4cqw; }
+  #center:has(#history-actions:not([hidden])) .match-head { margin-bottom: 0; }
+}

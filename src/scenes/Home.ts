@@ -1,4 +1,8 @@
-import { clearChallenge, readChallenge, scoreText, type Challenge } from '../systems/challenge'
+import { bindCenter } from './center'
+import { showCat } from './standings'
+import { book } from '../systems/challengeBook'
+import { modeTitle, newRace, readInvite, route, total, type Mode, type Race, type Ticket } from '../systems/tournament'
+import { clearChallenge, scoreText, verdict } from '../systems/challenge'
 import { play, resumeMusic, setMusic, setMusicDucked, unlockSound } from '../systems/feedback'
 import { balconyUnlocked, gardenUnlocked, kitchenUnlocked, storeUnlocked } from '../systems/run'
 import { Scene, Scenes } from 'phaser'
@@ -101,22 +105,33 @@ export class Home extends Scene {
     const store = home.querySelector<HTMLButtonElement>('#store')!
     const params = new URLSearchParams(location.search)
     const preview = params.get('level')
-    const challenge = readChallenge(params)
+    const challenge = readInvite(params)
     const invite = home.querySelector<HTMLElement>('#invite')!
     const accept = home.querySelector<HTMLButtonElement>('#accept')!
     const decline = home.querySelector<HTMLButtonElement>('#decline')!
     const chapters = home.querySelector<HTMLElement>('.chapters')!
     invite.hidden = !params.has('challenge')
-    start.hidden = chapters.hidden = !invite.hidden
+    const center = home.querySelector<HTMLElement>('#open-center')!
+    start.hidden = chapters.hidden = center.hidden = !invite.hidden
     accept.hidden = !challenge
     if (!invite.hidden) {
-      invite.querySelector('#invite-level')!.textContent = challenge?.level.chapter ?? '挑战链接无效或版本不兼容'
-      invite.querySelector('#invite-score')!.textContent = challenge ? '好友 ' + scoreText(challenge) : ''
+      const title = invite.querySelector<HTMLElement>('#inviter')!
+      if (challenge?.by) showCat(title, challenge.by)
+      else title.textContent = '好友挑战'
+      const mine = challenge && book.receive(challenge)
+      invite.querySelector('#invite-level')!.textContent = challenge ? modeTitle(challenge.mode) : '挑战链接无效或版本不兼容'
+      invite.querySelector('#invite-score')!.textContent = challenge ? '好友 ' + scoreText(total(challenge.scores)) : ''
+      invite.querySelector('#invite-note')!.textContent = mine && challenge ?
+        verdict(total(mine.scores), total(challenge.scores)) + ' · 已记入挑战中心' :
+        challenge?.mode === 'all' ? '先比总星数，再比总用时。重试累计用时。' : '星多者胜，同星比谁更快。挑战不影响冒险进度。'
+      accept.textContent = mine ? '再战一场' : '接受挑战'
+      decline.textContent = mine ? '查看战绩' : '普通冒险'
       decline.onclick = () => {
         clearChallenge()
         invite.hidden = true
-        start.hidden = chapters.hidden = false
-        start.focus()
+        start.hidden = chapters.hidden = center.hidden = false
+        if (mine) center.click()
+        else start.focus()
       }
     }
     store.hidden = !storeUnlocked() && preview !== '5'
@@ -126,20 +141,30 @@ export class Home extends Scene {
       !store.hidden ? store : !garden.hidden ? garden : balcony
     for (const button of [balcony, garden, store]) button.classList.toggle('primary', button === featured)
     kitchen.hidden = !kitchenUnlocked()
-    const enter = (id: Challenge['level']['id'], target?: Challenge) => {
+    const enter = (id: Exclude<Mode, 'all'>, race?: Race) => {
       name.blur()
       setMusic(id)
       unlockSound()
       play('start')
-      this.scene.start(id, { challenge: target, cat: profile.selected, name: profile.name || profile.selected.label })
+      const cat = cats.find(c => c.id === race?.by.cat) ?? profile.selected
+      this.scene.start(id, { race, cat, name: race?.by.name ?? (profile.name || cat.label) })
     }
-    if (challenge) accept.onclick = () => enter(challenge.level.id, challenge)
+    const begin = (mode: Mode, target?: Ticket, resume?: Race) => {
+      if (mode === 'all' && book.resume && !resume && !confirm('已有未完成的五关赛，确定覆盖进度重新开始吗？')) return
+      const by = { cat: profile.selected.id, name: profile.name || profile.selected.label }
+      const race = resume ?? newRace(mode, by, target)
+      if (params.has('challenge')) clearChallenge()
+      enter(route(mode)[race.done.length]!.id, race)
+    }
+    const closeCenter = bindCenter(home, begin)
+    if (challenge) accept.onclick = () => begin(challenge.mode, challenge)
     start.onclick = () => enter('lounge')
     kitchen.onclick = () => enter('kitchen')
     store.onclick = () => enter('store')
     garden.onclick = () => enter('garden')
     balcony.onclick = () => enter('balcony')
     this.events.once(Scenes.Events.SHUTDOWN, () => {
+      closeCenter()
       home.hidden = true
       accept.onclick = decline.onclick = null
       start.onclick = kitchen.onclick = balcony.onclick = garden.onclick = store.onclick = null
