@@ -595,3 +595,66 @@ html.zoomed #pad button,
 html.zoomed #breeds label {
   touch-action: pinch-zoom;
 }
+
+/* 好友挑战 */
+#invite {
+  position: absolute;
+  right: 5%;
+  bottom: 4%;
+  width: 39%;
+  padding: 1.5cqw;
+  text-align: center;
+  color: #553123;
+  background: radial-gradient(ellipse at top, #fffdf0, #ffe7bb);
+  border: .35cqw solid #683b2b;
+  box-shadow: 0 .55cqw #954926;
+  border-radius: 3cqw;
+  font-size: 2.3cqw;
+}
+#invite h2, #share-title { margin: 0 0 1cqw; color: #a64228; }
+#invite-score, #share-score { display: block; color: #18655e; margin-top: .6cqw; }
+#invite p { margin: 1cqw 0; font: 1.85cqw/1.5 system-ui, sans-serif; }
+#invite button { width: 80%; margin: 1.3cqw auto; height: 5cqw; }
+#target {
+  position: absolute;
+  top: calc(100% + .85cqw);
+  right: 0;
+  background: #18655e;
+  border: .15cqw solid #fff1d4;
+  border-radius: 99px;
+  padding: .2em .75em;
+  font: bold max(13px, 1.7cqw)/1.4 system-ui, sans-serif;
+}
+#room:has(#target:not([hidden])) #best { font-size: 2.3cqw; color: #a64228; }
+#score-card .choices { gap: 1cqw; }
+#score-card .choices button { padding-inline: 1.3cqw; white-space: nowrap; font-size: 2.25cqw; }
+#challenge { background: #ffd677; }
+#share-link {
+  width: 94%;
+  font: max(16px, 1.65cqw) monospace;
+  padding: 1cqw;
+  border: .18cqw solid #c89b6e;
+  border-radius: 1cqw;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+#share-status { margin: 1cqw 0 2cqw; font-size: 1.9cqw; }
+@container (width < 740px) {
+  .card { width: 86cqw; }
+  #score-card .choices button { font-size: 2.9cqw; padding-inline: 2cqw; }
+}
+#home:not([hidden]):has(#invite:not([hidden])) ~ #restore {
+  top: auto;
+  bottom: 3cqw;
+  right: 72%;
+  transform: translateX(50%);
+}
+#room:not([hidden]):has(#result:not([hidden])) ~ #restore {
+  right: 1cqw;
+  top: 3cqw;
+  bottom: auto;
+  transform: none;
+  writing-mode: vertical-rl;
+  padding: 1em .4em;
+}

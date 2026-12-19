@@ -93,3 +93,9 @@
 
 - 合并最新 `main`（`910ac87`，含场景配乐、触屏防误放大与渐进难度提示）后，在 Node.js 24.19.0、npm 11.17.0 与本地 Playwright Chromium 159.0.8154.6 下执行 `npm run typecheck`、`npm test`（12 个文件共 81/81 条单测通过）、`npm run build`（主分块约 1,265.66 kB，gzip 后约 344.21 kB），以及 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=... npm run test:e2e -- --workers=2 --trace off`（全量 44/44 条静态预览浏览器用例通过，桌面 1280×720 与手机横屏 844×390/320×568 均通过，零脚本/控制台/资源错误）。
 - 覆盖「猫猫犯罪记录」结算档案（真实损失、血压、失误数、心情、案情备注与分级印章）、静止 6 秒舔毛及任意输入打断、落水回档落地尴尬张望（仅视觉翻转不改逻辑朝向）、每条鱼干视觉微胖（不改变碰撞与跳高）及失误 3/5 次右上角背景层围观猫（排除主角防撞脸）。截图见 `test-results/` 对应目录中的 `groom.png`、`embarrassed.png`、`visitors.png`、`one-star.png` 和 `three-stars.png`。真机体感与扬声器仍待验证。
+
+## 好友挑战第一版
+
+- 五关均支持按本局星数和用时发起链接挑战、接受邀请、比较成绩、重试和回邀。挑战不写入普通冒险成绩。试玩步骤见 [README](../README.md#好友挑战)。
+- Node.js 24.22.3、Chromium 156.0.8078.79。执行 `npm ci --no-audit`、`npm run typecheck`、`npm test` 和 `npm run build`。100/100 条单测通过，类型检查和构建成功，Vite 仍提示 Phaser 所在分块较大。
+- 首轮执行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep 好友挑战`，桌面 1280×720 与横屏触控模拟 844×390 共 4/4 通过，检查了无效邀请、第五关直达、重试、对比、回邀、手动复制和存档隔离。截图见测试产物中对应目录的 `invite.png`、`duel.png` 和 `share.png`。真机和原生分享面板待验证。
