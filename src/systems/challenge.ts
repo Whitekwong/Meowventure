@@ -25,6 +25,8 @@ export function readChallenge(params: URLSearchParams): Challenge | undefined {
 export function clearChallenge() {
   const url = new URL(location.href)
   url.searchParams.delete('challenge')
+  url.searchParams.delete('cat')
+  url.searchParams.delete('name')
   history.replaceState(history.state, '', url)
 }
 
@@ -32,7 +34,11 @@ export function scoreText({ stars, ms }: Score) {
   return `${stars} 星 · ${clock(ms)}.${String(ms % 1000).padStart(3, '0')}`
 }
 
+export function compare(player: Score, friend: Score) {
+  return player.stars - friend.stars || friend.ms - player.ms
+}
+
 export function verdict(player: Score, friend: Score) {
-  const diff = player.stars - friend.stars || friend.ms - player.ms
+  const diff = compare(player, friend)
   return diff > 0 ? '挑战成功！' : diff < 0 ? '好友领先' : '平分秋色！'
 }

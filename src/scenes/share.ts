@@ -1,41 +1,46 @@
-import { challengeLink, scoreText, type Challenge } from '../systems/challenge'
+import { book } from '../systems/challengeBook'
+import { scoreText } from '../systems/challenge'
+import { inviteLink, modeTitle, total, type Ticket } from '../systems/tournament'
 
-export function bindShare(result: HTMLElement, signal: AbortSignal, current: () => Challenge) {
-  const find = (selector: string) => result.querySelector<HTMLElement>(selector)!
-  const share = find('#share-card')
-  const score = find('#score-card')
-  const link = result.querySelector<HTMLInputElement>('#share-link')!
+export function openShare(t: Ticket, trigger: HTMLElement, parent: HTMLElement) {
+  const share = document.querySelector<HTMLElement>('#share')!
+  const find = (selector: string) => share.querySelector<HTMLElement>(selector)!
+  const link = share.querySelector<HTMLInputElement>('#share-link')!
+  const anonymous = share.querySelector<HTMLInputElement>('#anonymous')!
   const status = find('#share-status')
   const send = find('#send-link')
   const copy = find('#copy-link')
-  const open = find('#challenge')
-  const options = { signal }
-  const fallback = '请选中链接，手动复制给好友'
+  const events = new AbortController()
+  const options = { signal: events.signal }
+  const fallback = '把链接发给好友，收到回邀后打开即可记入战绩'
+  book.remember(t)
   send.hidden = !navigator.share
-
-  open.addEventListener('click', () => {
-    const challenge = current()
-    link.value = challengeLink(location.href, challenge)
-    find('#share-score').textContent = challenge.level.chapter + '　' + scoreText(challenge)
+  find('#share-score').textContent = modeTitle(t.mode) + '　' + scoreText(total(t.scores))
+  anonymous.checked = !t.by
+  function update() {
+    link.value = inviteLink(location.href, t, anonymous.checked)
+    find('#share-by').textContent = anonymous.checked ? '匿名猫猫' : '分享猫名和头像 · ' + t.by?.name
     status.textContent = fallback
-    result.setAttribute('aria-labelledby', 'share-title')
-    score.hidden = true
-    share.hidden = false
-    copy.focus()
-  }, options)
+  }
+  update()
+  parent.inert = true
+  share.hidden = false
+  copy.focus()
+  anonymous.addEventListener('change', update, options)
   find('#close-share').addEventListener('click', () => {
-    result.setAttribute('aria-labelledby', 'win')
+    events.abort()
     share.hidden = true
-    score.hidden = false
-    open.focus()
+    parent.inert = false
+    trigger.focus()
   }, options)
   link.addEventListener('click', () => link.select(), options)
   copy.addEventListener('click', async () => {
+    const url = link.value
     try {
-      await navigator.clipboard.writeText(link.value)
-      status.textContent = '链接已复制，快发给好友吧！'
+      await navigator.clipboard.writeText(url)
+      if (!events.signal.aborted && link.value === url) status.textContent = '链接已复制，快发给好友吧！'
     } catch {
-      if (signal.aborted || share.hidden) return
+      if (events.signal.aborted) return
       link.focus()
       link.select()
       status.textContent = '请手动复制已选中的链接'
@@ -45,7 +50,7 @@ export function bindShare(result: HTMLElement, signal: AbortSignal, current: () 
     try {
       await navigator.share({ title: '猫猫大冒险 · 好友挑战', text: find('#share-score').textContent!, url: link.value })
     } catch (error) {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) status.textContent = fallback
+      if (!events.signal.aborted && !(error instanceof DOMException && error.name === 'AbortError')) status.textContent = fallback
     }
   }, options)
 }
