@@ -1,8 +1,9 @@
+import { career } from '../../src/systems/career'
 import { afterEach, expect, it, vi } from 'vitest'
 import { balcony } from '../../src/levels/balcony'
 import { blockedAbove, validateLevel } from '../../src/levels/lounge'
 import { Laundry } from '../../src/systems/laundry'
-import { balconyUnlocked, RunState } from '../../src/systems/run'
+import { RunState } from '../../src/systems/run'
 import { inWater } from '../../src/systems/water'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -46,7 +47,7 @@ it('三只袜子落进同一只花盆才计分，独立保存，重开清空', (
   const kitchen = { bestStars: 2, bestTimeMs: 16000 }
   let saved = JSON.stringify({ version: 1, kitchen })
   vi.stubGlobal('localStorage', { getItem: () => saved, setItem: (_: string, value: string) => { saved = value } })
-  expect(balconyUnlocked()).toBe(true)
+  expect(career().unlocked('balcony')).toBe(true)
   const run = new RunState(balcony)
   const task = run.prank as Laundry
   for (const { x, y, facing } of balcony.socks) {

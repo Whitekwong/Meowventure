@@ -1,9 +1,10 @@
+import { career } from '../../src/systems/career'
 import { afterEach, expect, it, vi } from 'vitest'
 import { checkout } from '../../src/config/game'
 import { validateLevel } from '../../src/levels/lounge'
 import { store } from '../../src/levels/store'
 import { Checkout } from '../../src/systems/checkout'
-import { RunState, storeUnlocked } from '../../src/systems/run'
+import { RunState } from '../../src/systems/run'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -56,7 +57,7 @@ it('收银机只计一次，花园解锁和三星纪录在重开后保留', () =
   const garden = { bestStars: 1, bestTimeMs: 21000 }
   let saved = JSON.stringify({ version: 1, garden })
   vi.stubGlobal('localStorage', { getItem: () => saved, setItem: (_: string, value: string) => { saved = value } })
-  expect(storeUnlocked()).toBe(true)
+  expect(career().unlocked('store')).toBe(true)
   const run = new RunState(store)
   const task = run.prank as Checkout
   const pad = { x: task.padX, y: store.register.y }

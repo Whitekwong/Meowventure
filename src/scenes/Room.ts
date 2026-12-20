@@ -19,6 +19,7 @@ import { visitorCount } from '../systems/catMood'
 import { bindControls } from '../systems/controls'
 import { buildCrimeReport } from '../systems/report'
 import { inWater } from '../systems/water'
+import { hasUnsavedResults } from '../systems/career'
 import { clock, RunState } from '../systems/run'
 
 function setText(element: Element, text: string) {
@@ -231,7 +232,8 @@ export class Room extends Scene {
       } else if (record) {
         finishedTicket = ticket(level.id, by, [score])
         setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
-        setText(find('#best'), `最佳 ${record.bestStars} 星　最快 ${clock(record.bestTimeMs)}`)
+        const warning = hasUnsavedResults() ? '　新进度仅本页有效' : ''
+        setText(find('#best'), `最佳 ${record.bestStars} 星　最快 ${clock(record.bestTimeMs)}${warning}`)
       }
       setText(find('#title'), run.prankDone ? '捣蛋成功 · ' + level.title : '捣蛋未完成 · 乖巧小猫')
       const report = buildCrimeReport(run)

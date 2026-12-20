@@ -21,7 +21,7 @@
 
 - LevelDefinition 包含 id、worldBounds、spawn、platforms、checkpoints、fish、props、prankId、goal。构建前检查 ID 唯一、位置在边界内、出生点可站立。
 - RunState 包含 checkpoint、collectedIds、prankDone、elapsedMs、finished。鱼干用 Set 去重。得分函数只读状态和关卡鱼干总数，返回 1～3 星。
-- 存档键 meowventure.save.v1。每关记录 bestStars 与 bestTimeMs。解析失败、版本不兼容或浏览器禁用存储时回退内存，不阻断游戏。
+- 冒险沿用 `meowventure.save.v1`。读档只接受版本 1 和已配置的关卡，逐关检查 `bestStars` 为 1、2 或 3，`bestTimeMs` 为正安全整数。损坏的条目不影响其他关卡。JSON 解析失败时下次通关可重建，读操作失败或版本不兼容时保留原文件。
 
 ## 操作与画面
 
@@ -45,7 +45,8 @@ PR 检查配置为执行 npm ci、类型检查、单测、构建和 Chromium 冒
 - 客厅宽 3840 px，镜头跟随脚底中心，背景以一半速度滚动。`src/levels/lounge.ts` 包含平台、鱼干、地毯、杯子、机器人路线、水洼和罐头。平台左上角定位，鱼干中心定位，出生点与道具以脚底定位。Vite 启动和构建检查 ID、边界和支撑面。
 - `src/scenes/Room.ts` 绑定一次物理步和 DOM 监听，退出时解绑。重试更换 `RunState`、清空输入、复位角色。碰水仅回到本局安全点。暂停和结算停止 Arcade World，计时、杯子飞行、机器人和角色动画均由固定物理步推进。
 - `src/systems/prank.ts` 管理杯子在桌面、飞行、落空、命中四种状态。机器人灯亮时出拳，杯子到达机器人顶面时按水平距离判定。命中锁定本局事件，机器人送杯到餐车。
-- `src/systems/run.ts` 只在触碰罐头时按本局鱼干集合和捣蛋结果结算一次。按 lounge、kitchen、balcony、garden 和 store 分开记录最高星数与最快时间。兼容旧客厅记录，写入失败时回退到内存。首页根据上一关的通关成绩显示厨房、阳台、花园和便利店入口。完整选关留给 M10。
+- `src/systems/run.ts` 只在触碰罐头时按本局鱼干集合和捣蛋结果结算一次。普通冒险交给 `src/systems/career.ts` 按关取最高星数和最短用时。写入失败时将新成绩暂存内存，读取和后续通关时合并所有待存关卡与本机纪录，整份写入成功后清空暂存。
+- 首页快捷入口和 `src/scenes/career.ts` 的五关档案共用 `career().unlocked`。档案每次打开时读取当前猫猫身份及冒险纪录，按 `levels` 顺序判断上一关是否通关。退出场景时移除事件和档案行。
 - `src/entities/room.ts` 管理家具和道具的绘制，图集来自 `public/assets/props/lounge.svg`。由 `src/entities/cat.ts` 在保持脚底坐标的前提下切换 68 和 30 px 高的矩形。低顶下松开时检查完整站立区域。猫饼不能跳跃或出拳。
 
 ### 提示与难度

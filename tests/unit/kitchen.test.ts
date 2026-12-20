@@ -1,9 +1,10 @@
+import { career } from '../../src/systems/career'
 import { afterEach, expect, it, vi } from 'vitest'
 import { kitchen } from '../../src/levels/kitchen'
 import { validateLevel } from '../../src/levels/lounge'
 import { inWater, waterPhase } from '../../src/systems/water'
 import { Prank } from '../../src/systems/prank'
-import { kitchenUnlocked, RunState } from '../../src/systems/run'
+import { RunState } from '../../src/systems/run'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -53,7 +54,7 @@ it('首关旧存档解锁厨房，各关星数和时间互不覆盖', () => {
   const lounge = { bestStars: 3, bestTimeMs: 13000 }
   let saved = JSON.stringify({ version: 1, lounge })
   vi.stubGlobal('localStorage', { getItem: () => saved, setItem: (_: string, value: string) => { saved = value } })
-  expect(kitchenUnlocked()).toBe(true)
+  expect(career().unlocked('kitchen')).toBe(true)
   const run = new RunState(kitchen)
   run.elapsedMs = 18000
   run.prank.phase = 'caught'
