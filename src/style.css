@@ -518,7 +518,7 @@ kbd:nth-child(n+3) { margin-left: .7em; }
 .settings { display: flex; justify-content: center; gap: 1cqw; }
 #home .settings { position: absolute; top: 3cqw; right: 3cqw; }
 .settings button { font-size: max(15px, 1.8cqw); padding: .5em .85em; }
-.settings button::before { content: '○'; }
+.settings [aria-pressed]::before { content: '○'; }
 .settings [aria-pressed="true"] { background: #206f66; color: #fff1d4; }
 .settings [aria-pressed="true"]::before { content: '✓'; }
 #pause { align-content: center; gap: 3cqw; }
@@ -760,3 +760,38 @@ html.zoomed #breeds label {
   #center #history { margin-top: .7cqw; padding-block: .4cqw; }
   #center:has(#history-actions:not([hidden])) .match-head { margin-bottom: 0; }
 }
+
+
+/* Shared volume panel for the home and pause screens. */
+#mixer:not([hidden]) ~ #restore { visibility: hidden; }
+#mixer .card { width: clamp(400px, 51cqw, 90cqw); max-width: 90cqw; }
+#mixer header, #mixer .level {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+}
+#mixer header {
+  justify-content: space-between;
+  padding-bottom: 1.2cqw;
+  margin-bottom: 1cqw;
+  border-bottom: .2cqw dashed #c89b6e;
+}
+#mix-title { margin: 0; font-size: max(22px, 3.2cqw); color: #a64228; }
+#mixer .level { font-size: max(17px, 2.2cqw); }
+#mixer input {
+  flex: 1;
+  min-width: 0;
+  height: max(48px, 5.6cqw);
+  margin: 0;
+  accent-color: #18746a;
+  cursor: pointer;
+  touch-action: none;
+}
+#mixer output {
+  width: 3.4em;
+  text-align: right;
+  color: #18655e;
+  font: bold max(16px, 2cqw)/1.3 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#mixer .choices button { min-width: 35%; font-size: max(17px, 2cqw); }

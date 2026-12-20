@@ -65,7 +65,8 @@ export function bindOrientation(game: Game) {
       if (!isZoomed()) event.preventDefault()
       return
     }
-    if (!isZoomed() && !(event.target instanceof HTMLInputElement && event.target.id === 'cat-name')) {
+    if (!isZoomed() && !(event.target instanceof HTMLInputElement &&
+      (event.target.id === 'cat-name' || event.target.type === 'range'))) {
       event.preventDefault()
     }
   }, active)

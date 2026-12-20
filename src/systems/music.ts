@@ -28,6 +28,7 @@ export class MusicPlayer {
   private paused = false
   private hidden = false
   private ducked = false
+  private duckTimer?: ReturnType<typeof setTimeout>
   private timer?: ReturnType<typeof setInterval>
   private nextStep = 0
   private nextStepTime = 0
@@ -110,7 +111,16 @@ export class MusicPlayer {
     }
   }
 
+  duckForCue() {
+    // A result screen owns its own ducking until the next scene.
+    if (this.ducked && !this.duckTimer) return
+    this.setDucked(true)
+    this.duckTimer = setTimeout(() => this.setDucked(false), musicMix.cueDuckMs)
+  }
+
   setDucked(value: boolean) {
+    clearTimeout(this.duckTimer)
+    this.duckTimer = undefined
     if (this.ducked === value) return
     this.ducked = value
     this.applyDucking()
@@ -154,6 +164,7 @@ export class MusicPlayer {
   }
 
   dispose() {
+    this.setDucked(false)
     this.stopPlayback(false)
     this.trackId = undefined
     this.track = undefined
