@@ -81,6 +81,10 @@
           <button id="store" class="primary" hidden><span>第五关 · </span>夜间便利店</button>
         </div>
         <div class="settings">
+          <button data-volume aria-haspopup="dialog" aria-controls="mixer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+            音量
+          </button>
           <button data-mute>静音</button>
           <button data-motion>减弱动效</button>
         </div>
@@ -161,6 +165,10 @@
         <span class="sr-only" role="status" id="landing"></span>
         <progress class="sr-only" aria-label="客厅位置" id="position"></progress>
         <div id="pause" hidden><div class="settings">
+          <button data-volume aria-haspopup="dialog" aria-controls="mixer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+            音量
+          </button>
           <button data-mute>静音</button>
           <button data-motion>减弱动效</button>
         </div>
@@ -221,6 +229,28 @@
               <button id="send-link" class="primary" hidden>系统分享</button>
             </div>
           </div>
+      </section>
+      <section id="mixer" class="veil" role="dialog" aria-modal="true" aria-labelledby="mix-title" hidden>
+        <div class="card">
+          <header>
+            <h2 id="mix-title">音量设置</h2>
+            <div class="settings"><button data-mute>全部静音</button></div>
+          </header>
+          <div class="level">
+            <label for="music-volume">背景音乐</label>
+            <input id="music-volume" type="range" min="0" max="100" step="5" />
+            <output for="music-volume"></output>
+          </div>
+          <div class="level">
+            <label for="effects-volume">游戏音效</label>
+            <input id="effects-volume" type="range" min="0" max="100" step="5" />
+            <output for="effects-volume"></output>
+          </div>
+          <div class="choices">
+            <button id="reset-volume">恢复默认</button>
+            <button class="primary" id="close-volume">完成</button>
+          </div>
+        </div>
       </section>
       <button id="restore" hidden>恢复自动旋转</button>
     </main>

@@ -305,3 +305,29 @@ it('静态音频映射覆盖全部七个场景且本地音频文件存在', () =
     expect(statSync(filePath).size).toBeGreaterThan(100_000)
   }
 })
+
+it('落水和犬吠暂时压低两种配乐，连续触发延长时间，结算与重试接管音量', () => {
+  const audio = createFakeAudio()
+  const player = new MusicPlayer()
+  player.attach(audio.context, audio.synthBus, audio.sampleBus)
+  const targets = () => audio.duckTargets.slice(-2)
+  const normal = [musicMix.masterGain, musicMix.sampleGain]
+  const quiet = [musicMix.duckedGain, musicMix.sampleDuckedGain]
+  player.duckForCue()
+  expect(targets()).toEqual(quiet)
+  vi.advanceTimersByTime(300)
+  player.duckForCue()
+  vi.advanceTimersByTime(musicMix.cueDuckMs - 1)
+  expect(targets()).toEqual(quiet)
+  vi.advanceTimersByTime(1)
+  expect(targets()).toEqual(normal)
+  player.duckForCue()
+  player.setDucked(true)
+  vi.advanceTimersByTime(1000)
+  expect(targets()).toEqual(quiet)
+  player.setDucked(false)
+  expect(targets()).toEqual(normal)
+  player.duckForCue()
+  player.dispose()
+  expect(vi.getTimerCount()).toBe(0)
+})

@@ -25,11 +25,18 @@ export interface MusicTrack {
   voices: readonly MusicVoice[]
 }
 
+export const effectPeaks = {
+  start: 0.16, jump: 0.18, fish: 0.21, punch: 0.20,
+  bark: 0.18, splash: 0.19, success: 0.21, win: 0.22,
+}
+
 export const musicMix = {
+  defaultPercent: 80,
+  cueDuckMs: 480,
   masterGain: 0.36,
   duckedGain: 0.14,
-  sampleGain: 0.52,
-  sampleDuckedGain: 0.22,
+  sampleGain: 0.33,
+  sampleDuckedGain: 0.14,
   lowpassHz: 3800,
   lowpassQ: 0.6,
   lookaheadMs: 80,

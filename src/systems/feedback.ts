@@ -1,12 +1,13 @@
-import { musicMix, type TrackId } from '../config/music'
+import { effectPeaks, musicMix, type TrackId } from '../config/music'
 import { MusicPlayer } from './music'
+import { bindVolume, loadVolume } from './volume'
 
 // One audio graph for the page. Only create/resume it inside a user gesture.
 let context: AudioContext | undefined
 let output: GainNode | undefined
-let synthFilter: BiquadFilterNode | undefined
-let synthBus: GainNode | undefined
-let sampleBus: GainNode | undefined
+let musicOutput: GainNode | undefined
+let effectsOutput: GainNode | undefined
+const levels = loadVolume()
 let muted = false
 let lifecycleBound = false
 const music = new MusicPlayer()
@@ -15,6 +16,19 @@ export let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const notes = {
   start: [392, 523], jump: [330, 494], fish: [784, 1047], punch: [196, 131],
   bark: [196, 147, 196, 131], splash: [392, 262, 165], success: [523, 659, 784], win: [523, 659, 784, 1047],
+}
+
+function silent() {
+  return muted || (!levels.music && !levels.effects)
+}
+
+function applyLevels() {
+  music.setMuted(muted || !levels.music)
+  if (!context || !musicOutput || !effectsOutput) return
+  const now = context.currentTime
+  musicOutput.gain.setTargetAtTime(levels.music / musicMix.defaultPercent, now, 0.01)
+  effectsOutput.gain.setTargetAtTime(levels.effects / musicMix.defaultPercent, now, 0.01)
+  if (silent()) setPlaybackSession(false)
 }
 
 // On iOS the default Web Audio session may follow the ring/silent switch.
@@ -29,7 +43,7 @@ function setPlaybackSession(active: boolean) {
 export function unlockSound() {
   const AudioContextClass = window.AudioContext ??
     (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-  if (muted || !AudioContextClass || document.hidden) return
+  if (silent() || !AudioContextClass || document.hidden) return
   setPlaybackSession(true)
   try {
     if (!context) {
@@ -38,19 +52,26 @@ export function unlockSound() {
       output = context.createGain()
       output.connect(context.destination)
 
-      synthFilter = context.createBiquadFilter()
+      musicOutput = context.createGain()
+      musicOutput.gain.value = levels.music / musicMix.defaultPercent
+      musicOutput.connect(output)
+      effectsOutput = context.createGain()
+      effectsOutput.gain.value = levels.effects / musicMix.defaultPercent
+      effectsOutput.connect(output)
+
+      const synthFilter = context.createBiquadFilter()
       synthFilter.type = 'lowpass'
       synthFilter.frequency.value = musicMix.lowpassHz
       synthFilter.Q.value = musicMix.lowpassQ
-      synthFilter.connect(output)
+      synthFilter.connect(musicOutput)
 
-      synthBus = context.createGain()
+      const synthBus = context.createGain()
       synthBus.gain.value = musicMix.masterGain
       synthBus.connect(synthFilter)
 
-      sampleBus = context.createGain()
+      const sampleBus = context.createGain()
       sampleBus.gain.value = musicMix.sampleGain
-      sampleBus.connect(output)
+      sampleBus.connect(musicOutput)
 
       music.attach(context, synthBus, sampleBus)
     }
@@ -81,7 +102,8 @@ export function setMusicDucked(ducked: boolean) {
 }
 
 export function play(cue: keyof typeof notes) {
-  if (!context || !output || muted) return
+  if (!context || !effectsOutput || muted || !levels.effects) return
+  if (cue === 'splash' || cue === 'bark') music.duckForCue()
   const audio = context
   for (const [i, frequency] of notes[cue].entries()) {
     const t = audio.currentTime + i * 0.075
@@ -90,9 +112,9 @@ export function play(cue: keyof typeof notes) {
     tone.type = 'triangle'
     tone.frequency.value = frequency
     volume.gain.setValueAtTime(0, t)
-    volume.gain.linearRampToValueAtTime(0.09, t + 0.01)
+    volume.gain.linearRampToValueAtTime(effectPeaks[cue], t + 0.01)
     volume.gain.exponentialRampToValueAtTime(0.0001, t + 0.19)
-    tone.connect(volume).connect(output)
+    tone.connect(volume).connect(effectsOutput)
     tone.start(t)
     tone.stop(t + 0.2)
   }
@@ -108,8 +130,7 @@ export function bindFeedback() {
   sound.forEach(b => b.onclick = () => {
     muted = !muted
     if (output) output.gain.value = muted ? 0 : 1
-    if (muted && context) setPlaybackSession(false)
-    music.setMuted(muted)
+    applyLevels()
     if (!muted) {
       unlockSound()
       play('fish')
@@ -122,6 +143,12 @@ export function bindFeedback() {
   })
   if (!lifecycleBound) {
     lifecycleBound = true
+    applyLevels()
+    bindVolume(levels, () => {
+      applyLevels()
+      if (!silent() && (!context || context.state !== 'running')) unlockSound()
+      else if (!silent()) setPlaybackSession(true)
+    }, () => play('fish'))
     // A browser may suspend audio again after the page returns from the background.
     const resumeOnGesture = (event: Event) => {
       if (context?.state === 'running' || document.hidden) return
@@ -133,7 +160,7 @@ export function bindFeedback() {
     document.addEventListener('click', resumeOnGesture, true)
     document.addEventListener('keydown', resumeOnGesture, true)
     const setHidden = (hidden: boolean) => {
-      if (context && !muted) setPlaybackSession(!hidden)
+      if (context && !silent()) setPlaybackSession(!hidden)
       music.setHidden(hidden)
     }
     document.addEventListener('visibilitychange', () => setHidden(document.hidden))
