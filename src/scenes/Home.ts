@@ -4,7 +4,8 @@ import { book } from '../systems/challengeBook'
 import { modeTitle, newRace, readInvite, route, total, type Mode, type Race, type Ticket } from '../systems/tournament'
 import { clearChallenge, scoreText, verdict } from '../systems/challenge'
 import { play, resumeMusic, setMusic, setMusicDucked, unlockSound } from '../systems/feedback'
-import { balconyUnlocked, gardenUnlocked, kitchenUnlocked, storeUnlocked } from '../systems/run'
+import { career } from '../systems/career'
+import { bindCareer } from './career'
 import { Scene, Scenes } from 'phaser'
 import { cats, nameLimit } from '../config/cats'
 import { loadProfile, nameCharacters } from '../systems/catProfile'
@@ -134,13 +135,14 @@ export class Home extends Scene {
         else start.focus()
       }
     }
-    store.hidden = !storeUnlocked() && preview !== '5'
-    garden.hidden = !gardenUnlocked() && preview !== '4'
-    balcony.hidden = !balconyUnlocked() && preview !== '3'
+    const progress = career()
+    store.hidden = !progress.unlocked('store') && preview !== '5'
+    garden.hidden = !progress.unlocked('garden') && preview !== '4'
+    balcony.hidden = !progress.unlocked('balcony') && preview !== '3'
     const featured = preview === '3' ? balcony : preview === '4' ? garden :
       !store.hidden ? store : !garden.hidden ? garden : balcony
     for (const button of [balcony, garden, store]) button.classList.toggle('primary', button === featured)
-    kitchen.hidden = !kitchenUnlocked()
+    kitchen.hidden = !progress.unlocked('kitchen')
     const enter = (id: Exclude<Mode, 'all'>, race?: Race) => {
       name.blur()
       setMusic(id)
@@ -156,6 +158,9 @@ export class Home extends Scene {
       if (params.has('challenge')) clearChallenge()
       enter(route(mode)[race.done.length]!.id, race)
     }
+    const closeCareer = bindCareer(home, () => ({
+      cat: profile.selected.id, name: profile.name || profile.selected.label,
+    }), enter)
     const closeCenter = bindCenter(home, begin)
     if (challenge) accept.onclick = () => begin(challenge.mode, challenge)
     start.onclick = () => enter('lounge')
@@ -164,6 +169,7 @@ export class Home extends Scene {
     garden.onclick = () => enter('garden')
     balcony.onclick = () => enter('balcony')
     this.events.once(Scenes.Events.SHUTDOWN, () => {
+      closeCareer()
       closeCenter()
       home.hidden = true
       accept.onclick = decline.onclick = null

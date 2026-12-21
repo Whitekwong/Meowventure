@@ -79,6 +79,14 @@
           <button id="balcony" class="primary" hidden><span>第三关 · </span>阳台晾猫日</button>
           <button id="garden" class="primary" hidden><span>第四关 · </span>纸箱花园</button>
           <button id="store" class="primary" hidden><span>第五关 · </span>夜间便利店</button>
+          <button id="open-career" aria-haspopup="dialog" aria-controls="career">
+            <svg viewBox="0 0 36 32" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+              <path fill="#ffd451" d="M2 27V4h12l4 4h13v19Z"/>
+              <path fill="#fff1d4" d="M2 28l4-15h28l-4 15Z"/>
+              <path fill="currentColor" stroke="none" d="m18 14 1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6Z"/>
+            </svg>
+            我的犯罪生涯
+          </button>
         </div>
         <div class="settings">
           <button data-volume aria-haspopup="dialog" aria-controls="mixer">
@@ -88,6 +96,34 @@
           <button data-mute>静音</button>
           <button data-motion>减弱动效</button>
         </div>
+      </section>
+      <section id="career" class="veil" hidden role="dialog" aria-modal="true" aria-labelledby="career-title">
+        <div class="card">
+          <div class="career-profile">
+            <h2 id="career-title">我的犯罪生涯</h2>
+            <bdi id="career-cat"></bdi>
+            <span id="career-rank"></span>
+            <div id="career-totals"></div>
+            <small id="career-note"></small>
+            <button id="close-career">返回首页</button>
+          </div>
+          <div id="case-list" role="group" aria-label="冒险选关"></div>
+        </div>
+        <template id="case-row">
+          <button>
+            <span class="case-number"></span>
+            <span class="case-name"></span>
+            <span class="case-record">
+              <span class="case-stars" aria-hidden="true">
+                <svg viewBox="0 0 60 60"><use href="#star"/></svg>
+                <svg viewBox="0 0 60 60"><use href="#star"/></svg>
+                <svg viewBox="0 0 60 60"><use href="#star"/></svg>
+              </span>
+              <span class="case-time"></span>
+            </span>
+            <span class="case-action"></span>
+          </button>
+        </template>
       </section>
       <section id="center" class="veil" hidden aria-label="挑战中心">
         <div class="card">

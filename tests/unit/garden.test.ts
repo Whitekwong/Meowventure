@@ -1,9 +1,10 @@
+import { career } from '../../src/systems/career'
 import { afterEach, expect, it, vi } from 'vitest'
 import { actions, watch } from '../../src/config/game'
 import { garden } from '../../src/levels/garden'
 import { validateLevel } from '../../src/levels/lounge'
 import { DogWatch } from '../../src/systems/dogWatch'
-import { gardenUnlocked, RunState } from '../../src/systems/run'
+import { RunState } from '../../src/systems/run'
 
 const first = { x: garden.guards[0].boxes[0]!, y: garden.spawn.y }
 const near = { ...garden.yarn, x: garden.yarn.x - 70 }
@@ -58,7 +59,7 @@ it('追满一圈才计一次，保留阳台成绩，重开清空追球', () => {
   const balcony = { bestStars: 1, bestTimeMs: 20300 }
   let saved = JSON.stringify({ version: 1, balcony })
   vi.stubGlobal('localStorage', { getItem: () => saved, setItem: (_: string, value: string) => { saved = value } })
-  expect(gardenUnlocked()).toBe(true)
+  expect(career().unlocked('garden')).toBe(true)
   const run = new RunState(garden)
   const task = run.prank as DogWatch
   const start = task.pose.dog
