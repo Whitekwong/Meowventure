@@ -794,7 +794,7 @@ html.zoomed #breeds label {
 /* 冒险档案 */
 #career:not([hidden]) ~ #restore { visibility: hidden; }
 #career .card {
-  width: 89cqw;
+  width: 94cqw;
   padding: 2cqw;
   display: grid;
   grid-template-columns: 26cqw 1fr;
@@ -807,7 +807,7 @@ html.zoomed #breeds label {
   padding-right: 2cqw;
   border-right: .22cqw dashed #cc9160;
 }
-#career-title { margin: 0; font: normal 3.55cqw Kuaile, sans-serif; color: #a64228; }
+#career-title, #archive-nav h2 { margin: 0; font: normal 3.55cqw Kuaile, sans-serif; color: #a64228; }
 #career-cat {
   display: grid;
   justify-items: center;
@@ -818,7 +818,7 @@ html.zoomed #breeds label {
   white-space: nowrap;
 }
 #career-cat .portrait {
-  width: 12cqw;
+  width: 9cqw;
   background-color: #a6e1c8;
   border: .35cqw solid #fffef1;
   box-shadow: 0 0 0 .23cqw #825037, 0 .5cqw #ad7353;
@@ -834,9 +834,9 @@ html.zoomed #breeds label {
 }
 #career-totals { color: #18655e; font: bold 2.1cqw system-ui, sans-serif; }
 #career-note { font: 1.8cqw system-ui, sans-serif; }
-#close-career { width: 19cqw; height: 5.3cqw; }
-#case-list { display: grid; gap: 1cqw; }
-#case-list button {
+.career-profile button { width: 21.5cqw; height: 5.4cqw; font-size: 2.35cqw; padding: 0; }
+#case-list, #file-list { display: grid; gap: 1cqw; }
+#case-list button, #file-list button {
   display: grid;
   grid-template-columns: 5cqw 1fr 17cqw 12cqw;
   height: 8.2cqw;
@@ -866,7 +866,7 @@ html.zoomed #breeds label {
   padding: .4em 0;
   border-radius: 99px;
 }
-#case-list button:disabled {
+#case-list button:disabled, #file-list button:disabled {
   cursor: default;
   color: #795944;
   background: #edd7b6;
@@ -878,8 +878,143 @@ html.zoomed #breeds label {
 #case-list button:disabled .case-number { background: #fff1d48c; }
 #case-list button:disabled .case-action { font-size: 2cqw; background: #ffefd3; color: #784326; }
 @container (width < 640px) {
-  #career .card { padding: 1.6cqw; width: 94cqw; }
-  #case-list { gap: .85cqw; }
+  #career .card { padding: 1.6cqw; }
+  #case-list, #file-list { gap: .85cqw; }
   #case-list button { grid-template-columns: 5cqw 1fr 19cqw 13cqw; }
   .case-time, #career-note { font-size: 2cqw; }
 }
+
+/* 犯罪档案馆 */
+.case-name small, #file-list small {
+  display: block;
+  font: 1.68cqw/1.25 system-ui, sans-serif;
+  color: #79543b;
+}
+#archive-nav button[aria-pressed="true"] {
+  color: #fff8de;
+  background: #20796e;
+  box-shadow: 0 .4cqw #154542;
+}
+#archive-nav svg { width: 15cqw; transform: rotate(-6deg); }
+#file-list button { grid-template-columns: 11cqw 1fr 13cqw; }
+#file-list button > span { text-align: left; font-size: 2.2cqw; }
+#file-list button > strong {
+  font: normal 2.1cqw Kuaile, sans-serif;
+  color: #fff7dc;
+  background: #22796d;
+  border-radius: 99px;
+  padding: .45em .1em;
+}
+#file-list button:disabled strong { background: #ffefd3; color: #784326; }
+#file-list small { font-size: 1.95cqw; margin-top: .25cqw; }
+#file-list bdi {
+  display: grid;
+  justify-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  font: bold 1.35cqw/1.4 system-ui, sans-serif;
+}
+#file-list .portrait { width: 4.6cqw; margin: 0; background-color: #ffe29b; }
+#file-list i, #medals i {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 5.5cqw;
+  height: 5.5cqw;
+  color: #986438;
+  background: #ffe8b7;
+  border-radius: 50%;
+  border: .25cqw dashed;
+  font: bold 3cqw/1 system-ui, sans-serif;
+}
+#medals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 1cqw;
+  height: max(45cqw, 260px);
+}
+#medals > div {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  border: .22cqw dashed #c89869;
+  border-radius: 1.6cqw;
+  color: #795944;
+  background: #ffefd6;
+  gap: .36cqw;
+}
+#medals .earned {
+  background: linear-gradient(#fffdf4,#fff4cd);
+  border: .25cqw solid #c57b2c;
+  box-shadow: inset 0 0 0 .3cqw white, 0 .25cqw #c57b2c;
+  color: #166354;
+}
+#medals .earned i {
+  background: linear-gradient(140deg, #ffe779, #ffb936);
+  border: .35cqw double #a84a13;
+  color: #883d16;
+  font-size: 2.4cqw;
+  box-shadow: 0 .3cqw #b75419;
+  transform: rotate(-7deg);
+}
+#medals strong { font: normal 2.6cqw Kuaile, sans-serif; }
+#medals small { font: 1.85cqw/1.25 system-ui, sans-serif; }
+#case-detail {
+  display: grid;
+  padding: 1.6cqw;
+  background: #fffdf4;
+  border: .26cqw dashed #c89b6e;
+  border-radius: 1.6cqw;
+  align-content: space-between;
+  min-height: 45cqw;
+}
+#case-detail header, #culprit { display: flex; align-items: center; gap: 1.2cqw; }
+#culprit { font: bold 2.6cqw system-ui, sans-serif; overflow: hidden; white-space: nowrap; }
+#culprit .portrait { display: block; flex-shrink: 0; }
+#file-stamp {
+  margin-left: auto;
+  transform: rotate(-8deg);
+  border: .4cqw double;
+  border-radius: .7cqw;
+  color: #b7362d;
+  padding: .3em .7em;
+  white-space: nowrap;
+}
+#case-detail h3 { margin: 0; font: normal 2.8cqw Kuaile, sans-serif; }
+#file-stats {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  text-align: left;
+  border-block: .2cqw dashed #ddb585;
+  padding: 1cqw;
+  font: 2cqw/1.7 system-ui, sans-serif;
+}
+#file-note, #file-summary { font: bold 2.15cqw system-ui, sans-serif; color: #17675d; }
+#replay-file:disabled { display: none; }
+#discoveries {
+  background: #ffda85;
+  color: #85331b;
+  border-radius: 1cqw;
+  font: bold 1.86cqw/1.45 system-ui, sans-serif;
+  margin: .35cqw 0;
+}
+#score-card:has(#discoveries:not([hidden])) { padding-block: 1.1cqw 1.4cqw; }
+@container (width < 720px) {
+  .career-profile { row-gap: .72cqw; }
+  #career-cat .portrait { width: 7.8cqw; }
+  .case-name small { font-size: 1.72cqw; }
+  #case-list button { grid-template-columns: 5cqw 1fr 17cqw 11cqw; }
+}
+
+.case-name:has(em) { font-size: 2.2cqw; }
+.case-name em { color: #18655e; font: bold 1.5cqw system-ui, sans-serif; margin-left: .45cqw; }
+#medals svg {
+  width: 3.6cqw;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#medals use[href="#paw"] { fill: currentColor; stroke: none; }

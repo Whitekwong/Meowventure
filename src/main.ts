@@ -1,7 +1,7 @@
 import { levels } from './levels'
 import { bindFeedback } from './systems/feedback'
 import { CANVAS, Game, Scale } from 'phaser'
-import { gravity, viewport } from './config/game'
+import { gravity, physicsFps, viewport } from './config/game'
 import { bindOrientation } from './orientation'
 import { Home } from './scenes/Home'
 import { Room } from './scenes/Room'
@@ -15,7 +15,7 @@ const game = new Game({
   audio: { noAudio: true },
   physics: {
     default: 'arcade',
-    arcade: { gravity: { x: 0, y: gravity }, fixedStep: true, fps: 60 },
+    arcade: { gravity: { x: 0, y: gravity }, fixedStep: true, fps: physicsFps },
   },
   scene: [Home, ...levels.map(level => new Room(level))],
 })

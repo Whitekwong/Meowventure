@@ -26,7 +26,8 @@ it('重玩二星只更新更快的时间，重新加载后仍保留三星', asyn
   run.prank.phase = 'caught'
   run.finish()
   const best = { bestStars: 3, bestTimeMs: 15432 }
-  expect(store.setItem).toHaveBeenCalledWith(key, JSON.stringify({ version: 1, lounge: best }))
+  expect(store.setItem).toHaveBeenCalledWith(key, expect.any(String))
+  expect(JSON.parse(store.getItem()!)).toMatchObject({ version: 1, lounge: best, archive: { pranks: ['lounge'] } })
   vi.resetModules()
   const { career } = await import('../../src/systems/career')
   expect(career()).toMatchObject({ records: { lounge: best }, completed: 1, stars: 3, persistent: true })
@@ -70,7 +71,7 @@ it('写入恢复后补存所有关卡，并合并其他页面刷新过的纪录'
   expect(career().stars).toBe(6)
   saveResult('balcony', 1, 45000)
   expect(career().persistent).toBe(true)
-  expect(JSON.parse(store.getItem()!)).toEqual({
+  expect(JSON.parse(store.getItem()!)).toMatchObject({
     version: 1, lounge: { bestStars: 3, bestTimeMs: 17000 },
     kitchen: { bestStars: 3, bestTimeMs: 27000 },
     balcony: { bestStars: 1, bestTimeMs: 45000 },

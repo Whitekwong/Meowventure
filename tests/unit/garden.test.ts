@@ -74,6 +74,8 @@ it('追满一圈才计一次，保留阳台成绩，重开清空追球', () => {
   expect(run.prankDone).toBe(true)
   run.elapsedMs = 23000
   run.finish()
-  expect(JSON.parse(saved)).toEqual({ version: 1, balcony, garden: { bestStars: 2, bestTimeMs: 23000 } })
+  expect(JSON.parse(saved)).toEqual({ archive: expect.objectContaining({
+    cards: expect.objectContaining({ garden: expect.objectContaining({ title: garden.title }) }),
+  }), version: 1, balcony, garden: { bestStars: 2, bestTimeMs: 23000 } })
   expect(new RunState(garden).prankDone).toBe(false)
 })

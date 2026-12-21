@@ -62,5 +62,7 @@ it('首关旧存档解锁厨房，各关星数和时间互不覆盖', () => {
   const first = new RunState()
   first.elapsedMs = 15000
   first.finish()
-  expect(JSON.parse(saved)).toEqual({ version: 1, lounge, kitchen: { bestStars: 2, bestTimeMs: 18000 } })
+  expect(JSON.parse(saved)).toEqual({ archive: expect.objectContaining({
+    cards: expect.objectContaining({ kitchen: expect.objectContaining({ title: kitchen.title }) }),
+  }), version: 1, lounge, kitchen: { bestStars: 2, bestTimeMs: 18000 } })
 })
