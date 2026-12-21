@@ -146,3 +146,10 @@
 - 单测在重新加载存档后核对二星、二星、三星、二星的单局顺序，确认最高星为 2、2、3、3。覆盖首张卡与猫咪身份、旧二星和三星、坏卡片、写入恢复、六个成就的边界、重复结算和挑战隔离。
 - 本机执行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep '小屏手动|犯罪档案馆|双向钻沙发|纸箱花园 · 拍球|我的犯罪生涯|接受邀请'`，14/14 通过。客厅三星后刷新并换猫查看旧卡，重玩使用当前猫。花园暂停后继续，踩水回安全点，结算获得「监控死角」。核对邀请、损坏和禁用存储、补录入口与隐藏线索。
 - 桌面 1280×720、触控模拟 844×390 输出 `archive.png`、`first-card.png`、`medals.png`，320×568 手动横屏输出 `medals-rotated.png`。调整地图宽度后复跑小屏、档案馆和客厅三星路线，6/6 通过。全量浏览器回归见 PR 检查，未验证真机。
+
+## 圣诞彩蛋 · 平安夜响叮当
+
+- `261e113` 加入全年可玩的隐藏关。入口和两条路线见 [README](../README.md)。不改变 M14 排期、五关赛程和存档。桌面键盘和模拟横屏触控均覆盖一星、三星、失焦恢复、落水保留鱼干和铃铛、重玩清空、返回首页和进入客厅。
+- Node.js 24.22.3、Chromium 156.0.8078.79。执行 `npm ci --no-audit`、`npm run typecheck`、`npm test`（125/125）和 `npm run build`。构建成功，Vite 提示主分块较大，gzip 后约 355 KB。
+- 静态预览运行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep '圣诞袜|按住方向连续|五关解锁|切换猫猫|好友挑战 · 无效|五关全能赛|犯罪档案馆|首次操作后才发声'`。首轮 18/20。小屏检查仍预期 11 个按钮，截图显示音量按钮遮住圣诞袜。窄屏把袜子移到标题左侧，核对 12 个按钮尺寸及间距，并新增手动横屏进关检查。
+- 调整后重新构建，将筛选改为 `--grep '圣诞袜|五关解锁'`，6/6 通过，无脚本、控制台和资源错误。截图在 `test-results/` 对应目录下，桌面 1280×720 和模拟横屏 844×390 有 `stocking.png`、`christmas.png`、`lit-tree.png` 和 `christmas-score.png`，320×568 手动横屏有 `all-levels.png` 和 `christmas-rotated.png`。未跑全量浏览器回归，未验证手机真机和扬声器。

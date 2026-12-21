@@ -1032,3 +1032,6 @@ html.zoomed #breeds label {
 #stocking svg { width: 100%; }
 #stocking:active svg { transform-origin: 72% 0; transform: rotate(-12deg); }
 #home:has(#invite:not([hidden])) #stocking { display: none; }
+@container (width < 780px) {
+  #stocking { left: .6%; }
+}

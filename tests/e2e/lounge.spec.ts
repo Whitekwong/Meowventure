@@ -1204,7 +1204,7 @@ test('夜间便利店 · 五关解锁后小屏手动横屏仍能选关', async (
   await expect(page.locator('#store')).toBeVisible()
   await page.screenshot({ path: info.outputPath('all-levels.png') })
   const buttons = page.locator('#home button:visible, #restore:visible')
-  await expect(buttons).toHaveCount(11)
+  await expect(buttons).toHaveCount(12)
   const boxes = await buttons.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()))
   for (const [i, a] of boxes.entries()) {
     expect(Math.min(a.width, a.height)).toBeGreaterThanOrEqual(48)
@@ -1226,6 +1226,10 @@ test('夜间便利店 · 五关解锁后小屏手动横屏仍能选关', async (
   await press('#store')
   await landOn(page, '地面')
   await expect(page.locator('#room')).toHaveAttribute('aria-label', '第五关 · 夜间便利店')
+  await press('#back')
+  for (let i = 0; i < 3; i++) await press('#stocking')
+  await landOn(page, '雪地')
+  await page.screenshot({ path: info.outputPath('christmas-rotated.png') })
 })
 
 test('背景音乐按手势解锁循环，并在暂停、静音和返回首页时正确启停', async ({ page, hasTouch }, info) => {
