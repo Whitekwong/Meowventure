@@ -1,7 +1,8 @@
 import { openShare } from './share'
 import { standings } from './standings'
 import { book } from '../systems/challengeBook'
-import { advance, newRace, route, ticket, total, type Race, type Ticket } from '../systems/tournament'
+import { returnResult, watchSync } from '../systems/challengeSync'
+import { advance, newRace, route, syncEnabled, ticket, total, type Race, type Ticket } from '../systems/tournament'
 import { compare, scoreText, verdict } from '../systems/challenge'
 import { Checkout } from '../systems/checkout'
 import { drawEnding } from '../entities/store'
@@ -109,6 +110,9 @@ export class Room extends Scene {
     const finale = level.id === 'store' ? drawEnding(this, player.cat) : undefined
     const controls = new AbortController()
     const options = { signal: controls.signal }
+    const replyStatus = find('#reply-status')
+    replyStatus.hidden = true
+    watchSync(text => setText(replyStatus, text), controls.signal)
     const { input, reset } = bindControls(room, controls.signal)
 
     let finishedTicket: Ticket
@@ -230,7 +234,14 @@ export class Room extends Scene {
         }
         if (!next) {
           finishedTicket = ticket(race.mode, race.by, following.done, rival?.id === 'legacy' ? undefined : rival?.id)
-          if (rival) book.record(finishedTicket, rival)
+          if (rival) {
+            if (race.returnScore === 'anonymous') delete finishedTicket.by
+            book.record(finishedTicket, rival)
+            if (syncEnabled && race.returnScore && rival.id.length === 32) {
+              replyStatus.hidden = false
+              returnResult(finishedTicket)
+            }
+          }
         }
       } else if (record) {
         finishedTicket = ticket(level.id, by, [score])
@@ -351,7 +362,7 @@ export class Room extends Scene {
     find('#retry').addEventListener('click', restart, options)
     if (next) find('#next').addEventListener('click', () => this.scene.start(next, { ...player, race: following }), options)
     again.addEventListener('click', () => {
-      if (cup) this.scene.start('lounge', { ...player, race: newRace('all', race.by, rival) })
+      if (cup) this.scene.start('lounge', { ...player, race: { ...newRace('all', race.by, rival), returnScore: race.returnScore } })
       else restart()
     }, options)
     find('#suspend').addEventListener('click', suspend, options)

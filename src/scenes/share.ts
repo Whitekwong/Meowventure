@@ -1,6 +1,7 @@
 import { book } from '../systems/challengeBook'
+import { registerInvite, watchSync } from '../systems/challengeSync'
 import { scoreText } from '../systems/challenge'
-import { inviteLink, modeTitle, total, type Ticket } from '../systems/tournament'
+import { inviteLink, modeTitle, syncEnabled, total, type Ticket } from '../systems/tournament'
 
 export function openShare(t: Ticket, trigger: HTMLElement, parent: HTMLElement) {
   const share = document.querySelector<HTMLElement>('#share')!
@@ -10,25 +11,75 @@ export function openShare(t: Ticket, trigger: HTMLElement, parent: HTMLElement) 
   const status = find('#share-status')
   const send = find('#send-link')
   const copy = find('#copy-link')
+  const poster = share.querySelector<HTMLImageElement>('#poster-image')!
+  const save = share.querySelector<HTMLButtonElement>('#save-poster')!
+  const sendPoster = find('#send-poster')
+  const note = find('#poster-note')
+  let file: File | undefined
+  let revision = 0
   const events = new AbortController()
   const options = { signal: events.signal }
   const fallback = '把链接发给好友，收到回邀后打开即可记入战绩'
   book.remember(t)
+  registerInvite(t)
   send.hidden = !navigator.share
   find('#share-score').textContent = modeTitle(t.mode) + '　' + scoreText(total(t.scores))
   anonymous.checked = !t.by
+  anonymous.disabled = !t.by
+  let hint = fallback
+  watchSync(text => {
+    if (!syncEnabled || t.id.length !== 32 || !text) return
+    hint = text === '战绩已同步' ? '7 天内好友应战后，重进游戏自动收取战报' : text
+    if (status.textContent === fallback || status.textContent === '正在同步…') status.textContent = hint
+  }, events.signal)
+  function resetPoster() {
+    revision++
+    if (poster.src) URL.revokeObjectURL(poster.src)
+    poster.removeAttribute('src')
+    file = undefined
+    save.disabled = sendPoster.hidden = poster.hidden = true
+  }
   function update() {
+    resetPoster()
     link.value = inviteLink(location.href, t, anonymous.checked)
     find('#share-by').textContent = anonymous.checked ? '匿名猫猫' : '分享猫名和头像 · ' + t.by?.name
-    status.textContent = fallback
+    status.textContent = hint
+    note.textContent = '正在绘制海报…'
+    const current = revision
+    const url = link.value
+    const shown = anonymous.checked ? { ...t, by: undefined } : t
+    void import('./poster').then(({ makePoster }) => makePoster(shown, url)).then(blob => {
+      if (current !== revision) return
+      poster.src = URL.createObjectURL(blob)
+      save.disabled = poster.hidden = false
+      note.textContent = '微信长按图片保存或转发'
+      if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && typeof File === 'function') {
+        file = new File([blob], '猫猫大冒险-好友挑战.png', { type: blob.type })
+        sendPoster.hidden = !navigator.canShare({ files: [file] })
+      }
+    }).catch(() => {
+      if (current === revision) note.textContent = '海报生成失败，请复制链接'
+    })
   }
   update()
   parent.inert = true
   share.hidden = false
   copy.focus()
   anonymous.addEventListener('change', update, options)
+  save.addEventListener('click', () => {
+    const a = document.createElement('a')
+    a.download = '猫猫大冒险-好友挑战.png'
+    a.href = poster.src
+    a.click()
+  }, options)
+  sendPoster.addEventListener('click', async () => {
+    if (!file) return
+    try { await navigator.share({ files: [file] }) }
+    catch { if (!events.signal.aborted) status.textContent = '也可以长按海报保存后转发' }
+  }, options)
   find('#close-share').addEventListener('click', () => {
     events.abort()
+    resetPoster()
     share.hidden = true
     parent.inert = false
     trigger.focus()
@@ -50,7 +101,7 @@ export function openShare(t: Ticket, trigger: HTMLElement, parent: HTMLElement) 
     try {
       await navigator.share({ title: '猫猫大冒险 · 好友挑战', text: find('#share-score').textContent!, url: link.value })
     } catch (error) {
-      if (!events.signal.aborted && !(error instanceof DOMException && error.name === 'AbortError')) status.textContent = fallback
+      if (!events.signal.aborted && !(error instanceof DOMException && error.name === 'AbortError')) status.textContent = hint
     }
   }, options)
 }
