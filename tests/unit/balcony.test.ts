@@ -67,6 +67,8 @@ it('三只袜子落进同一只花盆才计分，独立保存，重开清空', (
   }
   run.elapsedMs = 24000
   expect(run.finish()?.bestStars).toBe(2)
-  expect(JSON.parse(saved)).toEqual({ version: 1, kitchen, balcony: { bestStars: 2, bestTimeMs: 24000 } })
+  expect(JSON.parse(saved)).toEqual({ archive: expect.objectContaining({
+    cards: expect.objectContaining({ balcony: expect.objectContaining({ title: balcony.title }) }),
+  }), version: 1, kitchen, balcony: { bestStars: 2, bestTimeMs: 24000 } })
   expect(new RunState(balcony).prankDone).toBe(false)
 })

@@ -190,7 +190,11 @@ export class Room extends Scene {
     find('#score').addEventListener('click', showScore, options)
     const finish = () => {
       if (run.finished) return
-      const record = run.finish(race ? 'challenge' : 'adventure')
+      const by = { cat: player.cat.id, name: player.name }
+      const record = run.finish(race ? 'challenge' : 'adventure', by)
+      const discoveries = find('#discoveries')
+      discoveries.hidden = !run.discoveries.length
+      setText(discoveries, run.discoveries.join(' · '))
       freeze()
       play('win')
       if (finale) {
@@ -204,7 +208,6 @@ export class Room extends Scene {
       stars.setAttribute('aria-label', `${run.stars} 星`)
       stars.querySelectorAll('svg').forEach((star, i) => star.classList.toggle('earned', i < run.stars))
       const score = { stars: run.stars, ms: Math.round(run.elapsedMs), falls: run.falls }
-      const by = { cat: player.cat.id, name: player.name }
       if (race) {
         following = advance({ ...race, spent, falls }, score)
         if (cup) {
@@ -300,6 +303,7 @@ export class Room extends Scene {
       if (stayHidden && (input.active('left') || input.active('right') || input.active('flatten') ||
         input.active('jump') || input.active('punch'))) stayHidden = false
       cat.setFlat(stayHidden || input.active('flatten') || (cat.flat && blockedAbove(feet, level.platforms)))
+      if (cat.flat) run.flatTicks++
       const { speed, jump, punch } = input.step(!!surface, ms, cat.flat)
       cat.turn(speed)
       body.setVelocityX(speed)
@@ -312,7 +316,7 @@ export class Room extends Scene {
         gate.active = !run.prank.open
       }
       if (punch && cat.punch()) {
-        run.prank.swat(feet, cat.facing)
+        run.swat(feet, cat.facing)
         play('punch')
       }
       const done = run.prankDone

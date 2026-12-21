@@ -11,7 +11,7 @@ export class DogWatch {
   private exposedMs = 0
   hiddenAt?: number
   noticeMs = 0
-  private warned = false
+  spotted = false
 
   constructor(readonly level: GardenLevel) {}
 
@@ -40,9 +40,9 @@ export class DogWatch {
     this.exposedMs = seen ? this.exposedMs + ms : 0
     if (this.exposedMs < spottedMs) return false
     this.exposedMs = 0
-    if (!this.warned) {
+    if (!this.spotted) {
       this.noticeMs = hints.firstSightingMs
-      this.warned = true
+      this.spotted = true
     }
     return true
   }

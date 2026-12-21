@@ -1,3 +1,4 @@
+export const physicsFps = 60
 export const viewport = { width: 1280, height: 720 }
 export const gravity = 1600
 export const dropHeight = 112

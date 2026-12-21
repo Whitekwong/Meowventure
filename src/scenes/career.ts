@@ -1,3 +1,4 @@
+import { bindArchive, replayHint } from './archive'
 import { levels } from '../levels'
 import type { LevelDefinition } from '../levels/lounge'
 import { career } from '../systems/career'
@@ -13,8 +14,11 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
   const list = get('#case-list')
   const template = panel.querySelector<HTMLTemplateElement>('#case-row')!
 
+  const archive = bindArchive(panel, enter)
   function render() {
-    const { records, stars, completed, persistent, unlocked } = career()
+    const progress = career()
+    archive.render(progress)
+    const { records, stars, completed, persistent, unlocked } = progress
     const max = levels.length * 3
     showCat(get('#career-cat'), identity())
     get('#career-rank').textContent = stars === max ? '满星大盗' : completed === levels.length ? '罐头大亨' :
@@ -27,13 +31,20 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
       row.disabled = !unlocked(id)
       const action = row.disabled ? `先过第${index}关` : best ? '重玩' : '出发'
       row.querySelector('.case-number')!.textContent = String(index + 1).padStart(2, '0')
-      row.querySelector('.case-name')!.textContent = chapter.split(' · ')[1]!
+      row.querySelector('.case-name span')!.textContent = chapter.split(' · ')[1]!
+      if (progress.archive.fish.includes(id) && !progress.archive.pranks.includes(id)) {
+        const tag = document.createElement('em')
+        tag.textContent = '鱼干齐'
+        row.querySelector('.case-name span')!.append(tag)
+      }
+      const hint = row.disabled ? '' : replayHint(progress, id)
+      row.querySelector('.case-name small')!.textContent = hint
       row.querySelector('.case-action')!.textContent = action
       const ms = best?.bestTimeMs
       const time = ms ? `最快 ${clock(ms)}.${String(ms % 1000).padStart(3, '0')}` : '尚未通关'
       row.querySelector('.case-time')!.textContent = time
       row.querySelectorAll('svg').forEach((star, i) => star.classList.toggle('earned', i < (best?.bestStars ?? 0)))
-      row.setAttribute('aria-label', `${chapter}，${best?.bestStars ?? 0} 星，${time}，${action}`)
+      row.setAttribute('aria-label', `${chapter}，${best?.bestStars ?? 0} 星，${time}，${action} ${row.querySelector('em')?.textContent ?? ''} ${hint}`)
       row.onclick = () => enter(id)
       return row
     }))
@@ -43,6 +54,7 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
     panel.hidden = true
     home.inert = false
     list.replaceChildren()
+    archive.reset()
     open.focus()
   }
   open.onclick = () => {
@@ -53,10 +65,14 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
   }
   back.onclick = close
   panel.onkeydown = event => {
-    if (event.key === 'Escape') close()
+    if (event.key === 'Escape') {
+      if (list.hidden) archive.back()
+      else close()
+    }
   }
   return () => {
     if (!panel.hidden) close()
+    archive.destroy()
     open.onclick = back.onclick = panel.onkeydown = null
   }
 }

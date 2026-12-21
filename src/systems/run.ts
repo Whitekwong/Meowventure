@@ -1,3 +1,6 @@
+import { cats } from '../config/cats'
+import { archiveRun } from './archive'
+import type { Identity } from './tournament'
 import { saveResult } from './career'
 import { Checkout } from './checkout'
 import { DogWatch } from './dogWatch'
@@ -19,6 +22,9 @@ export class RunState {
 
   elapsedMs = 0
   falls = 0
+  flatTicks = 0
+  cups = 0
+  discoveries: string[] = []
   finished = false
 
   get prankDone() {
@@ -30,11 +36,17 @@ export class RunState {
     return 1 + Number(this.collectedIds.size === this.level.fish.length) + Number(this.prankDone)
   }
 
-  finish(mode: 'adventure' | 'challenge' = 'adventure') {
+  swat(feet: Point, facing: number) {
+    if (this.prank.swat(feet, facing) && this.level.id === 'lounge') this.cups++
+  }
+
+  finish(mode: 'adventure' | 'challenge' = 'adventure', by: Identity = { cat: cats[0].id, name: cats[0].label }) {
     if (this.finished) return
     this.finished = true
     if (mode === 'challenge') return
-    return saveResult(this.level.id, this.stars, Math.round(this.elapsedMs))
+    const { best, discoveries } = saveResult(this.level.id, this.stars, Math.round(this.elapsedMs), archiveRun(this, by))
+    this.discoveries = discoveries
+    return best
   }
 }
 

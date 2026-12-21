@@ -73,5 +73,7 @@ it('收银机只计一次，花园解锁和三星纪录在重开后保留', () =
   expect(next.prankDone).toBe(false)
   next.elapsedMs = 19000
   next.finish()
-  expect(JSON.parse(saved)).toEqual({ version: 1, garden, store: { bestStars: 3, bestTimeMs: 19000 } })
+  expect(JSON.parse(saved)).toEqual({ archive: expect.objectContaining({
+    cards: expect.objectContaining({ store: expect.objectContaining({ title: store.title }) }),
+  }), version: 1, garden, store: { bestStars: 3, bestTimeMs: 19000 } })
 })
