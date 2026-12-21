@@ -1,5 +1,5 @@
 import { actions } from '../config/game'
-import type { LevelDefinition } from '../levels/lounge'
+import type { PlayableLevel } from '../levels/lounge'
 import type { RunState } from './run'
 
 export interface CrimeReport {
@@ -13,7 +13,8 @@ export interface CrimeReport {
   crimeNote: string
 }
 
-const crimeBills: Record<LevelDefinition['id'], { prankAct: string; prankCost: number; prankPressure: number }> = {
+const crimeBills: Record<PlayableLevel['id'], { prankAct: string; prankCost: number; prankPressure: number }> = {
+  christmas: { prankAct: '半夜敲响三只铃铛，点亮圣诞树', prankCost: 25, prankPressure: 12 },
   lounge: { prankAct: '把水杯拍上扫地机器人', prankCost: 48, prankPressure: 18 },
   kitchen: { prankAct: '打翻面粉袋并给机器人印爪', prankCost: 128, prankPressure: 26 },
   balcony: { prankAct: '把三只袜子种进花盆', prankCost: 66, prankPressure: 20 },

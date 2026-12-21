@@ -14,7 +14,7 @@ const music = new MusicPlayer()
 export let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const notes = {
-  start: [392, 523], jump: [330, 494], fish: [784, 1047], punch: [196, 131],
+  bell: [1047, 1568], start: [392, 523], jump: [330, 494], fish: [784, 1047], punch: [196, 131],
   bark: [196, 147, 196, 131], splash: [392, 262, 165], success: [523, 659, 784], win: [523, 659, 784, 1047],
 }
 

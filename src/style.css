@@ -1018,3 +1018,17 @@ html.zoomed #breeds label {
   stroke-linejoin: round;
 }
 #medals use[href="#paw"] { fill: currentColor; stroke: none; }
+
+#stocking {
+  position: absolute;
+  left: 46%;
+  top: 0;
+  width: 7.5cqw;
+  background: none;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 .3cqw .15cqw #64302355);
+}
+#stocking svg { width: 100%; }
+#stocking:active svg { transform-origin: 72% 0; transform: rotate(-12deg); }
+#home:has(#invite:not([hidden])) #stocking { display: none; }

@@ -34,6 +34,13 @@ function loungeHint(x: number, y: number, run: RunState) {
 export function hintFor(run: RunState, x: number, y: number): string {
   const { level, elapsedMs, prank } = run
   switch (level.id) {
+    case 'christmas':
+      if (x < 780) return '靠近铃铛，出拳敲响'
+      if (x < 1300) return '变猫饼钻雪橇底'
+      if (x < 1650) return '敲响三铃，点亮圣诞树'
+      if (x < level.water.x + level.water.width) return '跳过融雪水洼'
+      if (run.prankDone) return '树亮啦！去领罐头'
+      return x < 2550 ? '跳上绿礼盒敲铃' : '碰到罐头就过关'
     case 'lounge':
       return loungeHint(x, y, run)
     case 'kitchen': {

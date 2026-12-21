@@ -23,6 +23,8 @@ export class Home extends Scene {
     this.load.image('home', 'backgrounds/home.webp')
     this.load.image('lounge', 'backgrounds/lounge.webp')
     this.load.image('kitchen', 'backgrounds/kitchen.webp')
+    this.load.svg('christmas', 'backgrounds/christmas.svg')
+    this.load.svg('festive', 'props/christmas.svg')
     this.load.svg('store', 'backgrounds/store.svg')
     this.load.svg('goods', 'props/store.svg')
     this.load.svg('garden', 'backgrounds/garden.svg')
@@ -143,9 +145,9 @@ export class Home extends Scene {
       !store.hidden ? store : !garden.hidden ? garden : balcony
     for (const button of [balcony, garden, store]) button.classList.toggle('primary', button === featured)
     kitchen.hidden = !progress.unlocked('kitchen')
-    const enter = (id: Exclude<Mode, 'all'>, race?: Race) => {
+    const enter = (id: Exclude<Mode, 'all'> | 'christmas', race?: Race) => {
       name.blur()
-      setMusic(id)
+      setMusic(id === 'christmas' ? 'ending' : id)
       unlockSound()
       play('start')
       const cat = cats.find(c => c.id === race?.by.cat) ?? profile.selected
@@ -163,6 +165,17 @@ export class Home extends Scene {
     }), enter)
     const closeCenter = bindCenter(home, begin)
     if (challenge) accept.onclick = () => begin(challenge.mode, challenge)
+    const stocking = home.querySelector<HTMLButtonElement>('#stocking')!
+    const lights = stocking.querySelectorAll('circle')
+    lights.forEach(light => light.removeAttribute('fill'))
+    let taps = 0
+    stocking.onclick = () => {
+      if (taps === lights.length) return
+      unlockSound()
+      lights[taps++]!.setAttribute('fill', '#ffd451')
+      if (taps === lights.length) enter('christmas')
+      else play('bell')
+    }
     start.onclick = () => enter('lounge')
     kitchen.onclick = () => enter('kitchen')
     store.onclick = () => enter('store')
@@ -173,7 +186,7 @@ export class Home extends Scene {
       closeCenter()
       home.hidden = true
       accept.onclick = decline.onclick = null
-      start.onclick = kitchen.onclick = balcony.onclick = garden.onclick = store.onclick = null
+      stocking.onclick = start.onclick = kitchen.onclick = balcony.onclick = garden.onclick = store.onclick = null
       choices.replaceChildren()
       name.removeEventListener('compositionend', rename)
       name.oninput = name.onkeydown = name.onblur = null

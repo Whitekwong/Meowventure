@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="520" viewBox="0 0 900 520" stroke="#522e38" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="pine" x2="0" y2="1">
+      <stop stop-color="#429f84"/><stop offset="1" stop-color="#14505b"/>
+    </linearGradient>
+    <linearGradient id="brass">
+      <stop stop-color="#f6912c"/><stop offset=".35" stop-color="#ffef94"/><stop offset=".75" stop-color="#ffc539"/><stop offset="1" stop-color="#d57531"/>
+    </linearGradient>
+    <g id="branch">
+      <path d="M0 0Q-43 99-142 173Q-131 196-86 181Q-56 222 0 189Q57 223 86 181Q117 197 142 173Q54 112 0 0" fill="url(#pine)"/>
+      <path d="M-106 149Q0 222 106 149" stroke="#ffcf65" stroke-width="4" fill="none"/>
+      <g fill="#e44e4b" stroke-width="3">
+        <circle cx="-73" cy="176" r="13"/><circle cx="71" cy="175" r="13"/>
+        <circle cy="193" r="14" fill="#ffcf53"/>
+      </g>
+      <path d="M-77 171l2-1M-5 188l3-2M66 170l2-1" stroke="#fff4dd"/>
+    </g>
+    <g id="gift">
+      <rect x="8" y="15" width="244" height="157" rx="9" fill="currentColor"/>
+      <path d="M12 39H248V58H12" fill="#542335" opacity=".27" stroke="none"/>
+      <path d="M13 97H247" stroke="#ffc443" stroke-width="22"/>
+      <rect x="3" y="3" width="254" height="40" rx="8" fill="currentColor"/>
+      <path d="M15 13H245" stroke="#fff4db" opacity=".65"/>
+      <path d="M110 3H150V172H110Z" fill="url(#brass)" stroke-width="3"/>
+      <g fill="#fff3cc" stroke="none">
+        <path d="M53 61l4 10 11 3-11 4-4 10-3-10-11-4 11-3ZM189 120l5 11 11 4-11 4-5 11-4-11-11-4 11-4Z"/>
+        <circle cx="77" cy="140" r="5"/><circle cx="213" cy="76" r="6"/>
+      </g>
+    </g>
+  </defs>
+  <g transform="translate(205 0)">
+    <rect x="-35" y="370" width="70" height="142" fill="#82534b"/>
+    <use xlink:href="#branch" transform="translate(0 177) scale(1.39)"/>
+    <use xlink:href="#branch" transform="translate(0 117) scale(1.1)"/>
+    <use xlink:href="#branch" transform="translate(0 74) scale(.8)"/>
+    <path d="M0 4L16 38L53 43L26 70L32 106L0 89L-32 106L-26 70L-53 43L-16 38Z" fill="url(#brass)"/>
+    <path d="M0 21L-11 48L-32 50" stroke="#fffbd8" fill="none"/>
+  </g>
+  <g transform="translate(420 0)">
+    <path d="M59 62V85M267 62V85M15 86H288Q334 86 335 51" stroke-width="24" fill="none"/>
+    <path d="M59 62V85M267 62V85M15 86H288Q334 86 335 51" stroke="#ffc34d" stroke-width="14" fill="none"/>
+    <path d="M5 4H309Q338 8 315 40L280 66H45Q12 63 5 4Z" fill="#b93343"/>
+    <path d="M16 12H303" stroke="#fff7dc" stroke-width="9"/>
+    <path d="M48 32Q132 85 170 34Q211 83 281 32" stroke="#ffcf64" fill="none"/>
+    <circle cx="170" cy="35" r="13" fill="url(#brass)"/>
+  </g>
+  <g transform="translate(790 0)">
+    <circle cx="50" cy="81" r="13" fill="#f59238"/>
+    <path d="M10 78Q22 63 22 45Q25 20 50 20Q76 20 78 45Q78 62 90 78Z" fill="url(#brass)"/>
+    <rect x="6" y="68" width="88" height="14" rx="7" fill="#ffdc59"/>
+    <path d="M50 20Q10-14 15 21Q17 44 50 20Q89 46 85 14Q80-9 50 20Z" fill="#e74742"/>
+    <circle cx="50" cy="20" r="10" fill="#cc3943"/>
+    <path d="M35 53Q35 44 41 40" fill="none" stroke="#fffce0" stroke-width="7"/>
+  </g>
+  <use xlink:href="#gift" x="420" y="120" color="#d94a4d"/>
+  <use xlink:href="#gift" x="420" y="310" color="#23897c"/>
+  <use xlink:href="#gift" transform="translate(700 120) scale(.75 1)" color="#ec912a"/>
+</svg>

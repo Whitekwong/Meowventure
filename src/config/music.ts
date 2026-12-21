@@ -26,7 +26,7 @@ export interface MusicTrack {
 }
 
 export const effectPeaks = {
-  start: 0.16, jump: 0.18, fish: 0.21, punch: 0.20,
+  bell: 0.17, start: 0.16, jump: 0.18, fish: 0.21, punch: 0.20,
   bark: 0.18, splash: 0.19, success: 0.21, win: 0.22,
 }
 

@@ -47,6 +47,14 @@ export interface StoreLevel extends Omit<RoomLayout, 'checkpoint'> {
 
 export type LevelDefinition = RobotLevel | BalconyLevel | GardenLevel | StoreLevel
 
+export interface ChristmasLevel extends RoomLayout {
+  id: 'christmas'
+  bells: [Item, Item, Item]
+}
+
+// Only the five story levels participate in career records and challenges.
+export type PlayableLevel = LevelDefinition | ChristmasLevel
+
 export const lounge: RobotLevel = {
   id: 'lounge',
   chapter: '第一关 · 沙发底下有什么',
@@ -86,13 +94,14 @@ export function blockedAbove(point: Point, platforms: Platform[]) {
     p.y < point.y && p.y + p.height > point.y - catBody.height)
 }
 
-export function validateLevel(level: LevelDefinition) {
+export function validateLevel(level: PlayableLevel) {
   const { id, worldBounds, spawn, platforms, fish, goal, checkpoint, water } = level
   const { width, height } = worldBounds
   const positive = (n: number) => Number.isFinite(n) && n > 0
   if (!id.trim() || !positive(width) || !positive(height)) throw new Error('Invalid level bounds or ID')
 
-  const props = level.id === 'balcony' ? level.socks :
+  const props = level.id === 'christmas' ? level.bells :
+    level.id === 'balcony' ? level.socks :
     level.id === 'garden' ? [...level.guards, level.yarn] :
     level.id === 'store' ? [level.door, level.register] : [level.prankItem]
   const ids = new Set<string>()
@@ -141,7 +150,7 @@ export function validateLevel(level: LevelDefinition) {
     if (!(rack.x + rack.width + checkout.sensorRange < door.x &&
       door.x + checkout.sensorRange < register.x - actions.punchReach && register.x < water.x &&
       water.x + water.width < goal.x)) throw new Error('Invalid store route')
-  } else {
+  } else if (level.id !== 'christmas') {
     const { robot, prankItem } = level
     if (!(prankItem.x < robot.left && robot.left <= robot.target && robot.target < robot.right &&
       robot.right < width && robot.y > prankItem.y && robot.y < height)) throw new Error('Invalid robot bounds')
@@ -153,6 +162,7 @@ export function validateLevel(level: LevelDefinition) {
 
   const supportedPoints = [spawn, goal]
   if (checkpoint) supportedPoints.push(checkpoint)
+  if (level.id === 'christmas') supportedPoints.push(...level.bells)
   if ('robot' in level) supportedPoints.push(level.prankItem)
   if (level.id === 'garden') supportedPoints.push(level.yarn)
   if (level.id === 'store') supportedPoints.push(level.door, level.register,

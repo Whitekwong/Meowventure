@@ -1,3 +1,4 @@
+import { drawChristmas } from './christmas'
 import { drawStore } from './store'
 import { drawGarden } from './garden'
 import { reduced } from '../systems/feedback'
@@ -5,7 +6,7 @@ import type { Scene } from 'phaser'
 import { drawBalcony } from './balcony'
 import { drawKitchen } from './kitchen'
 import { waterPhase } from '../systems/water'
-import type { LevelDefinition, Point, RobotLevel } from '../levels/lounge'
+import type { PlayableLevel, Point, RobotLevel } from '../levels/lounge'
 import { viewport } from '../config/game'
 import type { Cat } from '../config/cats'
 import { pickVisitors, visitorCount } from '../systems/catMood'
@@ -18,7 +19,7 @@ const frames: Record<string, [number, number, number, number]> = {
   dinner: [846, 66, 108, 94], rug: [520, 195, 352, 64], water: [520, 275, 144, 52],
 }
 
-export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<string, Point>, playerCat: Cat) {
+export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string, Point>, playerCat: Cat) {
   const texture = scene.textures.get('props')
   for (const [name, frame] of Object.entries(frames)) {
     if (!texture.has(name)) texture.add(name, 0, ...frame)
@@ -26,7 +27,7 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
   const prop = (x: number, y: number, frame: string) => scene.add.image(x, y, 'props', frame)
   const { checkpoint, goal, water } = level
   const balcony = level.id === 'balcony'
-  if (balcony || level.id === 'garden' || level.id === 'store') scene.add.image(0, 0, level.id).setOrigin(0).setScrollFactor(0.5, 1)
+  if (balcony || level.id === 'christmas' || level.id === 'garden' || level.id === 'store') scene.add.image(0, 0, level.id).setOrigin(0).setScrollFactor(0.5, 1)
   else for (let i = 0; i < 2; i++) {
     scene.add.image(viewport.width * i, 0, level.id).setOrigin(0).setFlipX(i === 1)
       .setDisplaySize(viewport.width, viewport.height).setScrollFactor(0.5, 1)
@@ -47,6 +48,7 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
     const group = scene.add.container(spot.x, spot.y, [ledge, body, bubbleBg, bubble]).setScrollFactor(0).setVisible(false)
     return { group, body, baseX: spot.x, baseY: spot.y }
   })
+  const christmas = level.id === 'christmas' ? drawChristmas(scene, level) : undefined
   const store = level.id === 'store' ? drawStore(scene, level) : undefined
   const garden = level.id === 'garden' ? drawGarden(scene, level) : undefined
   const kitchen = level.id === 'kitchen' ? drawKitchen(scene, level) : undefined
@@ -57,6 +59,7 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
     const bottom = art === 'sofa' ? y + 172 : y + height
     if (!slides.has(id)) scene.add.ellipse(x + width / 2, bottom, width + 15, 18, 0x733b21, 0.24)
     const image = store ? scene.add.image(x, y, 'goods', art)
+      : christmas ? scene.add.image(x, y, 'festive', art)
       : garden ? scene.add.image(x, y, 'outdoors', art)
       : balcony ? scene.add.image(x, y, 'laundry', art)
       : kitchen ? scene.add.image(x, y, 'cookware', art)
@@ -93,6 +96,7 @@ export function drawRoom(scene: Scene, level: LevelDefinition, slides: Map<strin
   const camera = scene.cameras.main.setBounds(0, 0, level.worldBounds.width, viewport.height)
 
   return (run: RunState, x: number) => {
+    christmas?.(run)
     store?.(run)
     garden?.(run)
     kitchen?.(run)
