@@ -1,4 +1,4 @@
-import { openShare } from './share'
+import { bindShare } from './share'
 import { standings } from './standings'
 import { book } from '../systems/challengeBook'
 import { returnResult, watchSync } from '../systems/challengeSync'
@@ -123,7 +123,7 @@ export class Room extends Scene {
     const checkpoint = () => {
       if (cup && !run.finished) book.checkpoint({ ...race, ...progress() })
     }
-    share.addEventListener('click', () => openShare(finishedTicket, share, room), options)
+    const prepareShare = bindShare(share, room, this.textures, controls.signal)
 
     const refresh = () => {
       const x = body.center.x
@@ -154,6 +154,7 @@ export class Room extends Scene {
       refresh()
     }
     const restart = () => {
+      prepareShare()
       if (cup && run) {
         const previous = progress()
         spent = previous.spent
@@ -188,6 +189,7 @@ export class Room extends Scene {
     const showScore = () => {
       ending.hidden = true
       result.hidden = false
+      if (!share.hidden) prepareShare(finishedTicket)
       if (again.hidden) find('#next').focus()
       else again.focus()
     }

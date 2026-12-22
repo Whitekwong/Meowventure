@@ -3,7 +3,46 @@ import { registerInvite, watchSync } from '../systems/challengeSync'
 import { scoreText } from '../systems/challenge'
 import { inviteLink, modeTitle, syncEnabled, total, type Ticket } from '../systems/tournament'
 
-export function openShare(t: Ticket, trigger: HTMLElement, parent: HTMLElement) {
+function createInvitation(ticket: Ticket, textures: Phaser.Textures.TextureManager) {
+  const images = new Map<string, Promise<Blob>>()
+  function image(anonymous: boolean) {
+    const url = inviteLink(location.href, ticket, anonymous)
+    let ready = images.get(url)
+    if (!ready) {
+      const shown = anonymous ? { ...ticket, by: undefined } : ticket
+      ready = import('./poster').then(({ makePoster }) => makePoster(shown, url, textures))
+      images.set(url, ready)
+      // A failed preview must not prevent a later click from retrying.
+      void ready.catch(() => images.delete(url))
+    }
+    return { url, ready }
+  }
+  return { ticket, image }
+}
+
+type Invitation = ReturnType<typeof createInvitation>
+
+export function bindShare(
+  trigger: HTMLElement, parent: HTMLElement, textures: Phaser.Textures.TextureManager, signal: AbortSignal,
+) {
+  let current: Invitation | undefined
+  let timer: number | undefined
+  trigger.addEventListener('click', () => {
+    window.clearTimeout(timer)
+    if (current) openShare(current, trigger, parent)
+  }, { signal })
+  signal.addEventListener('abort', () => prepare(), { once: true })
+  function prepare(ticket?: Ticket) {
+    if (current?.ticket === ticket) return
+    window.clearTimeout(timer)
+    current = ticket && createInvitation(ticket, textures)
+    // Let the result paint first and skip records the player quickly pages past.
+    if (ticket) timer = window.setTimeout(() => current?.image(!ticket.by), 120)
+  }
+  return prepare
+}
+
+function openShare({ ticket: t, image }: Invitation, trigger: HTMLElement, parent: HTMLElement) {
   const share = document.querySelector<HTMLElement>('#share')!
   const find = (selector: string) => share.querySelector<HTMLElement>(selector)!
   const link = share.querySelector<HTMLInputElement>('#share-link')!
@@ -41,14 +80,13 @@ export function openShare(t: Ticket, trigger: HTMLElement, parent: HTMLElement) 
   }
   function update() {
     resetPoster()
-    link.value = inviteLink(location.href, t, anonymous.checked)
+    const { url, ready } = image(anonymous.checked)
+    link.value = url
     find('#share-by').textContent = anonymous.checked ? '匿名猫猫' : '分享猫名和头像 · ' + t.by?.name
     status.textContent = hint
     note.textContent = '正在绘制海报…'
     const current = revision
-    const url = link.value
-    const shown = anonymous.checked ? { ...t, by: undefined } : t
-    void import('./poster').then(({ makePoster }) => makePoster(shown, url)).then(blob => {
+    void ready.then(blob => {
       if (current !== revision) return
       poster.src = URL.createObjectURL(blob)
       save.disabled = poster.hidden = false
