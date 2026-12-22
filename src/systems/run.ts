@@ -1,3 +1,4 @@
+import { Bells } from './bells'
 import { cats } from '../config/cats'
 import { archiveRun } from './archive'
 import type { Identity } from './tournament'
@@ -5,17 +6,18 @@ import { saveResult } from './career'
 import { Checkout } from './checkout'
 import { DogWatch } from './dogWatch'
 import { Laundry } from './laundry'
-import { lounge, type LevelDefinition, type Point } from '../levels/lounge'
+import { lounge, type PlayableLevel, type Point } from '../levels/lounge'
 import { Prank } from './prank'
 
 export class RunState {
   checkpoint: Point
   collectedIds = new Set<string>()
-  prank: Prank | Laundry | DogWatch | Checkout
+  prank: Bells | Prank | Laundry | DogWatch | Checkout
 
-  constructor(readonly level: LevelDefinition = lounge) {
+  constructor(readonly level: PlayableLevel = lounge) {
     this.checkpoint = level.spawn
-    this.prank = level.id === 'store' ? new Checkout(level) :
+    this.prank = level.id === 'christmas' ? new Bells(level) :
+      level.id === 'store' ? new Checkout(level) :
       level.id === 'garden' ? new DogWatch(level) :
       level.id === 'balcony' ? new Laundry(level) : new Prank(level)
   }
@@ -37,13 +39,15 @@ export class RunState {
   }
 
   swat(feet: Point, facing: number) {
-    if (this.prank.swat(feet, facing) && this.level.id === 'lounge') this.cups++
+    const hit = this.prank.swat(feet, facing)
+    if (hit && this.level.id === 'lounge') this.cups++
+    return hit
   }
 
   finish(mode: 'adventure' | 'challenge' = 'adventure', by: Identity = { cat: cats[0].id, name: cats[0].label }) {
     if (this.finished) return
     this.finished = true
-    if (mode === 'challenge') return
+    if (mode === 'challenge' || this.level.id === 'christmas') return
     const { best, discoveries } = saveResult(this.level.id, this.stars, Math.round(this.elapsedMs), archiveRun(this, by))
     this.discoveries = discoveries
     return best

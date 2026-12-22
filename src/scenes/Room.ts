@@ -1,3 +1,4 @@
+import { Bells } from '../systems/bells'
 import { openShare } from './share'
 import { standings } from './standings'
 import { book } from '../systems/challengeBook'
@@ -15,7 +16,7 @@ import { cats, type Cat } from '../config/cats'
 import { actions, checkout, dropHeight, movement } from '../config/game'
 import { createCat } from '../entities/cat'
 import { drawRoom } from '../entities/room'
-import { blockedAbove, type LevelDefinition, type Point } from '../levels/lounge'
+import { blockedAbove, type PlayableLevel, type Point } from '../levels/lounge'
 import { visitorCount } from '../systems/catMood'
 import { bindControls } from '../systems/controls'
 import { buildCrimeReport } from '../systems/report'
@@ -28,7 +29,7 @@ function setText(element: Element, text: string) {
 }
 
 export class Room extends Scene {
-  constructor(private readonly level: LevelDefinition) {
+  constructor(private readonly level: PlayableLevel) {
     super(level.id)
   }
 
@@ -38,7 +39,7 @@ export class Room extends Scene {
     const cup = race?.mode === 'all'
     const rival = race?.target
     const challenge = race?.target?.scores[race.done.length]
-    const next = race && !cup ? null : ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: null } as const)[level.id]
+    const next = race && !cup ? null : ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: null, christmas: null } as const)[level.id]
     const room = document.querySelector<HTMLElement>('#room')!
     const find = (selector: string) => room.querySelector<HTMLElement>(selector)!
     const landing = find('#landing')
@@ -52,8 +53,8 @@ export class Room extends Scene {
     const result = find('#result')
     const ending = find('#ending')
     room.setAttribute('aria-label', level.chapter)
-    room.classList.toggle('tutorial', level.id === 'lounge')
-    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', store: '便利店位置' }[level.id])
+    room.classList.toggle('tutorial', level.id === 'lounge' || level.id === 'christmas')
+    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', store: '便利店位置', christmas: '雪地位置' }[level.id])
     const target = find('#target')
     target.hidden = !race
     if (race) {
@@ -61,7 +62,7 @@ export class Room extends Scene {
       setText(target, prefix + (challenge ? '好友 ' + scoreText(challenge) : '发起挑战'))
     }
     const share = find('#challenge')
-    share.hidden = cup && !!next
+    share.hidden = level.id === 'christmas' || cup && !!next
     setText(share, rival ? '回敬好友' : '好友挑战')
     const again = find('#again')
     again.hidden = cup && !!next
@@ -70,7 +71,7 @@ export class Room extends Scene {
     board.hidden = !cup
     result.classList.toggle('cup', cup)
     const socks = find('#socks')
-    socks.hidden = level.id !== 'balcony'
+    socks.hidden = level.id !== 'balcony' && level.id !== 'christmas'
     setText(find('.chapter'), level.chapter)
     find('#next').hidden = !next
     if (next) setText(find('#next'), '下一关 · ' + { kitchen: '厨房', balcony: '阳台', garden: '花园', store: '便利店' }[next])
@@ -84,7 +85,7 @@ export class Room extends Scene {
     setText(find('#winner'), player.name)
     const { body } = cat
     const slides = new Map<string, Physics.Arcade.Body>()
-    let surface: LevelDefinition['platforms'][number] | undefined
+    let surface: PlayableLevel['platforms'][number] | undefined
     let run: RunState
     let stayHidden = false
 
@@ -133,6 +134,7 @@ export class Room extends Scene {
       if (timer.dateTime !== duration) timer.dateTime = duration
       setText(timer, clock(spent + run.elapsedMs))
       setText(count, `${run.collectedIds.size}/${level.fish.length}`)
+      if (run.prank instanceof Bells) setText(socks, `铃铛 ${run.prank.rung.size}/3`)
       if (run.prank instanceof Laundry) setText(socks, `袜子 ${run.prank.count}/3`)
       const message = hintFor(run, x, body.bottom)
       if (goal.textContent !== message) {
@@ -174,7 +176,7 @@ export class Room extends Scene {
       if (gate) gate.active = true
       world.resume()
       setMusicDucked(false)
-      setMusic(level.id)
+      setMusic(level.id === 'christmas' ? 'ending' : level.id)
       if (document.documentElement.dataset.view !== 'portrait') resumeMusic()
       respawn()
     }
@@ -243,6 +245,9 @@ export class Room extends Scene {
             }
           }
         }
+      } else if (level.id === 'christmas') {
+        setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
+        setText(find('#best'), '圣诞彩蛋 · 不计入冒险成绩')
       } else if (record) {
         finishedTicket = ticket(level.id, by, [score])
         setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
@@ -327,8 +332,8 @@ export class Room extends Scene {
         gate.active = !run.prank.open
       }
       if (punch && cat.punch()) {
-        run.swat(feet, cat.facing)
-        play('punch')
+        const hit = run.swat(feet, cat.facing)
+        play(hit && run.prank instanceof Bells ? 'bell' : 'punch')
       }
       const done = run.prankDone
       run.prank.step(ms)

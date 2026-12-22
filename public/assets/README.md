@@ -19,3 +19,4 @@
 | backgrounds/store.svg、props/store.svg、src/entities/store.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 月夜街景、冷柜、货架、收银机和玻璃门。用 Phaser 绘制感应灯、扫描光和小票。结尾复用客厅背景、当前猫猫和罐头图集，新增纸箱与猫碗 |
 | src/config/music.ts、src/systems/music.ts | 本项目原创 Web Audio 合成配乐，配合 `audio/*.m4a` 双模式播放 | 负责调度、缓存、断点续播与暂停/静音控制；当浏览器无法解码静态音频或加载失败时自动回退至 Web Audio 多声部实时合成 |
 | audio/home.m4a、audio/lounge.m4a、audio/kitchen.m4a、audio/balcony.m4a、audio/garden.m4a、audio/store.m4a、audio/ending.m4a | 用户使用 Google Flow Music（Lyria 4）为 Meowventure 原创生成，随本项目静态资源分发 | 分别对应《Sunlit Whiskers》（首页）、《Sunny Paws》（客厅）、《Kitchen Caper》（厨房）、《Sunlit Breeze》（阳台）、《Cardboard Paws》（花园）、《Midnight Corner Store》（便利店）与《Found at Home》（结局），均为纯器乐 M4A 格式 |
+| backgrounds/christmas.svg、props/christmas.svg、src/entities/christmas.ts、首页圣诞袜 | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | SVG 雪夜小镇、礼盒、雪橇、铃铛与圣诞树。Phaser 绘制落雪和灯光。铃声由 Web Audio 合成，配乐复用 ending.m4a。使用上列同源字体补齐圣诞关卡字形 |

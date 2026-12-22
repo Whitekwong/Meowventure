@@ -153,3 +153,10 @@
 - 本机 Node.js 24.19.0、npm 11.17.0。执行 `npm ci --no-audit --no-fund` 后新增二维码库、扫码测试依赖与本地 Wrangler。运行 `npm run typecheck`、`npm test`、`npm run build`，126/126 条单测通过。覆盖 V2 迁移、超过 50 场的累计、跨关拒绝、过期、重复提交与收件权限。Vite 提示 Phaser 所在主分块较大，海报独立分块 gzip 约 10 KB。
 - Playwright 默认浏览器未安装，改用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指定本机 Chromium。执行 `E2E_PREVIEW=1 npm run test:e2e -- --workers=2 --trace off`，静态预览 66/66 通过。最终构建追加 `--grep '好友挑战|挑战中心|五关全能赛'` 复测 10/10 通过。桌面和手机横屏分别下载具名、匿名海报并解码核对原链接。另检查小屏翻页、五关续赛、输入失焦和重试、冒险存档隔离。
 - `npm run db:local` 建表，开启 `VITE_CHALLENGE_SYNC=1` 构建后执行 `E2E_SYNC=1 npm run test:e2e -- --workers=2 --trace off --grep 'V3 自动同步'`。连续刷新测试曾在第一次用户手势前等待首页音乐，移除这处无关等待后 4/4 通过。两套浏览器存储实玩客厅，验证重新收件、未读保留、手动回邀去重、匿名回传和接口失败后刷新补发。产物有 `invite-poster.png`、`share-v3.png`、`history-v3.png`。未连接远程 D1，未验证微信真机和原生文件分享。
+
+## 圣诞彩蛋 · 平安夜响叮当
+
+- `261e113` 加入全年可玩的隐藏关。入口和两条路线见 [README](../README.md)。不改变 M14 排期、五关赛程和存档。桌面键盘和模拟横屏触控均覆盖一星、三星、失焦恢复、落水保留鱼干和铃铛、重玩清空、返回首页和进入客厅。
+- Node.js 24.22.3、Chromium 156.0.8078.79。执行 `npm ci --no-audit`、`npm run typecheck`、`npm test`（125/125）和 `npm run build`。构建成功，Vite 提示主分块较大，gzip 后约 355 KB。
+- 静态预览运行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep '圣诞袜|按住方向连续|五关解锁|切换猫猫|好友挑战 · 无效|五关全能赛|犯罪档案馆|首次操作后才发声'`。首轮 18/20。小屏检查仍预期 11 个按钮，截图显示音量按钮遮住圣诞袜。窄屏把袜子移到标题左侧，核对 12 个按钮尺寸及间距，并新增手动横屏进关检查。
+- 调整后重新构建，将筛选改为 `--grep '圣诞袜|五关解锁'`，6/6 通过，无脚本、控制台和资源错误。截图在 `test-results/` 对应目录下，桌面 1280×720 和模拟横屏 844×390 有 `stocking.png`、`christmas.png`、`lit-tree.png` 和 `christmas-score.png`，320×568 手动横屏有 `all-levels.png` 和 `christmas-rotated.png`。未跑全量浏览器回归，未验证手机真机和扬声器。

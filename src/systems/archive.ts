@@ -91,6 +91,7 @@ export function archiveRun(run: RunState, by: Identity): Archive {
   const entry = readArchive()
   const { level, collectedIds, prankDone, stars, falls } = run
   const { loss, pressure, stamp, mood, crimeNote } = buildCrimeReport(run)
+  if (level.id === 'christmas') return entry
   if (collectedIds.size === level.fish.length) entry.fish.push(level.id)
   if (prankDone) {
     entry.pranks.push(level.id)
