@@ -634,7 +634,7 @@ html.zoomed #breeds label {
   -webkit-user-select: text;
   -webkit-touch-callout: default;
 }
-#share-status { margin: 1cqw 0 2cqw; font-size: 1.9cqw; }
+#share-status { margin: 1cqw 0 2cqw; font: 1.7cqw/1.35 system-ui, sans-serif; }
 @container (width < 740px) {
   .card { width: 86cqw; }
   #score-card .choices button { font-size: 2.9cqw; padding-inline: 2cqw; }
@@ -731,9 +731,37 @@ html.zoomed #breeds label {
 #result.cup .card { width: 78cqw; }
 #result.cup #best { margin-top: .8cqw; font-size: 2.6cqw; }
 #share-by { margin: 1cqw 0; }
-#share-card label { display: flex; align-items: center; justify-content: center; gap: .5em; min-height: 44px; }
+#share-card label { display: flex; align-items: center; justify-content: center; gap: .5em; min-height: 4cqw; }
 #anonymous { width: 2.6cqw; height: 2.6cqw; accent-color: #18655e; }
 #share-link { margin-top: 1cqw; }
+#share-card {
+  width: 86cqw;
+  display: grid;
+  grid-template-columns: 32cqw minmax(0, 1fr);
+  align-items: center;
+  gap: 2cqw;
+  padding: 1.6cqw 2cqw;
+}
+#poster { color: #18655e; font: bold 1.65cqw system-ui, sans-serif; }
+#poster-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/4;
+  border-radius: 1.6cqw;
+  margin-bottom: .7cqw;
+  user-select: auto;
+  -webkit-user-select: auto;
+  -webkit-touch-callout: default;
+}
+#share-card button { font-size: 2.25cqw; padding-inline: 1.5cqw; min-height: 6cqw; }
+#save-poster { background: #ffcf68; }
+#save-poster:disabled { opacity: .6; }
+#share-card .choices { gap: 1cqw; margin-top: 1.7cqw; }
+#duels { display: block; color: #984321; margin-top: 1cqw; font-size: 1.95cqw; }
+#duels select { max-width: 61cqw; height: 3.6cqw; font: bold 1.78cqw system-ui, sans-serif; color: #165951; background: #ffedc5; border: 1px solid #d59763; border-radius: 1cqw; }
+#return-choice, #reply-status { display: block; color: #18655e; font: bold 1.75cqw/1.4 system-ui, sans-serif; }
+#hide-player { accent-color: #18655e; width: 2.1cqw; height: 2.1cqw; vertical-align: middle; }
+#invite:has(#return-choice:not([hidden])) button { min-height: 5.9cqw; }
 #center:not([hidden]) ~ #restore, #share:not([hidden]) ~ #restore {
   right: .3cqw;
   top: 2cqw;
@@ -743,6 +771,7 @@ html.zoomed #breeds label {
   padding: 1em .4em;
 }
 @container (width < 760px) {
+  #center:has(#duels:not([hidden])) button { min-height: 6.3cqw; }
   #center .card { padding: .7cqw 1.2cqw; }
   #center button, #center select { font-size: 2.4cqw; }
   #center .choices { margin-top: .8cqw; }

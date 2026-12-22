@@ -146,3 +146,10 @@
 - 单测在重新加载存档后核对二星、二星、三星、二星的单局顺序，确认最高星为 2、2、3、3。覆盖首张卡与猫咪身份、旧二星和三星、坏卡片、写入恢复、六个成就的边界、重复结算和挑战隔离。
 - 本机执行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep '小屏手动|犯罪档案馆|双向钻沙发|纸箱花园 · 拍球|我的犯罪生涯|接受邀请'`，14/14 通过。客厅三星后刷新并换猫查看旧卡，重玩使用当前猫。花园暂停后继续，踩水回安全点，结算获得「监控死角」。核对邀请、损坏和禁用存储、补录入口与隐藏线索。
 - 桌面 1280×720、触控模拟 844×390 输出 `archive.png`、`first-card.png`、`medals.png`，320×568 手动横屏输出 `medals-rotated.png`。调整地图宽度后复跑小屏、档案馆和客厅三星路线，6/6 通过。全量浏览器回归见 PR 检查，未验证真机。
+
+## 好友挑战 V3 · 阶段验收
+
+- 功能提交 `36e5b64`。单关与五关成绩可生成带二维码的 900×1200 海报，支持匿名、保存和系统分享。挑战中心按双方猫种和昵称补算并保存交锋。默认提供静态版，自动回传使用可选的 Pages Functions 和 D1。见[试玩说明](../README.md#好友挑战-v3)及[同步联调](CHALLENGE-SYNC.md)。
+- 本机 Node.js 24.19.0、npm 11.17.0。执行 `npm ci --no-audit --no-fund` 后新增二维码库、扫码测试依赖与本地 Wrangler。运行 `npm run typecheck`、`npm test`、`npm run build`，126/126 条单测通过。覆盖 V2 迁移、超过 50 场的累计、跨关拒绝、过期、重复提交与收件权限。Vite 提示 Phaser 所在主分块较大，海报独立分块 gzip 约 10 KB。
+- Playwright 默认浏览器未安装，改用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指定本机 Chromium。执行 `E2E_PREVIEW=1 npm run test:e2e -- --workers=2 --trace off`，静态预览 66/66 通过。最终构建追加 `--grep '好友挑战|挑战中心|五关全能赛'` 复测 10/10 通过。桌面和手机横屏分别下载具名、匿名海报并解码核对原链接。另检查小屏翻页、五关续赛、输入失焦和重试、冒险存档隔离。
+- `npm run db:local` 建表，开启 `VITE_CHALLENGE_SYNC=1` 构建后执行 `E2E_SYNC=1 npm run test:e2e -- --workers=2 --trace off --grep 'V3 自动同步'`。连续刷新测试曾在第一次用户手势前等待首页音乐，移除这处无关等待后 4/4 通过。两套浏览器存储实玩客厅，验证重新收件、未读保留、手动回邀去重、匿名回传和接口失败后刷新补发。产物有 `invite-poster.png`、`share-v3.png`、`history-v3.png`。未连接远程 D1，未验证微信真机和原生文件分享。

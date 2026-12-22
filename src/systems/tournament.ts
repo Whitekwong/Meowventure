@@ -17,6 +17,7 @@ export type Ticket = {
 export type Race = {
   mode: Mode
   by: Identity
+  returnScore?: 'named' | 'anonymous'
   target?: Ticket
   done: Stage[]
   spent: number
@@ -47,13 +48,20 @@ export function advance(race: Race, score: Stage): Race {
 }
 
 export function ticket(mode: Mode, by: Identity, scores: Stage[], reply?: string): Ticket {
-  const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('')
+  const id = randomId(syncEnabled ? 16 : 8)
   return { id, mode, by, scores, reply }
 }
 
-function validIdentity(by: Identity) {
+export const syncEnabled = import.meta.env?.VITE_CHALLENGE_SYNC === '1'
+
+export function randomId(bytes: number) {
+  return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), b => b.toString(16).padStart(2, '0')).join('')
+}
+
+export function validIdentity(by: Identity) {
   return !!by && cats.some(cat => cat.id === by.cat) && typeof by.name === 'string' &&
-    by.name.length > 0 && by.name.length <= 128 && nameCharacters(by.name).join('') === by.name
+    !!by.name.trim() && by.name.length <= 128 && !/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(by.name) &&
+    nameCharacters(by.name).join('') === by.name
 }
 
 function validStage(s: Stage) {
@@ -62,7 +70,7 @@ function validStage(s: Stage) {
 }
 
 function validId(id: string) {
-  return typeof id === 'string' && /^[a-f0-9]{16}$/.test(id)
+  return typeof id === 'string' && /^(?:[a-f0-9]{16}){1,2}$/.test(id)
 }
 
 export function validTicket(t: Ticket) {
@@ -73,6 +81,7 @@ export function validTicket(t: Ticket) {
 
 export function validRace(r: Race) {
   return !!r && r.mode === 'all' && validIdentity(r.by) && Array.isArray(r.done) &&
+    (r.returnScore === undefined || r.returnScore === 'named' || r.returnScore === 'anonymous') &&
     r.done.length < levels.length && r.done.every(validStage) &&
     Number.isSafeInteger(r.spent) && r.spent >= 0 && r.spent < 1e15 &&
     Number.isSafeInteger(r.falls) && r.falls >= 0 && r.falls < 1e9 &&
@@ -84,7 +93,7 @@ export function inviteLink(page: string, t: Ticket, anonymous: boolean) {
   url.search = ''
   url.hash = ''
   const scores = t.scores.map(s => [s.stars, s.ms, s.falls].join('-')).join('_')
-  url.searchParams.set('challenge', ['v2', t.mode, t.id, t.reply ?? '', scores].join('.'))
+  url.searchParams.set('challenge', [t.id.length === 32 ? 'v3' : 'v2', t.mode, t.id, t.reply ?? '', scores].join('.'))
   if (!anonymous && t.by) {
     url.searchParams.set('cat', t.by.cat)
     url.searchParams.set('name', t.by.name)
@@ -99,7 +108,7 @@ export function readInvite(params: URLSearchParams): Ticket | undefined {
   if (values.length !== 1 || values[0]!.length > 256) return
   const [version, key, id, reply, raw, extra] = values[0]!.split('.')
   const mode = key === 'all' ? key : levels.find(l => l.id === key)?.id
-  if (version !== 'v2' || !mode || !id || !validId(id) || !raw || extra !== undefined) return
+  if (!mode || !id || !validId(id) || version !== (id.length === 32 ? 'v3' : 'v2') || !raw || extra !== undefined) return
   const scores: Stage[] = []
   for (const part of raw.split('_')) {
     const match = /^([123])-([1-9]\d{0,14})-(\d{1,9})$/.exec(part)

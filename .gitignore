@@ -14,3 +14,5 @@ blob-report/
 Thumbs.db
 .idea/
 *.local
+.wrangler/
+.dev.vars*

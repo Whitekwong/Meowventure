@@ -9,6 +9,22 @@ const scores = Array(5).fill(stage)
 const link = 'https://example.com/game/?name=old#other'
 afterEach(() => vi.unstubAllGlobals())
 
+it('交锋从 V2 历史补算，超过 50 场和重复回邀不丢不重，匿名不合并', () => {
+  const friend = { cat: 'orange', name: '布丁' } as const
+  const mine = ticket('lounge', by, [stage])
+  const first = ticket('lounge', friend, [stage], mine.id)
+  let saved = JSON.stringify({ history: [{ mine, friend: first, date: 1 }], sent: [mine] })
+  vi.stubGlobal('localStorage', { getItem: () => saved, setItem: (_: string, data: string) => { saved = data } })
+  const book = createBook()
+  for (let i = 0; i < 51; i++) book.receive(ticket('lounge', friend, [{ ...stage, stars: i < 30 ? 1 : 3 }], mine.id))
+  const restored = createBook()
+  restored.receive(first)
+  restored.receive({ ...ticket('lounge', friend, [stage], mine.id), by: undefined })
+  restored.record(ticket('all', by, scores), ticket('all', friend, scores))
+  expect(restored.history).toHaveLength(50)
+  expect(restored.duels).toEqual([{ mine: by, friend, wins: 30, losses: 21, draws: 2 }])
+})
+
 it('中途重试累计失败用时与失误，五关按总星和总耗时计算', () => {
   let race = newRace('all', by)
   race.spent = 22000
