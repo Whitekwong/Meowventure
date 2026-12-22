@@ -166,7 +166,7 @@ export class Home extends Scene {
     const closeCareer = bindCareer(home, () => ({
       cat: profile.selected.id, name: profile.name || profile.selected.label,
     }), enter)
-    const closeCenter = bindCenter(home, begin)
+    const closeCenter = bindCenter(home, this.textures, begin)
     if (challenge) accept.onclick = () => begin(challenge.mode, challenge)
     start.onclick = () => enter('lounge')
     kitchen.onclick = () => enter('kitchen')

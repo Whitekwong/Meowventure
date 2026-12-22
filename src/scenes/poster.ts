@@ -3,17 +3,11 @@ import { cats } from '../config/cats'
 import { clock } from '../systems/run'
 import { modeTitle, total, type Ticket } from '../systems/tournament'
 
-async function artwork(path: string) {
-  const image = new Image()
-  image.src = new URL(import.meta.env.BASE_URL + 'assets/' + path, document.baseURI).href
-  await image.decode()
-  return image
-}
-
-export async function makePoster(ticket: Ticket, url: string) {
-  const [home, portraits] = await Promise.all([
-    artwork('backgrounds/home.webp'), artwork('characters/cat-parts.svg'), document.fonts.ready,
-  ])
+export async function makePoster(ticket: Ticket, url: string, textures: Phaser.Textures.TextureManager) {
+  await document.fonts.ready
+  // Home preloads both files as images and retains them across scenes.
+  const home = textures.get('home').getSourceImage() as HTMLImageElement
+  const portraits = textures.get('cat').getSourceImage() as HTMLImageElement
   const canvas = document.createElement('canvas')
   canvas.width = 900
   canvas.height = 1200

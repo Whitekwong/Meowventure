@@ -1653,9 +1653,47 @@ async function checkPoster(page: Page, path: string) {
   await page.locator('#save-poster').click()
   await (await downloaded).saveAs(path)
   const { data, width, height } = PNG.sync.read(readFileSync(path))
+  expect([width, height]).toEqual([900, 1200])
   const decoded = jsQR(new Uint8ClampedArray(data), width, height)
   expect(decoded?.data).toBe(await page.locator('#share-link').inputValue())
 }
+
+test('邀请海报 · 预绘不登记邀请，重复打开和切换匿名复用对应图片', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    const mine = { mode: 'lounge', id: 'aaaaaaaaaaaaaaaa', scores: [{ stars: 2, ms: 12345, falls: 0 }], by: { name: '奶糖', cat: 'exotic' } }
+    const friend = { ...mine, id: 'bbbbbbbbbbbbbbbb', by: { name: '布丁', cat: 'orange' } }
+    localStorage.setItem('meowventure.challenges.v2', JSON.stringify({
+      history: [{ mine, friend, date: 2 }, { mine: friend, friend: mine, date: 1 }], sent: [],
+    }))
+    const encode = HTMLCanvasElement.prototype.toBlob
+    let count = 0
+    HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
+      if (this.width === 900 && this.height === 1200) document.body.dataset.encodes = String(++count)
+      encode.call(this, callback, type, quality)
+    }
+  })
+  await page.goto('./')
+  await page.locator('#open-center').click()
+  await expect(page.locator('body')).toHaveAttribute('data-encodes', '1')
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.challenges.v2')!).sent)).toEqual([])
+  await page.locator('#reshare').click()
+  await checkPoster(page, info.outputPath('named.png'))
+  await page.locator('#anonymous').check()
+  await checkPoster(page, info.outputPath('anonymous.png'))
+  await page.locator('#anonymous').uncheck()
+  await checkPoster(page, info.outputPath('restored.png'))
+  await page.locator('#close-share').click()
+  await page.locator('#reshare').click()
+  await checkPoster(page, info.outputPath('reopened.png'))
+  await expect(page.locator('body')).toHaveAttribute('data-encodes', '2')
+  await page.screenshot({ path: info.outputPath('share.png') })
+  await page.locator('#close-share').click()
+  await page.locator('#older').click()
+  await page.locator('#reshare').click()
+  await expect(page.locator('#share-by')).toContainText('布丁')
+  await checkPoster(page, info.outputPath('older.png'))
+  await expect(page.locator('body')).toHaveAttribute('data-encodes', '3')
+})
 
 test('好友挑战 · 接受邀请、重试、比成绩和回敬，不解锁普通关卡', async ({ page, hasTouch }, info) => {
   test.setTimeout(60000)

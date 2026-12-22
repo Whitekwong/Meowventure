@@ -3,10 +3,12 @@ import { book } from '../systems/challengeBook'
 import { markRead, syncResults, watchSync } from '../systems/challengeSync'
 import { compare, scoreText } from '../systems/challenge'
 import { modeTitle, total, type Mode, type Race, type Ticket } from '../systems/tournament'
-import { openShare } from './share'
+import { bindShare } from './share'
 import { showCat, standings } from './standings'
 
-export function bindCenter(home: HTMLElement, begin: (mode: Mode, target?: Ticket, resume?: Race) => void) {
+export function bindCenter(
+  home: HTMLElement, textures: Phaser.Textures.TextureManager, begin: (mode: Mode, target?: Ticket, resume?: Race) => void,
+) {
   const center = document.querySelector<HTMLElement>('#center')!
   const open = home.querySelector<HTMLButtonElement>('#open-center')!
   const get = (selector: string) => center.querySelector<HTMLElement>(selector)!
@@ -16,6 +18,7 @@ export function bindCenter(home: HTMLElement, begin: (mode: Mode, target?: Ticke
   const older = center.querySelector<HTMLButtonElement>('#older')!
   const events = new AbortController()
   const options = { signal: events.signal }
+  const prepareShare = bindShare(get('#reshare'), center, textures, events.signal)
   let page = 0
   let syncNote = ''
   select.replaceChildren(...levels.map(level => new Option(level.chapter, level.id)))
@@ -27,6 +30,7 @@ export function bindCenter(home: HTMLElement, begin: (mode: Mode, target?: Ticke
     get('#storage-note').textContent = book.persistent ? '本机最近 50 场 · ' + (syncNote || '收到回邀后在本浏览器打开') : '存储不可用，进度仅在本页保留'
     get('#history-actions').hidden = !count
     const match = book.history[page]
+    prepareShare(match?.mine)
     const duels = center.querySelector<HTMLSelectElement>('#duel-list')!
     get('#duels').hidden = !book.duels.length
     get('#rules').hidden = !!book.duels.length
@@ -86,6 +90,7 @@ export function bindCenter(home: HTMLElement, begin: (mode: Mode, target?: Ticke
   get('#close-center').addEventListener('click', () => {
     markRead()
     center.hidden = true
+    prepareShare()
     home.inert = false
     open.focus()
   }, options)
@@ -98,7 +103,6 @@ export function bindCenter(home: HTMLElement, begin: (mode: Mode, target?: Ticke
     const { friend } = book.history[page]!
     begin(friend.mode, friend)
   }, options)
-  get('#reshare').addEventListener('click', () => openShare(book.history[page]!.mine, get('#reshare'), center), options)
   return () => {
     events.abort()
     center.hidden = true
