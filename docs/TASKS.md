@@ -177,3 +177,10 @@
 - Node.js 24.22.3、Chromium 156.0.8078.79。运行 `npm ci --no-audit --no-fund`、`npm run typecheck`、`npm test`（132/132）和 `npm run build`，全部成功。Vite 提示主分块较大，gzip 后约 362 KB。
 - `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep '猫猫写真馆|五关解锁|按住方向连续|切换猫猫|好友挑战 · 无效|犯罪档案馆|竖屏首次'` 通过 16/16。验证五种猫的客厅缩略图各异、封面保持不变、翻页跳过未解锁结局、清屏恢复、下载文件与大图像素一致、冒险身份与存档隔离。回归按住方向同时跳跃、松开、失焦、重试、选关、好友邀请和档案馆。无脚本、控制台和资源错误。
 - 桌面 1280×720、触控模拟 844×390 截图见写真馆用例的 `gallery-home.png`、`album.png`、`viewer.png`、`clean.png` 和 `gallery.png`，320×568 手动横屏见 `gallery-rotated.png`。本地未跑全量浏览器回归，未验证真机和内置浏览器下载。
+
+## 我的抓拍 · 实时与暂停拍照
+
+- `5300b22` 为五关、圣诞关和好友挑战加入 P 键及相机按钮，暂停时可清屏、收藏和直接下载。首页「猫猫写真馆」分成「场景图鉴」与「我的抓拍」。后者按页显示本机照片，可确认删除。详见 [试玩说明](../README.md#猫猫写真馆)。
+- 执行 `npm run typecheck`、`npm test`（132/132）、`npm run build`，均通过。Vite 提示主分块较大，gzip 后约 364 KB。沿用原有锁文件，未新增依赖。
+- 执行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep '我的抓拍|猫猫写真馆|五关解锁|按住方向连续|首次操作后才发声|好友挑战 · 无效|独立音量'`，20/20 通过。验证挑战中按住方向同时抓拍、松开、失焦与重试、暂停冻结、清屏、刷新后的 PNG 与原帧逐像素一致、取消和确认删除、禁用存储时临时收藏、连拍九张立刻返回首页与删除末页最后一张。无浏览器脚本、控制台和资源错误。
+- 截图见桌面与模拟触屏测试产物的 `camera.png`、`paused-photo.png`、`paused-clean.png`、`snapshots.png`、`shot-rotated.png` 和 `snapshots-full.png`。本地未跑全量浏览器用例，未验证手机真机、微信内置浏览器或设备存储空间耗尽。
