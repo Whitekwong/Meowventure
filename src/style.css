@@ -221,8 +221,8 @@ button:active { transform: translateY(.35cqw) scale(.96); box-shadow: 0 2px #234
   align-items: center;
   gap: 1.2cqw;
 }
-#back, #suspend { width: 5.5cqw; aspect-ratio: 1; }
-#back svg, #suspend svg { width: 54%; }
+#back, #capture, #suspend { width: 5.5cqw; aspect-ratio: 1; }
+#back svg, #capture svg, #suspend svg { width: 54%; }
 .progress, #goal {
   margin: 0;
   background: #fff1d4;
@@ -279,7 +279,7 @@ aside p { margin: 10px 0 24px; font: 16px/1.5 system-ui, sans-serif; }
 #count, #time { font: bold .85em ui-monospace, monospace; }
 #goal {
   position: absolute;
-  left: 53%;
+  left: 49%;
   transform: translateX(-50%);
   background: #583224ee;
   color: #fff1d4;
@@ -493,7 +493,7 @@ kbd:nth-child(n+3) { margin-left: .7em; }
   .toolbar { inset-inline: 1.6cqw; gap: .8cqw; }
   #retry { padding: 0; font-size: 0; width: 48px; }
   #retry svg { width: 24px; }
-  #goal { left: 54%; }
+  #goal { left: 50%; }
 }
 .flat [data-action="flatten"] { background: #ffda82; }
 .flat [data-action="jump"], .flat [data-action="punch"] { opacity: .55; }
@@ -1119,7 +1119,18 @@ html.zoomed #breeds label {
 #album { padding: 2.5cqw 3cqw; }
 #gallery header, #models, #photo-tools { display: flex; align-items: center; gap: .9cqw; }
 #gallery header { justify-content: space-between; height: 8.7cqw; }
-#gallery h2 { margin: 0; font-size: 3.1cqw; }
+#albums, #shot-pages { display: flex; align-items: center; gap: .7cqw; }
+#albums button, #shot-pages button { padding-inline: 1cqw; height: 5cqw; }
+#albums [aria-pressed="true"] { background: #20756a; color: #fff9e5; }
+#shot-pages { justify-content: center; margin-top: 1.2cqw; gap: 2cqw; }
+#shot-pages button:disabled { opacity: .5; }
+#shot-count { font-size: 1.8cqw; }
+#gallery #prints p { grid-column: 1 / -1; padding-block: 11cqw; }
+#album:has(#shot-pages:not([hidden])) { padding-block: .8cqw; }
+#album:has(#shot-pages:not([hidden])) #prints { margin-top: .6cqw; }
+#album:has(#shot-pages:not([hidden])) #prints button { font-size: 1.6cqw; }
+#prints img { width: 100%; aspect-ratio: 16 / 9; border-radius: .75cqw; }
+#delete-photo { color: #9d271f; }
 #gallery button { font-size: inherit; }
 #models .portrait { width: 6.8cqw; margin: 0; pointer-events: auto; }
 #models [aria-pressed="true"] {
@@ -1162,7 +1173,7 @@ html.zoomed #breeds label {
   outline: none;
 }
 #photo img { display: block; width: 100%; -webkit-touch-callout: default; }
-#photo-tools {
+#photo-tools, #capture-tools {
   position: absolute;
   bottom: 2cqw;
   left: 50%;
@@ -1173,13 +1184,53 @@ html.zoomed #breeds label {
   color: #fff1d4;
   white-space: nowrap;
 }
-#close-gallery, #photo-tools button { padding: 0 1.6cqw; height: 5cqw; }
+#close-gallery, #photo-tools button, #capture-tools button { padding: 0 1.6cqw; height: 5cqw; }
 #photo-title { text-align: center; min-width: 14cqw; }
-#clean-photo { background: #217870; color: white; }
-#save-photo { background: #ffd451; }
+#clean-photo, #keep-frame { background: #217870; color: white; }
+#save-photo, #download-frame { background: #ffd451; }
 @container (width < 760px) {
   #gallery { font-size: 2.25cqw; }
   #prints button { font-size: 2cqw; }
   #gallery p { font-size: 1.9cqw; margin-top: 1.35cqw; }
   #photo-title { min-width: 16cqw; }
+}
+
+/* Pause freezes the same game canvas that the camera saves. */
+#room:has(#photo-mode:not([hidden])) :is(.toolbar, #pause, #keys, #pad),
+#room:has(#photo-mode:not([hidden])) ~ #restore,
+#room:has(#capture-tools[hidden], #result:not([hidden]), #ending:not([hidden])) #capture-status {
+  visibility: hidden;
+}
+#capture-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  transform: none;
+}
+#capture-tools { display: flex; gap: .9cqw; }
+#capture-tools button, #open-camera { font: bold 2.2cqw system-ui, sans-serif; }
+#capture-status {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  translate: -50%;
+  border-radius: 99px;
+  background: #402520ef;
+  color: #fff6dd;
+  padding: .5em 1em;
+  font: bold max(13px, 1.8cqw) system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@container (width < 760px) {
+  #albums button { padding-inline: .7cqw; font-size: 2cqw; }
+  #photo-tools button { padding-inline: 1cqw; }
+  #gallery #photo-title { font-size: 2cqw; }
+  #shot-pages button { font-size: 1.9cqw; }
 }

@@ -2,6 +2,9 @@ import type { Textures } from 'phaser'
 import { cats, type Cat } from '../config/cats'
 import { drawPhoto, photos, type Photo } from '../entities/photos'
 import { career } from '../systems/career'
+import { readSnapshots, removeSnapshot, type Snapshot } from '../systems/snapshots'
+
+type Print = { card: HTMLButtonElement } & ({ id: Photo } | { shot: Snapshot; url: string })
 
 export function bindGallery(home: HTMLElement, textures: Textures.TextureManager, selected: () => Cat) {
   const open = home.querySelector<HTMLButtonElement>('#open-gallery')!
@@ -15,32 +18,54 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
   const photo = get('photo')
   const image = photo.querySelector('img')!
   const close = get('close-gallery')
+  const scenes = get('scenes-tab')
+  const shots = get('shots-tab')
+  const remove = get('delete-photo') as HTMLButtonElement
+  const newer = get('newer-shots') as HTMLButtonElement
+  const older = get('older-shots') as HTMLButtonElement
   const events = new AbortController()
   const options = { signal: events.signal }
   let cat: Cat
-  let available: Photo[]
-  let cards: HTMLButtonElement[]
+  let entries: Print[] = []
   let index = 0
+  let page = 0
+  let generation = 0
+
+  function clear() {
+    generation++
+    for (const entry of entries) {
+      if ('url' in entry) URL.revokeObjectURL(entry.url)
+    }
+    entries = []
+    prints.replaceChildren()
+  }
 
   function choose(model: Cat) {
     cat = model
     models.querySelectorAll('button').forEach((button, i) => {
       button.setAttribute('aria-pressed', String(cats[i] === cat))
     })
-    available.forEach((id, i) => {
-      const card = cards[i]!
-      if (id === 'home' && card.firstElementChild) return
+    for (const entry of entries) {
+      if (!('id' in entry)) continue
+      const { id, card } = entry
+      if (id === 'home' && card.firstElementChild) continue
       card.firstElementChild?.remove()
       card.prepend(drawPhoto(textures, id, cat, .25))
-    })
+    }
   }
 
   function show(i: number) {
-    index = (i + available.length) % available.length
-    const id = available[index]!
-    image.src = drawPhoto(textures, id, cat).toDataURL()
-    image.alt = photos[id]
-    get('photo-title').textContent = photos[id]
+    index = (i + entries.length) % entries.length
+    const entry = entries[index]!
+    remove.hidden = !('shot' in entry)
+    if ('shot' in entry) {
+      image.src = entry.url
+      image.alt = entry.shot.title
+    } else {
+      image.src = drawPhoto(textures, entry.id, cat).toDataURL()
+      image.alt = photos[entry.id]
+    }
+    get('photo-title').textContent = image.alt
     if (viewer.hidden) {
       album.hidden = true
       viewer.hidden = false
@@ -59,14 +84,70 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
       viewer.hidden = true
       image.removeAttribute('src')
       album.hidden = false
-      cards[index]!.focus()
+      entries[index]!.card.focus()
       return
     }
     gallery.hidden = true
     home.inert = false
-    prints.replaceChildren()
-    cards = []
+    clear()
     open.focus()
+  }
+
+  function selectTab(personal: boolean) {
+    clear()
+    scenes.setAttribute('aria-pressed', String(!personal))
+    shots.setAttribute('aria-pressed', String(personal))
+    models.hidden = get('album-tip').hidden = personal
+    get('shot-pages').hidden = !personal
+  }
+
+  function makeCard(title: string) {
+    const card = document.createElement('button')
+    card.textContent = title
+    const i = entries.length
+    card.onclick = () => show(i)
+    prints.append(card)
+    return card
+  }
+
+  function showScenes() {
+    selectTab(false)
+    const ending = !!career().records.store
+    for (const id of Object.keys(photos) as Photo[]) {
+      if (id === 'ending' && !ending) makeCard('通关第五关解锁').disabled = true
+      else entries.push({ card: makeCard(photos[id]), id })
+    }
+    choose(cat)
+  }
+
+  async function showShots(requested: number) {
+    selectTab(true)
+    const current = generation
+    const status = get('shot-count')
+    status.textContent = '读取中…'
+    newer.disabled = older.disabled = true
+    const result = await readSnapshots(requested)
+    if (current !== generation) return
+    page = result.page
+    newer.disabled = page === 0
+    older.disabled = page + 1 >= result.pages
+    status.textContent = (result.readable ? '本机相册' : '无法读取本机相册') + ' · ' + (page + 1) + ' / ' + result.pages
+    if (!result.shots.length) {
+      const hint = document.createElement('p')
+      hint.textContent = '还没有抓拍，游戏中点相机或按 P 拍一张吧！'
+      prints.append(hint)
+    }
+    for (const shot of result.shots) {
+      const time = new Date(shot.taken)
+      const stamp = time.toLocaleTimeString('zh-CN', { hour12: false })
+      const label = shot.id < 0 ? '仅本页' : (time.getMonth() + 1) + '月' + time.getDate() + '日'
+      const card = makeCard(label + ' ' + stamp)
+      const thumb = document.createElement('img')
+      thumb.alt = shot.title
+      thumb.src = URL.createObjectURL(shot.png)
+      card.prepend(thumb)
+      entries.push({ card, shot, url: thumb.src })
+    }
   }
 
   models.style.setProperty('--cat-count', String(cats.length))
@@ -79,26 +160,35 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
     return button
   }))
   open.addEventListener('click', () => {
-    const ending = !!career().records.store
-    const ids = Object.keys(photos) as Photo[]
-    available = []
-    cards = []
-    prints.replaceChildren(...ids.map(id => {
-      const card = document.createElement('button')
-      card.disabled = id === 'ending' && !ending
-      card.textContent = card.disabled ? '通关第五关解锁' : photos[id]
-      if (!card.disabled) {
-        const i = available.length
-        available.push(id)
-        cards.push(card)
-        card.onclick = () => show(i)
-      }
-      return card
-    }))
-    choose(selected())
+    cat = selected()
+    showScenes()
     home.inert = true
     gallery.hidden = false
     close.focus()
+  }, options)
+  scenes.addEventListener('click', showScenes, options)
+  shots.addEventListener('click', () => showShots(0), options)
+  newer.addEventListener('click', () => showShots(page - 1), options)
+  older.addEventListener('click', () => showShots(page + 1), options)
+  remove.addEventListener('click', async () => {
+    const entry = entries[index]!
+    if (!('shot' in entry) || !window.confirm('删除这张抓拍？删除后无法恢复。')) return
+    const current = generation
+    remove.disabled = true
+    try {
+      await removeSnapshot(entry.shot.id)
+      if (generation !== current) return
+      if (!viewer.hidden) {
+        if (tools.hidden) toggleTools()
+        back()
+      }
+      shots.focus()
+      await showShots(page)
+    } catch {
+      if (current === generation) window.alert('删除失败，请稍后重试。')
+    } finally {
+      remove.disabled = false
+    }
   }, options)
   close.addEventListener('click', back, options)
   get('to-album').addEventListener('click', back, options)
@@ -107,7 +197,9 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
   get('next-photo').addEventListener('click', () => show(index + 1), options)
   get('save-photo').addEventListener('click', () => {
     const link = document.createElement('a')
-    link.download = image.alt + (available[index] === 'home' ? '' : '-' + cat.label) + '.png'
+    const entry = entries[index]!
+    const suffix = 'shot' in entry ? '-' + entry.shot.taken : entry.id === 'home' ? '' : '-' + cat.label
+    link.download = image.alt + suffix + '.png'
     link.href = image.src
     link.click()
   }, options)
@@ -142,7 +234,7 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
     gallery.hidden = viewer.hidden = true
     home.inert = album.hidden = tools.hidden = false
     image.removeAttribute('src')
-    prints.replaceChildren()
+    clear()
     models.replaceChildren()
   }
 }

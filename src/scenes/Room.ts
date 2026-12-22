@@ -1,3 +1,4 @@
+import { bindCamera } from './camera'
 import { Bells } from '../systems/bells'
 import { openShare } from './share'
 import { standings } from './standings'
@@ -120,6 +121,7 @@ export class Room extends Scene {
     const replyStatus = find('#reply-status')
     replyStatus.hidden = true
     watchSync(text => setText(replyStatus, text), controls.signal)
+    bindCamera(room, this.game.canvas, level.chapter.split(' · ').pop()!, controls.signal)
     const { input, reset } = bindControls(room, controls.signal)
 
     let finishedTicket: Ticket
