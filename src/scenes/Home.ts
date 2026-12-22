@@ -1,7 +1,7 @@
 import { bindCenter } from './center'
 import { showCat } from './standings'
 import { book } from '../systems/challengeBook'
-import { modeTitle, newRace, readInvite, route, total, type Mode, type Race, type Ticket } from '../systems/tournament'
+import { modeTitle, newRace, readInvite, route, syncEnabled, total, type Mode, type Race, type Ticket } from '../systems/tournament'
 import { clearChallenge, scoreText, verdict } from '../systems/challenge'
 import { play, resumeMusic, setMusic, setMusicDucked, unlockSound } from '../systems/feedback'
 import { career } from '../systems/career'
@@ -117,6 +117,10 @@ export class Home extends Scene {
     const center = home.querySelector<HTMLElement>('#open-center')!
     start.hidden = chapters.hidden = center.hidden = !invite.hidden
     accept.hidden = !challenge
+    const autoReturn = syncEnabled && challenge?.id.length === 32
+    const hidePlayer = invite.querySelector<HTMLInputElement>('#hide-player')!
+    hidePlayer.checked = false
+    invite.querySelector<HTMLElement>('#return-choice')!.hidden = !autoReturn
     if (!invite.hidden) {
       const title = invite.querySelector<HTMLElement>('#inviter')!
       if (challenge?.by) showCat(title, challenge.by)
@@ -157,6 +161,7 @@ export class Home extends Scene {
       if (mode === 'all' && book.resume && !resume && !confirm('已有未完成的五关赛，确定覆盖进度重新开始吗？')) return
       const by = { cat: profile.selected.id, name: profile.name || profile.selected.label }
       const race = resume ?? newRace(mode, by, target)
+      if (!resume && autoReturn && target === challenge) race.returnScore = hidePlayer.checked ? 'anonymous' : 'named'
       if (params.has('challenge')) clearChallenge()
       enter(route(mode)[race.done.length]!.id, race)
     }

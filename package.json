@@ -12,16 +12,25 @@
     "test": "vitest run tests/unit",
     "build": "vite build",
     "preview": "vite preview",
+    "db:local": "wrangler d1 execute DB --config wrangler.local.jsonc --local --file=migrations/0001_challenges.sql",
+    "preview:sync": "wrangler pages dev .wrangler/preview --d1 DB=00000000-0000-4000-8000-000000000003 --ip 127.0.0.1 --port 8788 --compatibility-date=2026-12-01 --show-interactive-dev-session=false",
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "phaser": "^3.90.0"
+    "phaser": "^3.90.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261216.1",
     "@playwright/test": "^1.66.0",
     "@types/node": "^22.20.8",
+    "@types/pngjs": "^6.0.5",
+    "@types/qrcode": "^1.5.6",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
     "typescript": "~6.0.3",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
   }
 }

@@ -2,6 +2,8 @@
 
 所有资源随静态站点分发，无运行时外链。
 
+好友挑战海报复用首页插画、猫咪头像图集和本地字体。二维码由 [qrcode](https://github.com/soldair/node-qrcode) 在浏览器生成，随包附带 [MIT 许可](qrcode-LICENSE.txt)，无需把邀请链接发给第三方。
+
 | 文件 | 来源与授权 | 处理 |
 | --- | --- | --- |
 | backgrounds/home.webp、backgrounds/lounge.webp | Codex 使用 OpenAI 图像生成工具，按本项目美术规范为 Meowventure 原创生成，按适用的 OpenAI 服务条款使用 | 分别绘制首页与无角色的客厅，转为 WebP，保留 16∶9 构图 |

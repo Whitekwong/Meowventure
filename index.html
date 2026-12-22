@@ -83,6 +83,7 @@
           <div id="invite-level"></div>
           <strong id="invite-score"></strong>
           <p id="invite-note"></p>
+          <label id="return-choice" hidden>完赛自动回传成绩及猫名头像<br><input type="checkbox" id="hide-player" /> 仅回传成绩</label>
           <button class="primary" id="accept">接受挑战</button>
           <button id="decline">普通冒险</button>
         </div>
@@ -172,6 +173,7 @@
             <button id="single">单关挑战</button>
           </div>
           <p id="rules">先比总星数，同星比总用时。五关赛重试累计用时，退出后从本关起点继续。</p>
+          <label id="duels" hidden>累计交锋 <select id="duel-list" aria-label="累计交锋"></select></label>
           <div id="history"></div>
           <div class="choices" id="history-actions">
             <button id="newer">上一场</button>
@@ -286,6 +288,7 @@
             <div id="discoveries" role="status" hidden></div>
             <div id="best"></div>
             <div id="standings" hidden></div>
+            <div id="reply-status" role="status" hidden></div>
             <div class="choices">
               <button id="home-again">返回首页</button>
               <button id="again">再玩一次</button>
@@ -297,16 +300,26 @@
       </section>
       <section class="veil" id="share" hidden role="dialog" aria-modal="true" aria-labelledby="share-title">
           <div class="card" id="share-card">
-            <h2 id="share-title">好友挑战</h2>
-            <div id="share-score"></div>
-            <p id="share-by"></p>
-            <label><input type="checkbox" id="anonymous" /> 匿名分享（隐藏猫名和头像）</label>
-            <input readonly aria-label="挑战链接" id="share-link" />
-            <div role="status" id="share-status"></div>
-            <div class="choices">
-              <button id="close-share">返回</button>
-              <button id="copy-link" class="primary">复制链接</button>
-              <button id="send-link" class="primary" hidden>系统分享</button>
+            <div id="poster">
+              <img id="poster-image" alt="带挑战二维码的战绩海报" hidden />
+              <span id="poster-note">正在绘制海报…</span>
+            </div>
+            <div>
+              <h2 id="share-title">好友挑战</h2>
+              <div id="share-score"></div>
+              <p id="share-by"></p>
+              <label><input type="checkbox" id="anonymous" /> 匿名分享（隐藏猫名和头像）</label>
+              <input readonly aria-label="挑战链接" id="share-link" />
+              <div role="status" id="share-status"></div>
+              <div class="choices">
+                <button id="save-poster" disabled>保存海报</button>
+                <button id="send-poster" hidden>分享图片</button>
+              </div>
+              <div class="choices">
+                <button id="close-share">返回</button>
+                <button id="copy-link" class="primary">复制链接</button>
+                <button id="send-link" class="primary" hidden>系统分享</button>
+              </div>
             </div>
           </div>
       </section>

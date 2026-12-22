@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
-const baseURL = 'http://127.0.0.1:4173'
+const cloud = process.env.E2E_SYNC === '1'
+const baseURL = cloud ? 'http://127.0.0.1:8788' : 'http://127.0.0.1:4173'
 const server = process.env.E2E_PREVIEW ? 'preview' : 'dev'
 
 export default defineConfig({
@@ -18,7 +19,7 @@ export default defineConfig({
     { name: 'mobile', use: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
-    command: `npm run ${server} -- --host 127.0.0.1 --port 4173 --strictPort`,
+    command: cloud ? 'npm run preview:sync' : `npm run ${server} -- --host 127.0.0.1 --port 4173 --strictPort`,
     url: baseURL,
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
   },

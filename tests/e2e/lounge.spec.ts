@@ -1,4 +1,7 @@
-import { readInvite } from '../../src/systems/tournament'
+import { randomId, readInvite } from '../../src/systems/tournament'
+import { PNG } from 'pngjs'
+import jsQR from 'jsqr'
+import { readFileSync } from 'node:fs'
 import { expect, test as base, type Page } from '@playwright/test'
 import { cupMotion, watch } from '../../src/config/game'
 import { balcony } from '../../src/levels/balcony'
@@ -1574,6 +1577,90 @@ test('首页点击名字框后，即使音频会话只读也能输出配乐', as
   await expect.poll(hasSignal, { timeout: 10000 }).toBe(true)
 })
 
+if (process.env.E2E_SYNC === '1') test('V3 自动同步 · 两台设备完赛、重进收件与手动回邀去重', async ({ page, browser, hasTouch }, info) => {
+  test.setTimeout(100000)
+  await page.goto('./')
+  await page.locator('#cat-name').fill('奶糖')
+  await page.locator('#open-center').click()
+  await page.locator('#single').click()
+  await finishLounge(page, await controls(page, hasTouch))
+  await page.locator('#challenge').click()
+  await expect(page.locator('#share-status')).toContainText('7 天')
+  const link = await page.locator('#share-link').inputValue()
+  expect(link).toContain('challenge=v3.')
+  await checkPoster(page, info.outputPath('invite-poster.png'))
+  await page.screenshot({ path: info.outputPath('share-v3.png') })
+  const guest = await browser.newPage({ viewport: page.viewportSize(), hasTouch, isMobile: hasTouch })
+  const errors: string[] = []
+  guest.on('pageerror', e => errors.push(e.message))
+  guest.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  await guest.goto(link)
+  await guest.locator('#cat-name').fill('布丁')
+  await expect(guest.locator('#return-choice')).toBeVisible()
+  await guest.locator('#accept').click()
+  await finishLounge(guest, await controls(guest, hasTouch))
+  await expect(guest.locator('#reply-status')).toHaveText('战绩已同步')
+  await guest.locator('#challenge').click()
+  await expect(guest.locator('#share-status')).toContainText('7 天')
+  const reply = await guest.locator('#share-link').inputValue()
+  expect(errors).toEqual([])
+  await guest.close()
+  await page.reload()
+  await expect(page.locator('#open-center')).toContainText('新战报')
+  await page.reload()
+  await expect(page.locator('#open-center')).toContainText('新战报')
+  await page.locator('#open-center').click()
+  await expect(page.locator('#duel-list option')).toContainText('奶糖 对 布丁')
+  await expect(page.locator('#stats')).toContainText('1 场')
+  await page.screenshot({ path: info.outputPath('history-v3.png') })
+  await waitForHomeMusic(page)
+  await page.goto(reply)
+  await page.locator('#decline').click()
+  await expect(page.locator('#stats')).toContainText('1 场')
+  expect(await page.evaluate(() => localStorage.getItem('meowventure.save.v1'))).toBeNull()
+})
+
+if (process.env.E2E_SYNC === '1') test('V3 自动同步 · 仅回传成绩，断线刷新后补发且不泄露姓名', async ({ page, hasTouch, request, baseURL }) => {
+  test.setTimeout(60000)
+  const id = randomId(16)
+  const headers = { Origin: baseURL!, Authorization: 'Bearer ' + randomId(32) }
+  const api = '/api/challenges'
+  const open = await request.post(api, { headers, data: { action: 'open', mode: 'lounge', id } })
+  expect(open.ok()).toBe(true)
+  await page.goto(`./?challenge=v3.lounge.${id}..3-12000-0&cat=orange&name=奶糖`)
+  await page.locator('#cat-name').fill('布丁')
+  await page.locator('#hide-player').check()
+  await page.locator('#accept').click()
+  // Simulate a disconnected API behind a static host serving an HTML fallback.
+  await page.route('**/api/challenges', route => route.fulfill({ contentType: 'text/html', body: '<html></html>' }))
+  await finishLounge(page, await controls(page, hasTouch))
+  await expect(page.locator('#reply-status')).toContainText('同步暂不可用')
+  const pending = await page.evaluate(() => localStorage.getItem('meowventure.sync.v3'))
+  expect(pending).toContain('"action":"reply"')
+  expect(pending).not.toContain('布丁')
+  await page.unroute('**/api/challenges')
+  const retry = page.waitForResponse(r => r.url().endsWith(api))
+  await page.reload()
+  expect((await retry).ok()).toBe(true)
+  const inbox = await request.post(api, { headers, data: { action: 'inbox', after: 0 } })
+  const { items } = await inbox.json()
+  expect(items).toHaveLength(1)
+  expect(items[0].result.by).toBeUndefined()
+  expect(items[0].result.reply).toBe(id)
+  await page.locator('#open-center').click()
+  await expect(page.locator('#stats')).toContainText('1 场')
+  await expect(page.locator('#duels')).toBeHidden()
+})
+
+async function checkPoster(page: Page, path: string) {
+  const downloaded = page.waitForEvent('download')
+  await page.locator('#save-poster').click()
+  await (await downloaded).saveAs(path)
+  const { data, width, height } = PNG.sync.read(readFileSync(path))
+  const decoded = jsQR(new Uint8ClampedArray(data), width, height)
+  expect(decoded?.data).toBe(await page.locator('#share-link').inputValue())
+}
+
 test('好友挑战 · 接受邀请、重试、比成绩和回敬，不解锁普通关卡', async ({ page, hasTouch }, info) => {
   test.setTimeout(60000)
   const press = (selector: string) => hasTouch ? page.locator(selector).tap() : page.locator(selector).click()
@@ -1597,12 +1684,14 @@ test('好友挑战 · 接受邀请、重试、比成绩和回敬，不解锁普�
   const link = await page.locator('#share-link').inputValue()
   expect(readInvite(new URL(link).searchParams)).toMatchObject({ mode: 'lounge', by: { cat: 'exotic' } })
   expect(link).not.toBe(page.url())
+  await checkPoster(page, info.outputPath('poster.png'))
   await press('#send-link')
   await expect(page.locator('body')).toHaveAttribute('data-shared', link)
   await press('#anonymous')
   const anonymous = new URL(await page.locator('#share-link').inputValue())
   expect(anonymous.searchParams.has('name')).toBe(false)
   expect(anonymous.searchParams.has('cat')).toBe(false)
+  await checkPoster(page, info.outputPath('anonymous.png'))
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
   await press('#copy-link')
   await expect(page.locator('#share-status')).toContainText('手动复制')
