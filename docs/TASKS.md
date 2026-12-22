@@ -170,3 +170,10 @@
 - Node.js 24.22.3、Chromium 156.0.8078.79。执行 `npm ci --no-audit`、`npm run typecheck`、`npm test`（125/125）和 `npm run build`。构建成功，Vite 提示主分块较大，gzip 后约 355 KB。
 - 静态预览运行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep '圣诞袜|按住方向连续|五关解锁|切换猫猫|好友挑战 · 无效|五关全能赛|犯罪档案馆|首次操作后才发声'`。首轮 18/20。小屏检查仍预期 11 个按钮，截图显示音量按钮遮住圣诞袜。窄屏把袜子移到标题左侧，核对 12 个按钮尺寸及间距，并新增手动横屏进关检查。
 - 调整后重新构建，将筛选改为 `--grep '圣诞袜|五关解锁'`，6/6 通过，无脚本、控制台和资源错误。截图在 `test-results/` 对应目录下，桌面 1280×720 和模拟横屏 844×390 有 `stocking.png`、`christmas.png`、`lit-tree.png` 和 `christmas-score.png`，320×568 手动横屏有 `all-levels.png` 和 `christmas-rotated.png`。未跑全量浏览器回归，未验证手机真机和扬声器。
+
+## 猫猫写真馆 · 画面图鉴
+
+- `3500fa3` 在首页添加「猫猫写真馆」。收录封面、五关、圣诞和结局共八幅定格写真。封面固定，其余七幅可以切换五种主角。结局读取普通冒险第五关成绩，旧档可直接解锁。换猫和下载均不写入存档，玩法与 M14 排期不变。见 [操作说明](../README.md#猫猫写真馆)。
+- Node.js 24.22.3、Chromium 156.0.8078.79。运行 `npm ci --no-audit --no-fund`、`npm run typecheck`、`npm test`（132/132）和 `npm run build`，全部成功。Vite 提示主分块较大，gzip 后约 362 KB。
+- `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep '猫猫写真馆|五关解锁|按住方向连续|切换猫猫|好友挑战 · 无效|犯罪档案馆|竖屏首次'` 通过 16/16。验证五种猫的客厅缩略图各异、封面保持不变、翻页跳过未解锁结局、清屏恢复、下载文件与大图像素一致、冒险身份与存档隔离。回归按住方向同时跳跃、松开、失焦、重试、选关、好友邀请和档案馆。无脚本、控制台和资源错误。
+- 桌面 1280×720、触控模拟 844×390 截图见写真馆用例的 `gallery-home.png`、`album.png`、`viewer.png`、`clean.png` 和 `gallery.png`，320×568 手动横屏见 `gallery-rotated.png`。本地未跑全量浏览器回归，未验证真机和内置浏览器下载。
