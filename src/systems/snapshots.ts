@@ -1,5 +1,5 @@
 // Keep photos out of the synchronous adventure save. Negative ids live only in this page.
-interface Frame { title: string; taken: number; png: Blob }
+interface Frame { title: string; taken: number; png: Blob; hud?: Blob }
 export interface Snapshot extends Frame { id: number }
 
 const temporary = new Map<number, Snapshot>()
@@ -44,16 +44,30 @@ async function save(frame: Frame) {
   }
 }
 
-// toBlob snapshots the pixels at invocation and encodes asynchronously as the run continues.
-let writing = Promise.resolve()
-export function capture(canvas: HTMLCanvasElement, title: string) {
-  const taken = Date.now()
-  const encoded = new Promise<Blob>((resolve, reject) => {
+function encode(canvas: HTMLCanvasElement) {
+  // Some browsers schedule HTMLCanvasElement.toBlob only during idle time.
+  // A continuously rendering game may leave no idle time for either layer.
+  if (typeof OffscreenCanvas !== 'undefined' && 'convertToBlob' in OffscreenCanvas.prototype) {
+    const copy = new OffscreenCanvas(canvas.width, canvas.height)
+    const ctx = copy.getContext('2d')
+    if (ctx) {
+      ctx.drawImage(canvas, 0, 0)
+      return copy.convertToBlob()
+    }
+  }
+  return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG encoding failed')))
   })
+}
+
+// Keep the clean frame and transparent HUD in one record. Older shots have no HUD.
+let writing = Promise.resolve()
+export function capture(canvas: HTMLCanvasElement, title: string, layer: HTMLCanvasElement) {
+  const taken = Date.now()
+  const encoded = Promise.all([encode(canvas), encode(layer)])
   // Start encoding on every press, but commit in shutter order even if a later frame encodes first.
   const previous = writing
-  const result = encoded.then(png => previous.then(() => save({ title, taken, png })))
+  const result = encoded.then(([png, hud]) => previous.then(() => save({ title, taken, png, hud })))
   writing = Promise.allSettled([previous, result]).then(() => {})
   return result
 }

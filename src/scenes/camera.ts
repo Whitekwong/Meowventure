@@ -1,3 +1,5 @@
+import { drawHud, withHud } from '../entities/photoHud'
+import { keepHud, toggleHud } from '../systems/photoSettings'
 import { capture } from '../systems/snapshots'
 
 export function bindCamera(room: HTMLElement, canvas: HTMLCanvasElement, title: string, signal: AbortSignal) {
@@ -10,18 +12,37 @@ export function bindCamera(room: HTMLElement, canvas: HTMLCanvasElement, title: 
   const options = { signal }
   let timeout = 0
 
-  function notify(message: string) {
+  function refreshHud() {
+    for (const button of room.querySelectorAll('.hud-toggle')) {
+      button.setAttribute('aria-pressed', String(keepHud()))
+    }
+    mode.querySelector('canvas')?.remove()
+    if (!mode.hidden && keepHud()) mode.prepend(drawHud(room))
+  }
+  refreshHud()
+  for (const button of room.querySelectorAll('.hud-toggle')) {
+    button.addEventListener('click', () => {
+      toggleHud()
+      refreshHud()
+    }, options)
+  }
+  const resize = new ResizeObserver(() => {
+    if (!mode.hidden) refreshHud()
+  })
+  resize.observe(room)
+
+  function notify(message: string, pending = false) {
     if (signal.aborted || !get('result').hidden || !get('ending').hidden) return
     window.clearTimeout(timeout)
     notice.textContent = message
     notice.hidden = false
-    timeout = window.setTimeout(() => { notice.hidden = true }, 2500)
+    if (!pending) timeout = window.setTimeout(() => { notice.hidden = true }, 2500)
   }
   function snap() {
     if (room.inert || room.hidden || !get('result').hidden || !get('ending').hidden ||
         document.hidden || document.documentElement.dataset.view === 'portrait') return
-    const pending = capture(canvas, title)
-    notify('正在保存…')
+    const pending = capture(canvas, title, mode.querySelector('canvas') ?? drawHud(room))
+    notify('正在保存…', true)
     pending.then(saved => notify(saved ? '已存入写真馆 · 我的抓拍' : '仅本页有效，请到「我的抓拍」下载'),
       () => notify('抓拍失败，请重试'))
   }
@@ -33,6 +54,7 @@ export function bindCamera(room: HTMLElement, canvas: HTMLCanvasElement, title: 
   }
   function exit() {
     mode.hidden = true
+    refreshHud()
     pause.inert = tools.hidden = false
     notice.hidden = true
     get('open-camera').focus()
@@ -47,6 +69,7 @@ export function bindCamera(room: HTMLElement, canvas: HTMLCanvasElement, title: 
     notice.hidden = true
     pause.inert = true
     mode.hidden = false
+    refreshHud()
     get('capture-screen').focus()
   }, options)
   get('capture-screen').addEventListener('click', toggle, options)
@@ -55,7 +78,8 @@ export function bindCamera(room: HTMLElement, canvas: HTMLCanvasElement, title: 
   get('keep-frame').addEventListener('click', snap, options)
   get('download-frame').addEventListener('click', () => {
     const link = document.createElement('a')
-    link.href = canvas.toDataURL()
+    const hud = mode.querySelector('canvas')
+    link.href = hud ? withHud(canvas, hud) : canvas.toDataURL()
     link.download = title + '-' + Date.now() + '.png'
     link.click()
   }, options)
@@ -71,6 +95,8 @@ export function bindCamera(room: HTMLElement, canvas: HTMLCanvasElement, title: 
   }, options)
   signal.addEventListener('abort', () => {
     window.clearTimeout(timeout)
+    resize.disconnect()
+    mode.querySelector('canvas')?.remove()
     mode.hidden = notice.hidden = true
     pause.inert = tools.hidden = false
   })

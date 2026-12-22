@@ -130,6 +130,13 @@
             <div id="models" role="group" aria-label="选择写真主角"></div>
             <button id="close-gallery">返回首页</button>
           </header>
+          <template id="photo-lock">
+            <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M13 21v-6a11 11 0 0 1 22 0v6" fill="none"/>
+              <rect x="6" y="19" width="36" height="26" rx="7" fill="#ffebbf"/>
+              <use href="#paw" transform="translate(14 22) scale(.64)" stroke="none"/>
+            </svg>
+          </template>
           <div id="prints"></div>
           <div id="shot-pages" hidden>
             <button id="newer-shots">上一页</button>
@@ -139,13 +146,17 @@
           <p id="album-tip">点头像换猫（封面固定） · 点照片放大，再点画面清屏</p>
         </div>
         <div id="viewer" hidden>
-          <button id="photo" aria-label="显示或隐藏工具栏"><img alt="" draggable="false" /></button>
+          <button id="photo" aria-label="显示或隐藏工具栏">
+            <img alt="" draggable="false" />
+            <img id="hud-layer" alt="" draggable="false" hidden />
+          </button>
           <div id="photo-tools">
             <button id="to-album">图鉴</button>
             <button id="prev-photo" aria-label="上一张">←</button>
             <span id="photo-title" aria-live="polite"></span>
             <button id="next-photo" aria-label="下一张">→</button>
             <button id="clean-photo">清屏</button>
+            <button id="photo-hud" class="hud-toggle" aria-pressed="false" hidden>保留界面</button>
             <button id="delete-photo" hidden>删除</button>
             <button id="save-photo">保存原图</button>
           </div>
@@ -301,6 +312,7 @@
           <button data-motion>减弱动效</button>
         </div>
           <div class="choices">
+            <button id="pause-hud" class="hud-toggle" aria-pressed="false">保留界面</button>
             <button id="open-camera">暂停拍照</button>
             <button class="primary" id="resume">继续游戏</button>
           </div>
@@ -310,6 +322,7 @@
           <div id="capture-tools">
             <button id="close-camera">返回暂停</button>
             <button id="hide-camera">清屏</button>
+            <button id="camera-hud" class="hud-toggle" aria-pressed="false">保留界面</button>
             <button id="keep-frame">存入写真馆</button>
             <button id="download-frame">保存原图</button>
           </div>

@@ -1,3 +1,4 @@
+import { unlockChristmasPhoto } from '../systems/photoSettings'
 import { bindCamera } from './camera'
 import { Bells } from '../systems/bells'
 import { openShare } from './share'
@@ -207,6 +208,7 @@ export class Room extends Scene {
     const finish = () => {
       if (run.finished) return
       const by = { cat: player.cat.id, name: player.name }
+      if (level.id === 'christmas' && !race) unlockChristmasPhoto()
       const record = run.finish(race ? 'challenge' : 'adventure', by)
       const discoveries = find('#discoveries')
       discoveries.hidden = !run.discoveries.length

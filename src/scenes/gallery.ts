@@ -1,3 +1,6 @@
+import { hasChristmasPhoto, keepHud, toggleHud } from '../systems/photoSettings'
+import { withHud } from '../entities/photoHud'
+import { levels } from '../levels'
 import type { Textures } from 'phaser'
 import { cats, type Cat } from '../config/cats'
 import { drawPhoto, photos, type Photo } from '../entities/photos'
@@ -20,6 +23,9 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
   const close = get('close-gallery')
   const scenes = get('scenes-tab')
   const shots = get('shots-tab')
+  const hud = get('photo-hud')
+  const layer = photo.querySelector<HTMLImageElement>('#hud-layer')!
+  const save = get('save-photo') as HTMLButtonElement
   const remove = get('delete-photo') as HTMLButtonElement
   const newer = get('newer-shots') as HTMLButtonElement
   const older = get('older-shots') as HTMLButtonElement
@@ -31,7 +37,28 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
   let page = 0
   let generation = 0
 
+  function clearHud() {
+    if (layer.src) URL.revokeObjectURL(layer.src)
+    layer.removeAttribute('src')
+    layer.hidden = hud.hidden = true
+    save.disabled = false
+  }
+
+  function displayHud() {
+    const visible = !hud.hidden && keepHud()
+    layer.hidden = !visible
+    hud.setAttribute('aria-pressed', String(visible))
+    save.disabled = visible && !(image.complete && image.naturalWidth && layer.complete && layer.naturalWidth)
+  }
+  image.addEventListener('load', displayHud, options)
+  layer.addEventListener('load', displayHud, options)
+  hud.addEventListener('click', () => {
+    toggleHud()
+    displayHud()
+  }, options)
+
   function clear() {
+    clearHud()
     generation++
     for (const entry of entries) {
       if ('url' in entry) URL.revokeObjectURL(entry.url)
@@ -57,10 +84,16 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
   function show(i: number) {
     index = (i + entries.length) % entries.length
     const entry = entries[index]!
+    clearHud()
     remove.hidden = !('shot' in entry)
     if ('shot' in entry) {
       image.src = entry.url
       image.alt = entry.shot.title
+      if (entry.shot.hud) {
+        layer.src = URL.createObjectURL(entry.shot.hud)
+        hud.hidden = false
+        displayHud()
+      }
     } else {
       image.src = drawPhoto(textures, entry.id, cat).toDataURL()
       image.alt = photos[entry.id]
@@ -82,6 +115,7 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
     if (tools.hidden) return toggleTools()
     if (!viewer.hidden) {
       viewer.hidden = true
+      clearHud()
       image.removeAttribute('src')
       album.hidden = false
       entries[index]!.card.focus()
@@ -112,16 +146,31 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
 
   function showScenes() {
     selectTab(false)
-    const ending = !!career().records.store
-    for (const id of Object.keys(photos) as Photo[]) {
-      if (id === 'ending' && !ending) makeCard('通关第五关解锁').disabled = true
-      else entries.push({ card: makeCard(photos[id]), id })
+    const { records } = career()
+    const lock = gallery.querySelector<HTMLTemplateElement>('#photo-lock')!
+    function add(id: Photo, hint?: string) {
+      const card = makeCard(hint ?? photos[id])
+      if (hint) {
+        card.disabled = true
+        card.prepend(lock.content.cloneNode(true))
+      } else entries.push({ card, id })
     }
+    add('home')
+    for (const { id, chapter } of levels) {
+      add(id, records[id] ? undefined : '通关' + chapter.split(' · ')[0] + '解锁')
+    }
+    add('christmas', hasChristmasPhoto() ? undefined : '通关圣诞关解锁')
+    add('ending', records.store ? undefined : '通关第五关解锁结局')
+    models.hidden = entries.length === 1
+    get('prev-photo').hidden = get('next-photo').hidden = entries.length === 1
+    const tip = models.hidden ? '普通冒险每通关一关，解锁对应写真' : '点头像换猫（封面固定） · 点照片放大'
+    get('album-tip').textContent = '已收录 ' + entries.length + ' / ' + prints.childElementCount + '　·　' + tip
     choose(cat)
   }
 
   async function showShots(requested: number) {
     selectTab(true)
+    get('prev-photo').hidden = get('next-photo').hidden = false
     const current = generation
     const status = get('shot-count')
     status.textContent = '读取中…'
@@ -195,12 +244,12 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
   get('clean-photo').addEventListener('click', toggleTools, options)
   get('prev-photo').addEventListener('click', () => show(index - 1), options)
   get('next-photo').addEventListener('click', () => show(index + 1), options)
-  get('save-photo').addEventListener('click', () => {
+  save.addEventListener('click', () => {
     const link = document.createElement('a')
     const entry = entries[index]!
     const suffix = 'shot' in entry ? '-' + entry.shot.taken : entry.id === 'home' ? '' : '-' + cat.label
     link.download = image.alt + suffix + '.png'
-    link.href = image.src
+    link.href = layer.hidden ? image.src : withHud(image, layer)
     link.click()
   }, options)
 

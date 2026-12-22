@@ -1160,7 +1160,7 @@ html.zoomed #breeds label {
   border: .25cqw dashed #b88d5f;
   transform: none;
 }
-#prints button:disabled::before { content: '?'; font-size: 5cqw; color: #af7742; }
+#prints button:disabled svg { width: 4.9cqw; color: #a76433; margin-bottom: .55cqw; }
 #gallery p { font-size: 1.65cqw; margin: 1.8cqw 0 0; text-align: center; color: #855335; }
 #photo {
   border: none;
@@ -1233,4 +1233,18 @@ html.zoomed #breeds label {
   #photo-tools button { padding-inline: 1cqw; }
   #gallery #photo-title { font-size: 2cqw; }
   #shot-pages button { font-size: 1.9cqw; }
+}
+
+/* Leave the play controls visible in the preview without exporting the photo tools. */
+.hud-toggle::before { content: '○'; }
+.hud-toggle[aria-pressed="true"] { color: #fff9e5; background: #18655e; }
+.hud-toggle[aria-pressed="true"]::before { content: '✓'; }
+#pause-hud { font: bold 2.2cqw system-ui, sans-serif; }
+#photo img + img, #photo-mode canvas { position: absolute; inset: 0; pointer-events: none; }
+#viewer:has(#photo-hud[aria-pressed="true"]:not([hidden])) #photo-tools,
+#photo-mode:has(canvas) #capture-tools { bottom: 15cqw; }
+#prints button:disabled { min-height: 16cqw; }
+@container (width < 760px) {
+  #photo-tools:has(#photo-hud:not([hidden])) #photo-title { display: none; }
+  #capture-tools button { padding-inline: 1.2cqw; }
 }
