@@ -6,11 +6,11 @@ import { returnResult, watchSync } from '../systems/challengeSync'
 import { advance, newRace, route, syncEnabled, ticket, total, type Race, type Ticket } from '../systems/tournament'
 import { compare, scoreText, verdict } from '../systems/challenge'
 import { Checkout } from '../systems/checkout'
-import { drawEnding } from '../entities/store'
+import { homecoming } from '../entities/homecoming'
 import { DogWatch } from '../systems/dogWatch'
 import { hintFor, strikeHint } from '../systems/hints'
 import { Laundry } from '../systems/laundry'
-import { pauseMusic, play, resumeMusic, setMusic, setMusicDucked, unlockSound } from '../systems/feedback'
+import { pauseMusic, play, reduced, resumeMusic, setMusic, setMusicDucked, unlockSound } from '../systems/feedback'
 import { Physics, Scene, Scenes } from 'phaser'
 import { cats, type Cat } from '../config/cats'
 import { actions, checkout, dropHeight, movement } from '../config/game'
@@ -108,7 +108,13 @@ export class Room extends Scene {
     const gate = level.id === 'store' ? this.physics.add.collider(body, this.physics.add.staticBody(
       level.door.x - checkout.doorWidth / 2, 0, checkout.doorWidth, level.door.y)) : undefined
     const renderRoom = drawRoom(this, level, slides, player.cat)
-    const finale = level.id === 'store' ? drawEnding(this, player.cat) : undefined
+    const finale = level.id === 'store' && !race
+    let stopStory: (() => void) | undefined
+    const clearStory = () => {
+      stopStory?.()
+      stopStory = undefined
+      ending.hidden = true
+    }
     const controls = new AbortController()
     const options = { signal: controls.signal }
     const replyStatus = find('#reply-status')
@@ -171,8 +177,8 @@ export class Room extends Scene {
         }
       }
       toolbar.inert = false
-      result.hidden = pause.hidden = ending.hidden = true
-      finale?.hide()
+      result.hidden = pause.hidden = true
+      clearStory()
       if (gate) gate.active = true
       world.resume()
       setMusicDucked(false)
@@ -188,12 +194,14 @@ export class Room extends Scene {
       world.pause()
     }
     const showScore = () => {
-      ending.hidden = true
+      if (!run.finished || !result.hidden) return
+      clearStory()
+      result.classList.toggle('celebrate', !race && !reduced)
       result.hidden = false
       if (again.hidden) find('#next').focus()
       else again.focus()
     }
-    find('#score').addEventListener('click', showScore, options)
+    ending.addEventListener('click', showScore, options)
     const finish = () => {
       if (run.finished) return
       const by = { cat: player.cat.id, name: player.name }
@@ -250,7 +258,9 @@ export class Room extends Scene {
         setText(find('#best'), '圣诞彩蛋 · 不计入冒险成绩')
       } else if (record) {
         finishedTicket = ticket(level.id, by, [score])
-        setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
+        const { balance, unlocked } = run.rewards!
+        const prize = unlocked.length ? '　解锁 ' + unlocked.join('、') : ''
+        setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}　余额 ${balance}${prize}`)
         const warning = hasUnsavedResults() ? '　新进度仅本页有效' : ''
         setText(find('#best'), `最佳 ${record.bestStars} 星　最快 ${clock(record.bestTimeMs)}${warning}`)
       }
@@ -267,10 +277,10 @@ export class Room extends Scene {
       setText(find('#falls'), report.fallsText)
       setText(find('#mood'), report.mood)
       setText(find('#crime-note'), report.crimeNote)
-      if (finale) {
-        finale.show()
-        ending.hidden = false
-        find('#score').focus()
+      if (run.rewards && (finale || !reduced)) {
+        ending.classList.toggle('still', reduced)
+        setText(find('#score'), finale ? '看看成绩' : '跳过 · 看成绩')
+        stopStory = homecoming(this, player.cat, run, ending, showScore)
       } else showScore()
     }
 
@@ -389,6 +399,7 @@ export class Room extends Scene {
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       this.game.events.off('portrait', suspend)
       world.off(Physics.Arcade.Events.WORLD_STEP, step)
+      clearStory()
       controls.abort()
       setMusicDucked(false)
       reset()

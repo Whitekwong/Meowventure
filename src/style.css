@@ -561,7 +561,37 @@ kbd:nth-child(n+3) { margin-left: .7em; }
   display: grid;
   justify-items: center;
   align-content: space-between;
-  padding: 7cqw 0 3cqw;
+  padding: 3.6cqw 0 3cqw;
+  cursor: pointer;
+}
+.story-caption {
+  display: grid;
+  justify-items: center;
+  gap: .95cqw;
+}
+#prize {
+  color: #fff8d8;
+  background: #146962;
+  border: .24cqw solid #ffdf81;
+  border-radius: 3cqw;
+  padding: .48cqw 2cqw;
+  font-size: 2.1cqw;
+  box-shadow: 0 .32cqw #69382766;
+}
+#ending:not(.still) #prize { animation: twinkle .32s ease-out backwards; }
+#result.celebrate #stars .earned { animation: twinkle .35s ease-out backwards; }
+#result.celebrate #stars .earned:nth-child(2) { animation-delay: .12s; }
+#result.celebrate #stars .earned:nth-child(3) { animation-delay: .24s; }
+#result.celebrate #stamp { animation: seal .3s .45s ease-in backwards; }
+@keyframes twinkle {
+  from { scale: .42; opacity: 0; }
+  65% { scale: 1.18; }
+  to { scale: 1; opacity: 1; }
+}
+@keyframes seal {
+  from { scale: 1.75; opacity: 0; }
+  75% { scale: .9; opacity: 1; }
+  to { scale: 1; }
 }
 #epilogue {
   font-size: 3.1cqw;
