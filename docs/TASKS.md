@@ -184,3 +184,10 @@
 - 执行 `npm run typecheck`、`npm test`（132/132）、`npm run build`，均通过。Vite 提示主分块较大，gzip 后约 364 KB。沿用原有锁文件，未新增依赖。
 - 执行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep '我的抓拍|猫猫写真馆|五关解锁|按住方向连续|首次操作后才发声|好友挑战 · 无效|独立音量'`，20/20 通过。验证挑战中按住方向同时抓拍、松开、失焦与重试、暂停冻结、清屏、刷新后的 PNG 与原帧逐像素一致、取消和确认删除、禁用存储时临时收藏、连拍九张立刻返回首页与删除末页最后一张。无浏览器脚本、控制台和资源错误。
 - 截图见桌面与模拟触屏测试产物的 `camera.png`、`paused-photo.png`、`paused-clean.png`、`snapshots.png`、`shot-rotated.png` 和 `snapshots-full.png`。本地未跑全量浏览器用例，未验证手机真机、微信内置浏览器或设备存储空间耗尽。
+
+## 写真馆 · 逐关解锁与可选游戏界面
+
+- `29b5315` 让图鉴按普通冒险逐关解锁，旧成绩有效。第五关另解锁结局，隐藏关独立记录。新抓拍支持在暂停和回看时选择是否保留游戏界面。个人照片不受通关进度限制。
+- 执行 `npm run typecheck`、`npm test`（132/132）、`npm run build`，全部通过。Vite 提示主分块较大，gzip 后约 365 KB。第一轮 8 项浏览器测试中，手动横屏手机模拟禁用存储用例在等待临时收藏时超时。改用离屏画布编码并保留兼容路径，修正导出图中「重试」文字过窄的问题。
+- 最终执行 `E2E_PREVIEW=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --workers=2 --trace off --grep '猫猫写真馆|我的抓拍|圣诞袜隐藏关 · 跳过雪橇一星|连续三次重试|按住方向连续'`，16/16 通过。覆盖客厅与圣诞实玩通关、稀疏旧档、锁定跳过、暂停与相册导出像素核对、禁用存储、连拍、按住移动和同时抓拍、失焦和重试。无脚本、控制台和资源错误。
+- 桌面 1280×720 和触屏模拟 844×390 产物见 `locked.png`、`album.png`、`hud-preview.png`、`hud-export.png`，另有 320×568 手动横屏 `shot-rotated.png`。未跑本地全量浏览器测试，未验证真机。
