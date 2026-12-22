@@ -3,8 +3,8 @@
     <linearGradient id="fur" x2=".2" y2="1">
       <stop stop-color="#ffca61"/><stop offset=".65" stop-color="#f69538"/><stop offset="1" stop-color="#ec742b"/>
     </linearGradient>
-    <linearGradient id="blue" x2=".25" y2="1">
-      <stop stop-color="#bdcfe2"/><stop offset=".6" stop-color="#8193ac"/><stop offset="1" stop-color="#62718e"/>
+    <linearGradient id="golden" x2=".25" y2="1">
+      <stop stop-color="#986039"/><stop offset=".36" stop-color="#e9b457"/><stop offset=".72" stop-color="#ffdf91"/><stop offset="1" stop-color="#fff4d9"/>
     </linearGradient>
     <linearGradient id="seal" x2=".1" y2="1">
       <stop stop-color="#966354"/><stop offset="1" stop-color="#4b3336"/>
@@ -43,11 +43,11 @@
       <use xlink:href="#face"/>
     </g>
     <g id="british" transform="rotate(-5 78 37)">
-      <path d="M47 26Q43 11 49 7Q55 4 65 12Q76 9 88 13Q101 5 104 11L104 27C122 49 102 68 75 67C46 67 31 48 47 26Z" fill="url(#blue)" stroke="#45323b" stroke-width="3"/>
+      <path d="M47 26Q43 11 49 7Q55 4 65 12Q76 9 88 13Q101 5 104 11L104 27C122 49 102 68 75 67C46 67 31 48 47 26Z" fill="url(#golden)" stroke="#502d28" stroke-width="3"/>
       <path d="M51 21L51 12L60 16M93 17L100 14L100 23" fill="#dc9392"/>
-      <path d="M47 41Q49 57 64 60M55 29L61 26M99 24L102 26" stroke="#dae4ee" stroke-width="3" fill="none"/>
-      <use xlink:href="#muzzle" fill="#c1cfdf"/>
-      <use xlink:href="#iris" fill="#ffbf4e"/>
+      <path d="M47 41Q49 57 64 60M55 29L61 26M99 24L102 26" stroke="#ffedb8" stroke-width="3" fill="none"/>
+      <use xlink:href="#muzzle" fill="#fff9e9"/>
+      <use xlink:href="#iris" fill="#73d5a1"/>
       <use xlink:href="#face"/>
     </g>
     <g id="siamese" transform="rotate(-6 78 37)">
@@ -95,10 +95,10 @@
     <use xlink:href="#sock" x="160" fill="#fff3d8"/>
     <use xlink:href="#orange"/><use xlink:href="#orange" x="149" y="8"/>
   </g>
-  <g transform="translate(0 84)" fill="url(#blue)">
-    <use xlink:href="#torso"/><use xlink:href="#bib" fill="#a8bcd1"/>
+  <g transform="translate(0 84)" fill="url(#golden)">
+    <use xlink:href="#torso"/><use xlink:href="#bib" fill="#fff4d9"/>
     <use xlink:href="#tail" x="116"/>
-    <use xlink:href="#paw" x="160"/><use xlink:href="#sock" x="160" fill="#a8bcd1"/>
+    <use xlink:href="#paw" x="160"/><use xlink:href="#sock" x="160" fill="#fff4d9"/>
     <use xlink:href="#british"/><use xlink:href="#british" x="149" y="8"/>
   </g>
   <g transform="translate(0 168)" fill="url(#seal)">
