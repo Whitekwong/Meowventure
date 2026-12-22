@@ -4,11 +4,11 @@ import { reduced } from '../systems/feedback'
 import type { RunState } from '../systems/run'
 import { waterPhase } from '../systems/water'
 
-const frames: Record<string, [number, number, number, number]> = {
+export const frames = {
   dish: [0, 0, 228, 38], box: [0, 50, 206, 84], island: [238, 0, 380, 168],
   flour: [630, 0, 84, 110], print: [735, 0, 68, 68], tap: [0, 180, 132, 132],
   sink: [150, 180, 662, 94],
-}
+} satisfies Record<string, [number, number, number, number]>
 
 export function drawKitchen(scene: Scene, level: RobotLevel) {
   const { sink, water, robot } = level

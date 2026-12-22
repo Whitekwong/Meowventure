@@ -5,11 +5,11 @@ import { DogWatch } from '../systems/dogWatch'
 import { reduced } from '../systems/feedback'
 import type { RunState } from '../systems/run'
 
-const frames: Record<string, [number, number, number, number]> = {
+export const frames = {
   open: [0, 0, 274, 130], closed: [280, 0, 274, 130], ball: [565, 4, 114, 86],
   dog: [0, 144, 200, 148], tail: [206, 144, 64, 80],
   leg: [278, 144, 44, 48], stump: [334, 144, 212, 84], picnic: [330, 240, 270, 172],
-}
+} satisfies Record<string, [number, number, number, number]>
 
 const signals = {
   sleep: { color: 0x237e70, label: 'Z z' },

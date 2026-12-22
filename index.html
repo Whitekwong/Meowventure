@@ -92,14 +92,24 @@
           <button id="balcony" class="primary" hidden><span>第三关 · </span>阳台晾猫日</button>
           <button id="garden" class="primary" hidden><span>第四关 · </span>纸箱花园</button>
           <button id="store" class="primary" hidden><span>第五关 · </span>夜间便利店</button>
-          <button id="open-career" aria-haspopup="dialog" aria-controls="career">
-            <svg viewBox="0 0 36 32" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
-              <path fill="#ffd451" d="M2 27V4h12l4 4h13v19Z"/>
-              <path fill="#fff1d4" d="M2 28l4-15h28l-4 15Z"/>
-              <path fill="currentColor" stroke="none" d="m18 14 1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6Z"/>
-            </svg>
-            我的犯罪生涯
-          </button>
+          <div class="collections">
+            <button id="open-career" aria-haspopup="dialog" aria-controls="career">
+              <svg viewBox="0 0 36 32" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+                <path fill="#ffd451" d="M2 27V4h12l4 4h13v19Z"/>
+                <path fill="#fff1d4" d="M2 28l4-15h28l-4 15Z"/>
+                <path fill="currentColor" stroke="none" d="m18 14 1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6Z"/>
+              </svg>
+              我的犯罪生涯
+            </button>
+            <button id="open-gallery" aria-haspopup="dialog" aria-controls="gallery">
+              <svg viewBox="0 0 32 28" aria-hidden="true" stroke="#532f26" stroke-width="2.4" stroke-linejoin="round">
+                <path fill="#ffcb56" d="M2 7h7l3-5h8l3 5h7v18H2Z"/>
+                <circle cx="16" cy="15" r="7" fill="#fff4ce"/>
+                <circle cx="16" cy="15" r="3" fill="#62c7bc" stroke="none"/>
+              </svg>
+              猫猫写真馆
+            </button>
+          </div>
         </div>
         <div class="settings">
           <button data-volume aria-haspopup="dialog" aria-controls="mixer">
@@ -108,6 +118,28 @@
           </button>
           <button data-mute>静音</button>
           <button data-motion>减弱动效</button>
+        </div>
+      </section>
+      <section id="gallery" hidden role="dialog" aria-modal="true" aria-label="猫猫写真馆">
+        <div id="album">
+          <header>
+            <h2>猫猫写真馆</h2>
+            <div id="models" role="group" aria-label="选择写真主角"></div>
+            <button id="close-gallery">返回首页</button>
+          </header>
+          <div id="prints"></div>
+          <p>点头像换猫（封面固定） · 点照片放大，再点画面清屏</p>
+        </div>
+        <div id="viewer" hidden>
+          <button id="photo" aria-label="显示或隐藏工具栏"><img alt="" draggable="false" /></button>
+          <div id="photo-tools">
+            <button id="to-album">图鉴</button>
+            <button id="prev-photo" aria-label="上一张">←</button>
+            <span id="photo-title" aria-live="polite"></span>
+            <button id="next-photo" aria-label="下一张">→</button>
+            <button id="clean-photo">清屏</button>
+            <button id="save-photo">保存原图</button>
+          </div>
         </div>
       </section>
       <section id="career" class="veil" hidden role="dialog" aria-modal="true" aria-label="我的犯罪生涯">
