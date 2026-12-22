@@ -108,6 +108,7 @@ button svg { width: 1em; fill: currentColor; }
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
+#breeds label:has(input[value="british"]) { font-size: max(10px, 1.6cqw); }
 #breeds input {
   position: absolute;
   inset: 0;
