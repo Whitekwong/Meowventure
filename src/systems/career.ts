@@ -6,6 +6,19 @@ const key = 'meowventure.save.v1'
 type LevelId = LevelDefinition['id']
 type BestResult = { bestStars: number; bestTimeMs: number }
 type Records = Partial<Record<LevelId, BestResult>>
+const keepsakes = {
+  lounge: '骑扫地机器人', kitchen: '面粉爪印地毯', balcony: '袜子吊床',
+  garden: '小黄狗来做客', store: '无限罐头猫碗',
+}
+export const collar = '黄金小鱼干项圈'
+
+// Best stars are also the entitlement for legacy saves. No separate unlock flags.
+function souvenirs(records: Records) {
+  const earned = levels.filter(({ id }) => records[id]?.bestStars === 3).map(({ id }) => keepsakes[id])
+  if (earned.length === levels.length) earned.push(collar)
+  return earned
+}
+
 let pending: Records = {}
 let unsaved = readArchive()
 
@@ -61,6 +74,7 @@ export function career() {
   const results = Object.values(records)
   return {
     records, archive,
+    souvenirs: souvenirs(records),
     completed: results.length,
     stars: results.reduce((sum, record) => sum + record.bestStars, 0),
     persistent: writable && !hasUnsavedResults(),
@@ -76,7 +90,9 @@ export function saveResult(id: LevelId, bestStars: number, bestTimeMs: number, e
   const current = { bestStars, bestTimeMs }
   const previous = records[id]
   const best = previous ? merge(current, previous) : current
+  const before = souvenirs(records)
   records[id] = best
+  const unlocked = souvenirs(records).filter(item => !before.includes(item))
   pending[id] = best
   const updated = combineArchive(archive, entry)
   const discoveries: string[] = []
@@ -91,5 +107,5 @@ export function saveResult(id: LevelId, bestStars: number, bestTimeMs: number, e
       unsaved = readArchive()
     } catch { /* Retry all pending levels on the next finish. */ }
   }
-  return { best, discoveries }
+  return { best, discoveries, rewards: { id, balance: updated.balance, unlocked, replay: !!previous } }
 }

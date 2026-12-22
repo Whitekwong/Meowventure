@@ -24,7 +24,9 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
     get('#career-rank').textContent = stars === max ? '满星大盗' : completed === levels.length ? '罐头大亨' :
       completed >= 3 ? '捣蛋惯犯' : completed ? '初露猫爪' : '清白之身'
     get('#career-totals').textContent = `通关 ${completed}/${levels.length}　星星 ${stars}/${max}`
-    get('#career-note').textContent = persistent ? '本机冒险 · 所有猫猫共享' : '无法存档，新进度仅本页有效'
+    get('#career-note').textContent = persistent
+      ? `鱼干 ${progress.archive.balance} · 纪念品 ${progress.souvenirs.length}/6`
+      : `鱼干 ${progress.archive.balance} · 仅本页有效`
     list.replaceChildren(...levels.map(({ id, chapter }, index) => {
       const row = template.content.querySelector('button')!.cloneNode(true) as HTMLButtonElement
       const best = records[id]

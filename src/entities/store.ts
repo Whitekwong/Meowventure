@@ -1,6 +1,5 @@
 import type { Scene } from 'phaser'
-import type { Cat } from '../config/cats'
-import { checkout, viewport } from '../config/game'
+import { checkout } from '../config/game'
 import type { StoreLevel } from '../levels/lounge'
 import { Checkout } from '../systems/checkout'
 import { reduced } from '../systems/feedback'
@@ -81,36 +80,5 @@ export function drawStore(scene: Scene, { door, register, water, platforms }: St
       display.lineStyle(7, 0x78ffbd).lineBetween(-18, -2, -5, 12).lineBetween(-5, 12, 18, -12)
     }
     receipt.setVisible(run.prankDone)
-  }
-}
-
-// A separate camera-free vignette keeps the completed run and physics frozen.
-export function drawEnding(scene: Scene, cat: Cat) {
-  const { width, height } = viewport
-  const image = (x: number, y: number, key: string, frame?: string) => scene.add.image(x, y, key, frame)
-  const carton = image(0, 54, 'goods', 'carton')
-  const vignette = scene.add.container(width / 2, height / 2, [
-    image(0, 0, 'lounge').setDisplaySize(width, height),
-    scene.add.ellipse(0, 157, 844, 96, 0x622f30, .24),
-    image(-313, 65, 'cat', cat.id + '-tail').setScale(2),
-    image(-220, 70, 'cat', cat.id).setScale(2),
-    ...[-257, -194, -235, -172].map(x => image(x, 70, 'cat', cat.id + '-paw').setScale(2)),
-    image(0, 96, 'props', 'dinner').setScale(1.32),
-    image(175, 107, 'goods', 'bowl'),
-    carton,
-  ]).setDepth(5).setScrollFactor(0).setVisible(false)
-  return {
-    show() {
-      vignette.setVisible(true).setScale(reduced ? 1 : 2.2)
-      carton.x = reduced ? 406 : 0
-      if (!reduced) {
-        scene.tweens.add({ targets: vignette, scale: 1, duration: 1300, ease: 'Sine.Out' })
-        scene.tweens.add({ targets: carton, x: 406, delay: 460, duration: 900, ease: 'Sine.InOut' })
-      }
-    },
-    hide() {
-      scene.tweens.killTweensOf([vignette, carton])
-      vignette.setVisible(false)
-    },
   }
 }

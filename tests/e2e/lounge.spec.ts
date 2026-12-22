@@ -387,8 +387,15 @@ test('双向钻沙发、折返收集、捣蛋、回地毯和三星通关', async
   await page.screenshot({ path: info.outputPath('dinner.png') })
   await input.holdRight()
   await jumpAt(3490)
-  await expect(page.locator('#result')).toBeVisible()
+  await expect(page.locator('#ending')).toBeVisible()
   await input.release()
+  await expect(page.locator('#prize')).toBeVisible()
+  await expect(page.locator('#prize')).toContainText('骑扫地机器人')
+  await page.waitForTimeout(650)
+  await page.screenshot({ path: info.outputPath('ride.png') })
+  await page.locator('#score').click()
+  await expect(page.locator('#result')).toBeVisible()
+  await expect(page.locator('#summary')).toContainText('余额 5')
   await expect(page.locator('#stars .earned')).toHaveCount(3)
   await expect(page.locator('#title')).toContainText('移动杯架')
   await expect(page.locator('#dossier')).toBeVisible()
@@ -400,9 +407,11 @@ test('双向钻沙发、折返收集、捣蛋、回地毯和三星通关', async
   await expect(page.locator('#crime-note')).toContainText('扫地机器人')
   await expect(page.locator('#discoveries')).toContainText('新档案「移动杯架」')
   const archive = await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!).archive)
+  expect(archive.balance).toBe(5)
   expect(archive.cups).toBe(1)
   expect(archive.flatTicks).toBeGreaterThan(0)
   expect(archive.loss).toBe(90)
+  await page.locator('#stamp').evaluate(el => Promise.all(el.getAnimations().map(anim => anim.finished)))
   await page.screenshot({ path: info.outputPath('three-stars.png') })
   await page.locator('#again').click()
   await expect(count).toHaveText('0/5')
@@ -652,8 +661,19 @@ for (const complete of [false, true]) {
     await expect(goal).toBeHidden()
     await input.holdRight()
     await jumpAt(2950, 3160, 3460)
-    await expect(page.locator('#result')).toBeVisible()
+    if (complete) {
+      await expect(page.locator('#prize')).toBeVisible()
+      await expect(page.locator('#prize')).toContainText('面粉爪印地毯')
+      await page.waitForTimeout(600)
+      await snap('homecoming')
+    } else {
+      // Motion was turned off during the moving plate pause above.
+      await expect(page.locator('#result')).toBeVisible({ timeout: 2000 })
+      await expect(page.locator('#result')).not.toHaveClass(/celebrate/)
+    }
     await input.release()
+    await expect(page.locator('#result')).toBeVisible()
+    await expect(page.locator('#ending')).toBeHidden()
     await expect(page.locator('#stars .earned')).toHaveCount(complete ? 3 : 1)
     await expect(page.locator('#title')).toContainText(complete ? '面粉小画家' : '捣蛋未完成')
     await expect(page.locator('#next')).toHaveText('下一关 · 阳台')
@@ -865,8 +885,15 @@ for (const complete of [false, true]) {
     await snap('window')
     await input.holdRight()
     await jumpAt(3540)
-    await expect(page.locator('#result')).toBeVisible()
+    await expect(page.locator('#ending')).toBeVisible()
     await input.release()
+    if (complete) {
+      await expect(page.locator('#prize')).toBeVisible()
+      await page.waitForTimeout(650)
+    } else await page.waitForTimeout(1450)
+    await snap('homecoming')
+    await expect(page.locator('#result')).toBeVisible()
+    await expect(page.locator('#ending')).toBeHidden()
     await expect(page.locator('#stars .earned')).toHaveCount(complete ? 3 : 1)
     await expect(page.locator('#title')).toContainText(complete ? '袜子种植家' : '捣蛋未完成')
     await expect(page.locator('#next')).toHaveText('下一关 · 花园')
@@ -982,8 +1009,15 @@ for (const complete of [false, true]) {
     await landOn(page, '小树桩')
     await reach(page, 3500)
     await input.jump(true)
-    await expect(page.locator('#result')).toBeVisible()
+    await expect(page.locator('#ending')).toBeVisible()
     await input.release()
+    if (complete) {
+      await expect(page.locator('#prize')).toBeVisible()
+      await page.waitForTimeout(650)
+    } else await page.waitForTimeout(1450)
+    await snap('homecoming')
+    await expect(page.locator('#result')).toBeVisible()
+    await expect(page.locator('#ending')).toBeHidden()
     await expect(page.locator('#stars .earned')).toHaveCount(complete ? 3 : 1)
     await expect(page.locator('#title')).toContainText(complete ? '毛线驯犬师' : '捣蛋未完成')
     await expect(page.locator('#next')).toHaveText('下一关 · 便利店')
@@ -1039,6 +1073,9 @@ for (const scenario of ['感应门和普通结局', '扫描猫尾、回档和三
     const press = (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
     const snap = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') })
     if (!complete) await page.emulateMedia({ reducedMotion: 'reduce' })
+    const fullSet = complete && hasTouch
+    const prior = fullSet ? Object.fromEntries(['lounge', 'kitchen', 'balcony', 'garden']
+      .map(id => [id, { bestStars: 3, bestTimeMs: 18000 }])) : {}
     if (cup) {
       await page.goto(cupUrl)
       await press('#accept')
@@ -1058,7 +1095,13 @@ for (const scenario of ['感应门和普通结局', '扫描猫尾、回档和三
       await press('#continue-cup')
     } else {
       await page.goto('./?level=5')
+      await expect(page.locator('#store')).toBeVisible()
       await expect(page.locator('#garden')).toBeHidden()
+      if (fullSet) {
+        await page.evaluate(records => localStorage.setItem('meowventure.save.v1',
+          JSON.stringify({ version: 1, ...records })), prior)
+        await page.reload()
+      }
       await press('#store')
     }
     const input = await controls(page, hasTouch)
@@ -1141,13 +1184,23 @@ for (const scenario of ['感应门和普通结局', '扫描猫尾、回档和三
     await input.holdRight()
     await jumpAt(2975, '果汁箱')
     await jumpAt(3340, '罐头架')
-    await expect(page.locator('#ending')).toBeVisible()
+    await expect(page.locator(cup ? '#result' : '#ending')).toBeVisible()
     await input.release()
-    await expect(page.locator('#result')).toBeHidden()
-    await page.waitForTimeout(1500)
-    await snap('ending')
-    await press('#score')
+    if (!cup) {
+      await expect(page.locator('#result')).toBeHidden()
+      await expect(page.locator('#epilogue')).toContainText('纸箱')
+      if (complete) {
+        await expect(page.locator('#prize')).toBeVisible()
+        await expect(page.locator('#prize')).toContainText('无限罐头猫碗')
+        if (fullSet) await expect(page.locator('#prize')).toContainText('黄金小鱼干项圈')
+        await page.waitForTimeout(fullSet ? 1900 : 1300)
+      } else await expect(page.locator('#ending')).toHaveClass(/still/)
+      await snap('ending')
+      await press('#score')
+    }
+    await expect(page.locator('#result')).toBeVisible()
     if (cup) {
+      await expect(page.locator('#ending')).toBeHidden()
       await expect(page.locator('#standings tr')).toHaveCount(7)
       await expect(page.locator('#best')).toHaveText('好友领先')
       await snap('cup-result')
@@ -1185,9 +1238,13 @@ for (const scenario of ['感应门和普通结局', '扫描猫尾、回档和三
     await expect(paw).not.toHaveClass(/done/)
     await page.goto('./')
     await expect(page.locator('#start')).toBeVisible()
-    await expect(page.locator('#store')).toBeHidden()
+    if (fullSet) {
+      await press('#open-career')
+      await expect(page.locator('#career-note')).toContainText('鱼干 5 · 纪念品 6/6')
+    } else await expect(page.locator('#store')).toBeHidden()
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!))).toEqual({
-      archive: expect.objectContaining({ pranks: complete ? ['store'] : [] }),
+      ...prior,
+      archive: expect.objectContaining({ balance: complete ? 5 : 4, pranks: [...Object.keys(prior), ...(complete ? ['store'] : [])] }),
       version: 1, store: { bestStars: complete ? 3 : 1, bestTimeMs: expect.any(Number) },
     })
   })
@@ -2012,6 +2069,8 @@ for (const complete of [false, true]) {
     await expect(page.locator('#challenge')).toBeHidden()
     await expect(page.locator('#next')).toBeHidden()
     expect(await page.evaluate(() => localStorage.getItem('meowventure.save.v1'))).toBeNull()
+    await expect(page.locator('#ending')).toBeHidden()
+    await expect(page.locator('#summary')).not.toContainText('余额')
     await capture('christmas-score')
     await press('#again')
     await expect(page.locator('#socks')).toHaveText('铃铛 0/3')

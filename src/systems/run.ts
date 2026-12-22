@@ -27,6 +27,7 @@ export class RunState {
   flatTicks = 0
   cups = 0
   discoveries: string[] = []
+  rewards?: ReturnType<typeof saveResult>['rewards']
   finished = false
 
   get prankDone() {
@@ -48,7 +49,8 @@ export class RunState {
     if (this.finished) return
     this.finished = true
     if (mode === 'challenge' || this.level.id === 'christmas') return
-    const { best, discoveries } = saveResult(this.level.id, this.stars, Math.round(this.elapsedMs), archiveRun(this, by))
+    const { best, discoveries, rewards } = saveResult(this.level.id, this.stars, Math.round(this.elapsedMs), archiveRun(this, by))
+    this.rewards = rewards
     this.discoveries = discoveries
     return best
   }

@@ -23,6 +23,7 @@ export type CaseCard = Identity & {
 
 export type Archive = {
   cards: Partial<Record<LevelId, CaseCard>>
+  balance: number
   fish: LevelId[]
   pranks: LevelId[]
   unseen: boolean
@@ -61,7 +62,7 @@ function validCard(card: CaseCard, total: number) {
 
 export function readArchive(saved?: Partial<Archive> | null): Archive {
   const archive: Archive = {
-    cards: {}, fish: [], pranks: [], unseen: saved?.unseen === true, passing: saved?.passing === true,
+    balance: count(saved?.balance ?? 0), cards: {}, fish: [], pranks: [], unseen: saved?.unseen === true, passing: saved?.passing === true,
     flatTicks: count(saved?.flatTicks ?? 0), cups: count(saved?.cups ?? 0), loss: count(saved?.loss ?? 0),
   }
   for (const { id, fish } of levels) {
@@ -76,6 +77,7 @@ export function readArchive(saved?: Partial<Archive> | null): Archive {
 // Only add unsaved runs to the snapshot, never two copies of the same lifetime totals.
 export function combineArchive(base: Archive, delta: Archive): Archive {
   return {
+    balance: Math.min(Number.MAX_SAFE_INTEGER, base.balance + delta.balance),
     cards: { ...delta.cards, ...base.cards },
     fish: [...new Set([...base.fish, ...delta.fish])],
     pranks: [...new Set([...base.pranks, ...delta.pranks])],
@@ -104,6 +106,7 @@ export function archiveRun(run: RunState, by: Identity): Archive {
   entry.passing = !collectedIds.size && !prankDone
   entry.flatTicks = run.flatTicks
   entry.cups = run.cups
+  entry.balance = collectedIds.size
   entry.loss = loss
   return entry
 }
