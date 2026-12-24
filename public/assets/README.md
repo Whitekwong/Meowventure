@@ -16,6 +16,7 @@
 | props/kitchen.svg、src/entities/kitchen.ts | Codex 为本项目原创绘制，随项目代码使用 | 餐盘、点心盒、料理台、面粉袋、爪印、水槽与水龙头按帧取图。水柱、预警与面粉用 Phaser 绘制 |
 | backgrounds/balcony.svg、props/balcony.svg、src/entities/balcony.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 全景背景含遮阳篷、屋顶、花草与栏杆。图集包含藤篮、花架、花盆、衣架、毛巾、袜子和已停用的提示箭头。吊绳、夹子和水池由 Phaser 绘制 |
 | backgrounds/garden.svg、props/garden.svg、src/entities/garden.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 苹果树、花园小屋与栅栏组成全景背景。图集包含纸箱、黄狗身体与尾巴和腿、毛线球、树桩和野餐桌。Phaser 绘制跑道、视线与巡视状态图标 |
+| backgrounds/parcel.svg、props/parcel.svg、src/entities/parcel.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 快递站晨光仓库、纸箱、扫描机、抓网与退件机关。复用现有猫咪、鱼干和花园场景音频 |
 | backgrounds/store.svg、props/store.svg、src/entities/store.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 月夜街景、冷柜、货架、收银机和玻璃门。用 Phaser 绘制感应灯、扫描光和小票。结尾复用客厅背景、当前猫猫和罐头图集，新增纸箱与猫碗 |
 | src/config/music.ts、src/systems/music.ts | 本项目原创 Web Audio 合成配乐，配合 `audio/*.m4a` 双模式播放 | 负责调度、缓存、断点续播与暂停/静音控制；当浏览器无法解码静态音频或加载失败时自动回退至 Web Audio 多声部实时合成 |
 | audio/home.m4a、audio/lounge.m4a、audio/kitchen.m4a、audio/balcony.m4a、audio/garden.m4a、audio/store.m4a、audio/ending.m4a | 用户使用 Google Flow Music（Lyria 4）为 Meowventure 原创生成，随本项目静态资源分发 | 分别对应《Sunlit Whiskers》（首页）、《Sunny Paws》（客厅）、《Kitchen Caper》（厨房）、《Sunlit Breeze》（阳台）、《Cardboard Paws》（花园）、《Midnight Corner Store》（便利店）与《Found at Home》（结局），均为纯器乐 M4A 格式 |

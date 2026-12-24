@@ -1,5 +1,5 @@
 import { christmas } from './levels/christmas'
-import { levels } from './levels'
+import { adventures } from './levels'
 import { bindFeedback } from './systems/feedback'
 import { CANVAS, Game, Scale } from 'phaser'
 import { gravity, physicsFps, viewport } from './config/game'
@@ -18,7 +18,7 @@ const game = new Game({
     default: 'arcade',
     arcade: { gravity: { x: 0, y: gravity }, fixedStep: true, fps: physicsFps },
   },
-  scene: [Home, new Room(christmas), ...levels.map(level => new Room(level))],
+  scene: [Home, new Room(christmas), ...adventures.map(level => new Room(level))],
 })
 
 bindOrientation(game)

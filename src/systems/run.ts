@@ -1,3 +1,4 @@
+import { Dispatch } from './dispatch'
 import { Bells } from './bells'
 import { cats } from '../config/cats'
 import { archiveRun } from './archive'
@@ -12,11 +13,12 @@ import { Prank } from './prank'
 export class RunState {
   checkpoint: Point
   collectedIds = new Set<string>()
-  prank: Bells | Prank | Laundry | DogWatch | Checkout
+  prank: Dispatch | Bells | Prank | Laundry | DogWatch | Checkout
 
   constructor(readonly level: PlayableLevel = lounge) {
     this.checkpoint = level.spawn
-    this.prank = level.id === 'christmas' ? new Bells(level) :
+    this.prank = level.id === 'parcel' ? new Dispatch(level) :
+      level.id === 'christmas' ? new Bells(level) :
       level.id === 'store' ? new Checkout(level) :
       level.id === 'garden' ? new DogWatch(level) :
       level.id === 'balcony' ? new Laundry(level) : new Prank(level)

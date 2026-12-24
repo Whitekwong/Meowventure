@@ -1,9 +1,9 @@
 import { achievements, combineArchive, readArchive } from './archive'
-import { levels } from '../levels'
-import type { LevelDefinition } from '../levels/lounge'
+import { adventures, levels } from '../levels'
+import type { AdventureLevel } from '../levels/lounge'
 
 const key = 'meowventure.save.v1'
-type LevelId = LevelDefinition['id']
+type LevelId = AdventureLevel['id']
 type BestResult = { bestStars: number; bestTimeMs: number }
 type Records = Partial<Record<LevelId, BestResult>>
 const keepsakes = {
@@ -44,7 +44,7 @@ function load() {
       const saved = JSON.parse(raw)
       if (saved?.version !== 1) return { records, archive: unsaved, writable: false }
       archive = readArchive(saved.archive)
-      for (const { id } of levels) {
+      for (const { id } of adventures) {
         const best = saved[id]
         if (![1, 2, 3].includes(best?.bestStars) ||
             !Number.isSafeInteger(best.bestTimeMs) || best.bestTimeMs <= 0) continue
@@ -55,7 +55,7 @@ function load() {
     } catch { /* A broken JSON file can be rebuilt on the next finish. */ }
   }
   archive = combineArchive(archive, unsaved)
-  for (const { id } of levels) {
+  for (const { id } of adventures) {
     // Legacy three-star scores prove both goals, but cannot reconstruct the first card.
     if (records[id]?.bestStars === 3) {
       if (!archive.fish.includes(id)) archive.fish.push(id)
@@ -71,7 +71,7 @@ export function hasUnsavedResults() {
 
 export function career() {
   const { records, archive, writable } = load()
-  const results = Object.values(records)
+  const results = levels.flatMap(({ id }) => records[id] ?? [])
   return {
     records, archive,
     souvenirs: souvenirs(records),
@@ -79,8 +79,9 @@ export function career() {
     stars: results.reduce((sum, record) => sum + record.bestStars, 0),
     persistent: writable && !hasUnsavedResults(),
     unlocked(id: LevelId) {
-      const index = levels.findIndex(level => level.id === id)
-      return index === 0 || (index > 0 && !!records[levels[index - 1]!.id])
+      if (id === 'parcel' && records.parcel) return true
+      const index = adventures.findIndex(level => level.id === id)
+      return index === 0 || (index > 0 && !!records[adventures[index - 1]!.id])
     },
   }
 }
@@ -97,6 +98,8 @@ export function saveResult(id: LevelId, bestStars: number, bestTimeMs: number, e
   const updated = combineArchive(archive, entry)
   const discoveries: string[] = []
   if (entry.cards[id] && !archive.cards[id]) discoveries.push('新档案「' + entry.cards[id].title + '」')
+  if (entry.goldPaw && !archive.goldPaw) discoveries.push('金爪 · 未被扫描')
+  if (entry.mint && !archive.mint) discoveries.push('发现猫薄荷仓')
   const earned = achievements.filter(a => !a.earned(archive) && a.earned(updated))
   if (earned.length) discoveries.push('成就解锁：' + earned.map(a => a.name).join('、'))
   unsaved = combineArchive(unsaved, entry)

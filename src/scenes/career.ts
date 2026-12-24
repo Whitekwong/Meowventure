@@ -1,12 +1,13 @@
 import { bindArchive, replayHint } from './archive'
+import { parcel } from '../levels/parcel'
 import { levels } from '../levels'
-import type { LevelDefinition } from '../levels/lounge'
+import type { AdventureLevel } from '../levels/lounge'
 import { career } from '../systems/career'
 import { clock } from '../systems/run'
 import type { Identity } from '../systems/tournament'
 import { showCat } from './standings'
 
-export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (id: LevelDefinition['id']) => void) {
+export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (id: AdventureLevel['id']) => void) {
   const panel = document.querySelector<HTMLElement>('#career')!
   const get = (selector: string) => panel.querySelector<HTMLElement>(selector)!
   const open = home.querySelector<HTMLButtonElement>('#open-career')!
@@ -14,10 +15,15 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
   const list = get('#case-list')
   const template = panel.querySelector<HTMLTemplateElement>('#case-row')!
 
+  const toggle = get('#switch-act')
+  let second = false
   const archive = bindArchive(panel, enter)
   function render() {
     const progress = career()
-    archive.render(progress)
+    const stages = second ? [parcel] : levels
+    archive.render(progress, stages)
+    toggle.textContent = second ? '第一幕 · 吃罐头' : '第二幕 · 猫猫出逃'
+    list.classList.toggle('act-two', second)
     const { records, stars, completed, persistent, unlocked } = progress
     const max = levels.length * 3
     showCat(get('#career-cat'), identity())
@@ -27,12 +33,16 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
     get('#career-note').textContent = persistent
       ? `鱼干 ${progress.archive.balance} · 纪念品 ${progress.souvenirs.length}/6`
       : `鱼干 ${progress.archive.balance} · 仅本页有效`
-    list.replaceChildren(...levels.map(({ id, chapter }, index) => {
+    if (second) {
+      get('#career-rank').textContent = progress.archive.goldPaw ? '金爪 · 无痕' : '猫猫出逃记'
+      get('#career-totals').textContent = `通关 ${Number(!!records.parcel)}/1　星星 ${records.parcel?.bestStars ?? 0}/3`
+    }
+    list.replaceChildren(...stages.map(({ id, chapter }, index) => {
       const row = template.content.querySelector('button')!.cloneNode(true) as HTMLButtonElement
       const best = records[id]
       row.disabled = !unlocked(id)
-      const action = row.disabled ? `先过第${index}关` : best ? '重玩' : '出发'
-      row.querySelector('.case-number')!.textContent = String(index + 1).padStart(2, '0')
+      const action = row.disabled ? `先过第${second ? 5 : index}关` : best ? '重玩' : '出发'
+      row.querySelector('.case-number')!.textContent = String(second ? 6 : index + 1).padStart(2, '0')
       row.querySelector('.case-name span')!.textContent = chapter.split(' · ')[1]!
       if (progress.archive.fish.includes(id) && !progress.archive.pranks.includes(id)) {
         const tag = document.createElement('em')
@@ -50,6 +60,19 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
       row.onclick = () => enter(id)
       return row
     }))
+    if (second) {
+      const story = document.createElement('article')
+      story.className = 'dispatch-note'
+      const heading = document.createElement('strong')
+      heading.textContent = '第二幕 · 猫猫出逃记'
+      const intro = document.createElement('p')
+      intro.textContent = '吃完罐头，在纸箱里睡了一觉。醒来时，连猫带箱都被寄到了快递站。'
+      const secret = document.createElement('p')
+      secret.textContent = (progress.archive.mint ? '✓ 猫薄荷仓已发现' : '秘密仓 · 留意箱底的叶子') +
+        (progress.archive.goldPaw ? '　✓ 金爪' : '　金爪 · 躲过所有扫描')
+      story.append(heading, intro, secret)
+      list.append(story)
+    }
   }
 
   function close() {
@@ -59,7 +82,12 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
     archive.reset()
     open.focus()
   }
+  toggle.onclick = () => {
+    second = !second
+    render()
+  }
   open.onclick = () => {
+    second = false
     render()
     home.inert = true
     panel.hidden = false
@@ -75,6 +103,6 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
   return () => {
     if (!panel.hidden) close()
     archive.destroy()
-    open.onclick = back.onclick = panel.onkeydown = null
+    toggle.onclick = open.onclick = back.onclick = panel.onkeydown = null
   }
 }

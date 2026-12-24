@@ -20,6 +20,7 @@ const ease = (p: number) => 1 - (1 - p) ** 3
 export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLElement, done: () => void) {
   const rewards = run.rewards!
   const { id } = rewards
+  if (id === 'parcel') return
   const finale = id === 'store'
   const perfect = run.stars === 3
   const fresh = rewards.unlocked.length > 0
