@@ -92,14 +92,24 @@
           <button id="balcony" class="primary" hidden><span>第三关 · </span>阳台晾猫日</button>
           <button id="garden" class="primary" hidden><span>第四关 · </span>纸箱花园</button>
           <button id="store" class="primary" hidden><span>第五关 · </span>夜间便利店</button>
-          <button id="open-career" aria-haspopup="dialog" aria-controls="career">
-            <svg viewBox="0 0 36 32" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
-              <path fill="#ffd451" d="M2 27V4h12l4 4h13v19Z"/>
-              <path fill="#fff1d4" d="M2 28l4-15h28l-4 15Z"/>
-              <path fill="currentColor" stroke="none" d="m18 14 1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6Z"/>
-            </svg>
-            我的犯罪生涯
-          </button>
+          <div class="collections">
+            <button id="open-career" aria-haspopup="dialog" aria-controls="career">
+              <svg viewBox="0 0 36 32" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+                <path fill="#ffd451" d="M2 27V4h12l4 4h13v19Z"/>
+                <path fill="#fff1d4" d="M2 28l4-15h28l-4 15Z"/>
+                <path fill="currentColor" stroke="none" d="m18 14 1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6Z"/>
+              </svg>
+              我的犯罪生涯
+            </button>
+            <button id="open-gallery" aria-haspopup="dialog" aria-controls="gallery">
+              <svg viewBox="0 0 32 28" aria-hidden="true" stroke="#532f26" stroke-width="2.4" stroke-linejoin="round">
+                <path fill="#ffcb56" d="M2 7h7l3-5h8l3 5h7v18H2Z"/>
+                <circle cx="16" cy="15" r="7" fill="#fff4ce"/>
+                <circle cx="16" cy="15" r="3" fill="#62c7bc" stroke="none"/>
+              </svg>
+              猫猫写真馆
+            </button>
+          </div>
         </div>
         <div class="settings">
           <button data-volume aria-haspopup="dialog" aria-controls="mixer">
@@ -108,6 +118,48 @@
           </button>
           <button data-mute>静音</button>
           <button data-motion>减弱动效</button>
+        </div>
+      </section>
+      <section id="gallery" hidden role="dialog" aria-modal="true" aria-label="猫猫写真馆">
+        <div id="album">
+          <header>
+            <div id="albums">
+              <button id="scenes-tab" aria-pressed="true">场景图鉴</button>
+              <button id="shots-tab" aria-pressed="false">我的抓拍</button>
+            </div>
+            <div id="models" role="group" aria-label="选择写真主角"></div>
+            <button id="close-gallery">返回首页</button>
+          </header>
+          <template id="photo-lock">
+            <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M13 21v-6a11 11 0 0 1 22 0v6" fill="none"/>
+              <rect x="6" y="19" width="36" height="26" rx="7" fill="#ffebbf"/>
+              <use href="#paw" transform="translate(14 22) scale(.64)" stroke="none"/>
+            </svg>
+          </template>
+          <div id="prints"></div>
+          <div id="shot-pages" hidden>
+            <button id="newer-shots">上一页</button>
+            <span role="status" id="shot-count"></span>
+            <button id="older-shots">下一页</button>
+          </div>
+          <p id="album-tip">点头像换猫（封面固定） · 点照片放大，再点画面清屏</p>
+        </div>
+        <div id="viewer" hidden>
+          <button id="photo" aria-label="显示或隐藏工具栏">
+            <img alt="" draggable="false" />
+            <img id="hud-layer" alt="" draggable="false" hidden />
+          </button>
+          <div id="photo-tools">
+            <button id="to-album">图鉴</button>
+            <button id="prev-photo" aria-label="上一张">←</button>
+            <span id="photo-title" aria-live="polite"></span>
+            <button id="next-photo" aria-label="下一张">→</button>
+            <button id="clean-photo">清屏</button>
+            <button id="photo-hud" class="hud-toggle" aria-pressed="false" hidden>保留界面</button>
+            <button id="delete-photo" hidden>删除</button>
+            <button id="save-photo">保存原图</button>
+          </div>
         </div>
       </section>
       <section id="career" class="veil" hidden role="dialog" aria-modal="true" aria-label="我的犯罪生涯">
@@ -199,6 +251,12 @@
           <span id="target" hidden></span>
           <span id="socks" hidden></span>
           <h2 id="goal" hidden></h2>
+          <button id="capture" aria-label="抓拍" title="抓拍到写真馆 (P)" aria-keyshortcuts="P">
+            <svg viewBox="0 0 32 28" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+              <path fill="#ffd451" d="M2 7h7l3-5h8l3 5h7v18H2Z"/>
+              <circle cx="16" cy="15" r="6" fill="#fff9e5"/>
+            </svg>
+          </button>
           <button id="suspend" aria-label="暂停">
             <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="4" width="7" height="24" rx="3"/><rect x="19" y="4" width="7" height="24" rx="3"/></svg>
           </button>
@@ -226,7 +284,7 @@
             <svg viewBox="0 0 32 32" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M4 16L16 4L28 16H21V23H11V16Z"/><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M11 29H21"/></svg>
           </button>
         </div>
-        <div id="keys"><kbd>←</kbd><kbd>→</kbd> 移动 <kbd>空格</kbd> 跳跃 <kbd>J</kbd> 猫猫拳 <kbd>K</kbd> 按住变猫饼</div>
+        <div id="keys"><kbd>←</kbd><kbd>→</kbd> 移动 <kbd>空格</kbd> 跳跃 <kbd>J</kbd> 猫猫拳 <kbd>K</kbd> 按住变猫饼 <kbd>P</kbd> 抓拍</div>
         <svg width="0" height="0" aria-hidden="true">
           <defs>
             <path id="star" d="M30 3L39 19L57 23L44 36L47 55L30 46L13 55L16 36L3 23L21 19Z"/>
@@ -253,7 +311,23 @@
           <button data-mute>静音</button>
           <button data-motion>减弱动效</button>
         </div>
-          <button class="primary" id="resume">继续游戏</button></div>
+          <div class="choices">
+            <button id="pause-hud" class="hud-toggle" aria-pressed="false">保留界面</button>
+            <button id="open-camera">暂停拍照</button>
+            <button class="primary" id="resume">继续游戏</button>
+          </div>
+        </div>
+        <div id="photo-mode" hidden>
+          <button id="capture-screen" aria-label="显示或隐藏拍照工具栏"></button>
+          <div id="capture-tools">
+            <button id="close-camera">返回暂停</button>
+            <button id="hide-camera">清屏</button>
+            <button id="camera-hud" class="hud-toggle" aria-pressed="false">保留界面</button>
+            <button id="keep-frame">存入写真馆</button>
+            <button id="download-frame">保存原图</button>
+          </div>
+        </div>
+        <span id="capture-status" role="status" hidden></span>
         <div id="ending" role="dialog" aria-labelledby="epilogue" hidden>
           <div class="story-caption">
             <div id="epilogue"></div>

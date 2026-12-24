@@ -12,12 +12,12 @@ import type { Cat } from '../config/cats'
 import { pickVisitors, visitorCount } from '../systems/catMood'
 import type { RunState } from '../systems/run'
 
-const frames: Record<string, [number, number, number, number]> = {
+export const frames = {
   table: [0, 0, 340, 172], pillow: [350, 0, 202, 76], arm: [566, 0, 174, 114],
   books: [350, 90, 188, 88], shelf: [296, 192, 198, 172], cart: [0, 192, 286, 256],
   robot: [752, 0, 128, 54], cup: [895, 0, 72, 56], fish: [750, 68, 76, 60],
   dinner: [846, 66, 108, 94], rug: [520, 195, 352, 64], water: [520, 275, 144, 52],
-}
+} satisfies Record<string, [number, number, number, number]>
 
 export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string, Point>, playerCat: Cat) {
   const texture = scene.textures.get('props')

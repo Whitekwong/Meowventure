@@ -5,10 +5,10 @@ import { Bells } from '../systems/bells'
 import { reduced } from '../systems/feedback'
 import type { RunState } from '../systems/run'
 
-const frames: Record<string, [number, number, number, number]> = {
+export const frames = {
   tree: [0, 0, 410, 520], sleigh: [420, 0, 350, 104], bell: [790, 0, 100, 100],
   red: [420, 120, 260, 176], mint: [420, 310, 260, 176], gold: [700, 120, 195, 176],
-}
+} satisfies Record<string, [number, number, number, number]>
 
 export function drawChristmas(scene: Scene, level: ChristmasLevel) {
   const texture = scene.textures.get('festive')

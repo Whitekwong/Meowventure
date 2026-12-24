@@ -4,12 +4,12 @@ import { reduced } from '../systems/feedback'
 import { Laundry } from '../systems/laundry'
 import type { RunState } from '../systems/run'
 
-const frames: Record<string, [number, number, number, number]> = {
+export const frames = {
   basket: [0, 0, 206, 84], bench: [214, 0, 240, 172], pot: [0, 94, 200, 94],
   rack: [462, 0, 224, 28], blue: [460, 36, 120, 100], gold: [590, 36, 120, 100],
   green: [460, 156, 120, 100], red: [590, 156, 120, 100],
   coral: [0, 199, 80, 84], lemon: [84, 199, 80, 84], aqua: [168, 199, 80, 84],
-}
+} satisfies Record<string, [number, number, number, number]>
 
 export function drawBalcony(scene: Scene, level: BalconyLevel, slides: Map<string, Point>) {
   const texture = scene.textures.get('laundry')

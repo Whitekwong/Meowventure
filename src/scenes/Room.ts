@@ -1,3 +1,5 @@
+import { unlockChristmasPhoto } from '../systems/photoSettings'
+import { bindCamera } from './camera'
 import { Bells } from '../systems/bells'
 import { openShare } from './share'
 import { standings } from './standings'
@@ -120,6 +122,7 @@ export class Room extends Scene {
     const replyStatus = find('#reply-status')
     replyStatus.hidden = true
     watchSync(text => setText(replyStatus, text), controls.signal)
+    bindCamera(room, this.game.canvas, level.chapter.split(' · ').pop()!, controls.signal)
     const { input, reset } = bindControls(room, controls.signal)
 
     let finishedTicket: Ticket
@@ -205,6 +208,7 @@ export class Room extends Scene {
     const finish = () => {
       if (run.finished) return
       const by = { cat: player.cat.id, name: player.name }
+      if (level.id === 'christmas' && !race) unlockChristmasPhoto()
       const record = run.finish(race ? 'challenge' : 'adventure', by)
       const discoveries = find('#discoveries')
       discoveries.hidden = !run.discoveries.length

@@ -221,8 +221,8 @@ button:active { transform: translateY(.35cqw) scale(.96); box-shadow: 0 2px #234
   align-items: center;
   gap: 1.2cqw;
 }
-#back, #suspend { width: 5.5cqw; aspect-ratio: 1; }
-#back svg, #suspend svg { width: 54%; }
+#back, #capture, #suspend { width: 5.5cqw; aspect-ratio: 1; }
+#back svg, #capture svg, #suspend svg { width: 54%; }
 .progress, #goal {
   margin: 0;
   background: #fff1d4;
@@ -279,7 +279,7 @@ aside p { margin: 10px 0 24px; font: 16px/1.5 system-ui, sans-serif; }
 #count, #time { font: bold .85em ui-monospace, monospace; }
 #goal {
   position: absolute;
-  left: 53%;
+  left: 49%;
   transform: translateX(-50%);
   background: #583224ee;
   color: #fff1d4;
@@ -493,7 +493,7 @@ kbd:nth-child(n+3) { margin-left: .7em; }
   .toolbar { inset-inline: 1.6cqw; gap: .8cqw; }
   #retry { padding: 0; font-size: 0; width: 48px; }
   #retry svg { width: 24px; }
-  #goal { left: 54%; }
+  #goal { left: 50%; }
 }
 .flat [data-action="flatten"] { background: #ffda82; }
 .flat [data-action="jump"], .flat [data-action="punch"] { opacity: .55; }
@@ -534,18 +534,31 @@ kbd:nth-child(n+3) { margin-left: .7em; }
 }
 .chapters button { gap: 0; font-size: 2.3cqw; height: 5.5cqw; }
 .chapters button span { position: absolute; clip-path: inset(50%); }
-.chapters button:nth-child(odd of :not([hidden])):nth-last-child(2 of :not([hidden])), #open-career {
+.chapters > button:nth-child(odd of :not([hidden])):nth-last-child(2 of :not([hidden])) {
   grid-column: 1 / -1;
   justify-self: center;
   width: 72%;
 }
-#open-career {
-  gap: .4em;
+.collections {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 1cqw;
+}
+.collections button {
+  gap: .25em;
+  font: bold 2.2cqw system-ui, sans-serif;
   height: 6.8cqw;
+}
+#open-gallery {
+  color: #fff7dc;
+  background: linear-gradient(#32978b, #14655e);
+  box-shadow: inset 0 .28cqw #91dec7, 0 .48cqw #214d47;
+}
+#open-career {
   color: #fff7dc;
   background: linear-gradient(#df6845, #b53d27);
   box-shadow: inset 0 .28cqw #ffab71, 0 .48cqw #743729;
-  font-size: 2.7cqw;
 }
 #open-career svg { width: 1.24em; color: #673123; transform: rotate(-9deg); }
 @container (width < 720px) {
@@ -1094,4 +1107,144 @@ html.zoomed #breeds label {
 #home:has(#invite:not([hidden])) #stocking { display: none; }
 @container (width < 780px) {
   #stocking { left: .6%; }
+}
+
+/* 猫猫写真馆 */
+#gallery:not([hidden]) ~ #restore { visibility: hidden; }
+#gallery {
+  background: radial-gradient(#d49b562b .13cqw, transparent .15cqw) 0 0 / 1.7cqw 1.7cqw, #fff1d4;
+  font: bold 1.8cqw system-ui, sans-serif;
+  color: #603125;
+}
+#album { padding: 2.5cqw 3cqw; }
+#gallery header, #models, #photo-tools { display: flex; align-items: center; gap: .9cqw; }
+#gallery header { justify-content: space-between; height: 8.7cqw; }
+#albums, #shot-pages { display: flex; align-items: center; gap: .7cqw; }
+#albums button, #shot-pages button { padding-inline: 1cqw; height: 5cqw; }
+#albums [aria-pressed="true"] { background: #20756a; color: #fff9e5; }
+#shot-pages { justify-content: center; margin-top: 1.2cqw; gap: 2cqw; }
+#shot-pages button:disabled { opacity: .5; }
+#shot-count { font-size: 1.8cqw; }
+#gallery #prints p { grid-column: 1 / -1; padding-block: 11cqw; }
+#album:has(#shot-pages:not([hidden])) { padding-block: .8cqw; }
+#album:has(#shot-pages:not([hidden])) #prints { margin-top: .6cqw; }
+#album:has(#shot-pages:not([hidden])) #prints button { font-size: 1.6cqw; }
+#prints img { width: 100%; aspect-ratio: 16 / 9; border-radius: .75cqw; }
+#delete-photo { color: #9d271f; }
+#gallery button { font-size: inherit; }
+#models .portrait { width: 6.8cqw; margin: 0; pointer-events: auto; }
+#models [aria-pressed="true"] {
+  border-color: #185c53;
+  background-color: #a6e1c8;
+  box-shadow: 0 .32cqw #185c53, inset 0 0 0 .26cqw #f4ffed;
+}
+#prints {
+  margin-top: 1.45cqw;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.55cqw 1.25cqw;
+}
+#prints button {
+  flex-direction: column;
+  padding: .53cqw;
+  background: #fffaf0;
+  border-radius: 1.3cqw;
+  gap: .32cqw;
+  line-height: 1.4;
+}
+#prints canvas { height: auto; border-radius: .75cqw; }
+#prints button:disabled {
+  background: #efd6b1;
+  box-shadow: none;
+  cursor: default;
+  border: .25cqw dashed #b88d5f;
+  transform: none;
+}
+#prints button:disabled svg { width: 4.9cqw; color: #a76433; margin-bottom: .55cqw; }
+#gallery p { font-size: 1.65cqw; margin: 1.8cqw 0 0; text-align: center; color: #855335; }
+#photo {
+  border: none;
+  border-radius: 0;
+  width: 100%;
+  box-shadow: none;
+  background: none;
+  transform: none;
+  filter: none;
+  outline: none;
+}
+#photo img { display: block; width: 100%; -webkit-touch-callout: default; }
+#photo-tools, #capture-tools {
+  position: absolute;
+  bottom: 2cqw;
+  left: 50%;
+  translate: -50%;
+  padding: .7cqw;
+  background: #382121ed;
+  border-radius: 99px;
+  color: #fff1d4;
+  white-space: nowrap;
+}
+#close-gallery, #photo-tools button, #capture-tools button { padding: 0 1.6cqw; height: 5cqw; }
+#photo-title { text-align: center; min-width: 14cqw; }
+#clean-photo, #keep-frame { background: #217870; color: white; }
+#save-photo, #download-frame { background: #ffd451; }
+@container (width < 760px) {
+  #gallery { font-size: 2.25cqw; }
+  #prints button { font-size: 2cqw; }
+  #gallery p { font-size: 1.9cqw; margin-top: 1.35cqw; }
+  #photo-title { min-width: 16cqw; }
+}
+
+/* Pause freezes the same game canvas that the camera saves. */
+#room:has(#photo-mode:not([hidden])) :is(.toolbar, #pause, #keys, #pad),
+#room:has(#photo-mode:not([hidden])) ~ #restore,
+#room:has(#capture-tools[hidden], #result:not([hidden]), #ending:not([hidden])) #capture-status {
+  visibility: hidden;
+}
+#capture-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  transform: none;
+}
+#capture-tools { display: flex; gap: .9cqw; }
+#capture-tools button, #open-camera { font: bold 2.2cqw system-ui, sans-serif; }
+#capture-status {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  translate: -50%;
+  border-radius: 99px;
+  background: #402520ef;
+  color: #fff6dd;
+  padding: .5em 1em;
+  font: bold max(13px, 1.8cqw) system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@container (width < 760px) {
+  #albums button { padding-inline: .7cqw; font-size: 2cqw; }
+  #photo-tools button { padding-inline: 1cqw; }
+  #gallery #photo-title { font-size: 2cqw; }
+  #shot-pages button { font-size: 1.9cqw; }
+}
+
+/* Leave the play controls visible in the preview without exporting the photo tools. */
+.hud-toggle::before { content: '○'; }
+.hud-toggle[aria-pressed="true"] { color: #fff9e5; background: #18655e; }
+.hud-toggle[aria-pressed="true"]::before { content: '✓'; }
+#pause-hud { font: bold 2.2cqw system-ui, sans-serif; }
+#photo img + img, #photo-mode canvas { position: absolute; inset: 0; pointer-events: none; }
+#viewer:has(#photo-hud[aria-pressed="true"]:not([hidden])) #photo-tools,
+#photo-mode:has(canvas) #capture-tools { bottom: 15cqw; }
+#prints button:disabled { min-height: 16cqw; }
+@container (width < 760px) {
+  #photo-tools:has(#photo-hud:not([hidden])) #photo-title { display: none; }
+  #capture-tools button { padding-inline: 1.2cqw; }
 }

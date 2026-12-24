@@ -1,3 +1,4 @@
+import { bindGallery } from './gallery'
 import { bindCenter } from './center'
 import { showCat } from './standings'
 import { book } from '../systems/challengeBook'
@@ -168,6 +169,7 @@ export class Home extends Scene {
     const closeCareer = bindCareer(home, () => ({
       cat: profile.selected.id, name: profile.name || profile.selected.label,
     }), enter)
+    const closeGallery = bindGallery(home, this.textures, () => profile.selected)
     const closeCenter = bindCenter(home, begin)
     if (challenge) accept.onclick = () => begin(challenge.mode, challenge)
     const stocking = home.querySelector<HTMLButtonElement>('#stocking')!
@@ -187,6 +189,7 @@ export class Home extends Scene {
     garden.onclick = () => enter('garden')
     balcony.onclick = () => enter('balcony')
     this.events.once(Scenes.Events.SHUTDOWN, () => {
+      closeGallery()
       closeCareer()
       closeCenter()
       home.hidden = true

@@ -5,11 +5,11 @@ import { Checkout } from '../systems/checkout'
 import { reduced } from '../systems/feedback'
 import type { RunState } from '../systems/run'
 
-const frames: Record<string, [number, number, number, number]> = {
+export const frames = {
   rack: [0, 0, 360, 168], crate: [370, 0, 196, 84], counter: [0, 180, 540, 84],
   register: [580, 0, 180, 150], glass: [0, 280, 80, 280],
   carton: [100, 280, 260, 196], bowl: [380, 280, 192, 92],
-}
+} satisfies Record<string, [number, number, number, number]>
 
 export function drawStore(scene: Scene, { door, register, water, platforms }: StoreLevel) {
   const texture = scene.textures.get('goods')
