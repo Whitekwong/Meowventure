@@ -284,7 +284,7 @@ export class Room extends Scene {
       setText(find('#falls'), report.fallsText)
       setText(find('#mood'), report.mood)
       setText(find('#crime-note'), report.crimeNote)
-      if (run.rewards && level.id !== 'parcel' && (finale || !reduced)) {
+      if (run.rewards && (finale || !reduced)) {
         ending.classList.toggle('still', reduced)
         setText(find('#score'), finale ? '看看成绩' : '跳过 · 看成绩')
         stopStory = homecoming(this, player.cat, run, ending, showScore)

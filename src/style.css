@@ -1177,6 +1177,9 @@ html.zoomed #breeds label {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.55cqw 1.25cqw;
 }
+#album:has(#scenes-tab[aria-pressed="true"]) #prints {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
 #prints button {
   flex-direction: column;
   padding: .53cqw;
@@ -1187,6 +1190,7 @@ html.zoomed #breeds label {
 }
 #prints canvas { height: auto; border-radius: .75cqw; }
 #prints button:disabled {
+  text-wrap: balance;
   background: #efd6b1;
   box-shadow: none;
   cursor: default;

@@ -26,6 +26,7 @@ export class Home extends Scene {
     this.load.image('kitchen', 'backgrounds/kitchen.webp')
     this.load.svg('parcel', 'backgrounds/parcel.svg')
     this.load.svg('freight', 'props/parcel.svg')
+    this.load.svg('dispatch', 'props/dispatch.svg')
     this.load.svg('christmas', 'backgrounds/christmas.svg')
     this.load.svg('festive', 'props/christmas.svg')
     this.load.svg('store', 'backgrounds/store.svg')

@@ -2113,7 +2113,8 @@ test('猫猫写真馆 · 换猫、清屏、翻页与原图导出不影响冒险'
   })
   await press('#open-gallery')
   await expect(page.locator('#prints button:enabled')).toHaveText(['毛线球的诱惑', '沙发上的午后', '面粉大作战'])
-  await expect(page.locator('#prints button:disabled')).toHaveCount(5)
+  await expect(page.locator('#prints button:disabled')).toHaveCount(6)
+  await expect(page.getByRole('button', { name: '通关第六关解锁' })).toBeDisabled()
   const preview = (i: number) => page.locator('#prints canvas').nth(i).evaluate(canvas =>
     (canvas as HTMLCanvasElement).toDataURL())
   const cover = await preview(0)
@@ -2351,7 +2352,8 @@ for (const full of [false, true]) {
     test.setTimeout(120000)
     const press = (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
     const snap = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') })
-    if (!full) await page.emulateMedia({ reducedMotion: 'reduce' })
+    const still = !full && hasTouch
+    if (still) await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('./?level=6')
     await press('#parcel')
     const input = await controls(page, hasTouch)
@@ -2502,9 +2504,30 @@ for (const full of [false, true]) {
       await input.holdRight()
     }
     await jumpAt(8320, '快递车')
-    await expect(page.locator('#result')).toBeVisible()
+    const ending = page.locator('#ending')
+    await expect(ending.or(page.locator('#result')).filter({ visible: true })).toBeVisible()
+    if (still) await expect(ending).toBeHidden()
+    else await expect(ending).toBeVisible()
     await input.release()
+    if (!still) {
+      await expect(page.locator('#epilogue')).toContainText(full ? '327' : '洗衣店')
+      await expect(page.locator('#result')).toBeHidden()
+      const elapsed = await page.locator('#time').getAttribute('datetime')
+      await page.waitForTimeout(hasTouch ? 1600 : 2200)
+      await snap('parcel-ride')
+      expect(await page.locator('#time').getAttribute('datetime')).toBe(elapsed)
+      if (hasTouch) {
+        await press('#score')
+        await expect(ending).toBeHidden({ timeout: 1000 })
+      }
+    }
+    await expect(page.locator('#result')).toBeVisible()
+    await expect(ending).toBeHidden()
+    await expect(page.locator('#next')).toBeHidden()
     await expect(page.locator('#stars .earned')).toHaveCount(full ? 3 : 1)
+    const collected = Number((await page.locator('#count').textContent())!.split('/')[0])
+    expect(collected).toBeGreaterThan(0)
+    await expect(page.locator('#summary')).toContainText('余额 ' + collected)
     await expect(page.locator('#challenge')).toBeHidden()
     await page.locator('#score-card').evaluate(async card => {
       await Promise.all(card.getAnimations({ subtree: true }).filter(a =>
@@ -2518,6 +2541,14 @@ for (const full of [false, true]) {
     await press('#back')
     await waitForHomeMusic(page)
     await page.reload()
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowventure.save.v1')!).archive.balance))
+      .toBe(collected)
+    await press('#open-gallery')
+    await press('#prints button:has-text("搭车去兜风")')
+    await expect(page.locator('#photo-title')).toHaveText('搭车去兜风')
+    await snap('parcel-photo')
+    await press('#to-album')
+    await press('#close-gallery')
     await press('#open-career')
     await expect(page.locator('#career-totals')).toContainText('通关 0/5')
     await press('#switch-act')

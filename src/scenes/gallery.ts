@@ -1,6 +1,6 @@
 import { hasChristmasPhoto, keepHud, toggleHud } from '../systems/photoSettings'
 import { withHud } from '../entities/photoHud'
-import { levels } from '../levels'
+import { adventures } from '../levels'
 import type { Textures } from 'phaser'
 import { cats, type Cat } from '../config/cats'
 import { drawPhoto, photos, type Photo } from '../entities/photos'
@@ -156,7 +156,7 @@ export function bindGallery(home: HTMLElement, textures: Textures.TextureManager
       } else entries.push({ card, id })
     }
     add('home')
-    for (const { id, chapter } of levels) {
+    for (const { id, chapter } of adventures) {
       add(id, records[id] ? undefined : '通关' + chapter.split(' · ')[0] + '解锁')
     }
     add('christmas', hasChristmasPhoto() ? undefined : '通关圣诞关解锁')
