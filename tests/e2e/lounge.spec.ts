@@ -2113,7 +2113,7 @@ test('猫猫写真馆 · 换猫、清屏、翻页与原图导出不影响冒险'
   })
   await press('#open-gallery')
   await expect(page.locator('#prints button:enabled')).toHaveText(['毛线球的诱惑', '沙发上的午后', '面粉大作战'])
-  await expect(page.locator('#prints button:disabled')).toHaveCount(6)
+  await expect(page.locator('#prints button:disabled')).toHaveCount(7)
   await expect(page.getByRole('button', { name: '通关第六关解锁' })).toBeDisabled()
   const preview = (i: number) => page.locator('#prints canvas').nth(i).evaluate(canvas =>
     (canvas as HTMLCanvasElement).toDataURL())
@@ -2523,7 +2523,7 @@ for (const full of [false, true]) {
     }
     await expect(page.locator('#result')).toBeVisible()
     await expect(ending).toBeHidden()
-    await expect(page.locator('#next')).toBeHidden()
+    await expect(page.locator('#next')).toHaveText('下一关 · 泡泡洗衣店')
     await expect(page.locator('#stars .earned')).toHaveCount(full ? 3 : 1)
     const collected = Number((await page.locator('#count').textContent())!.split('/')[0])
     expect(collected).toBeGreaterThan(0)
@@ -2534,8 +2534,13 @@ for (const full of [false, true]) {
         a.effect?.getTiming().iterations !== Infinity).map(a => a.finished))
     })
     await snap('parcel-result')
-    await press('#again')
-    await floor()
+    if (full) {
+      await press('#next')
+      await landOn(page, '瓷砖')
+    } else {
+      await press('#again')
+      await floor()
+    }
     await expect(page.locator('#count')).toHaveText('0/10')
     await expect(page.locator('#mischief')).not.toHaveClass(/done/)
     await press('#back')
@@ -2552,9 +2557,9 @@ for (const full of [false, true]) {
     await press('#open-career')
     await expect(page.locator('#career-totals')).toContainText('通关 0/5')
     await press('#switch-act')
-    await expect(page.locator('#career-totals')).toContainText(full ? '3/3' : '1/3')
+    await expect(page.locator('#career-totals')).toContainText(full ? '3/6' : '1/6')
     await expect(page.locator('#career-rank')).toHaveText(full ? '金爪 · 无痕' : '猫猫出逃记')
-    await expect(page.locator('#case-list button')).toBeEnabled()
+    await expect(page.locator('#case-list button:enabled')).toHaveCount(2)
     await snap('act-two')
   })
 }
@@ -2564,7 +2569,7 @@ test('第二幕 · 解锁条件、全关小屏布局与地图入口', async ({ p
   await page.goto('./')
   await press('#open-career')
   await press('#switch-act')
-  await expect(page.locator('#case-list button')).toBeDisabled()
+  await expect(page.locator('#case-list button:disabled')).toHaveCount(2)
   await press('#close-career')
   await page.evaluate(() => {
     const best = { bestStars: 3, bestTimeMs: 30000 }
@@ -2577,19 +2582,183 @@ test('第二幕 · 解锁条件、全关小屏布局与地图入口', async ({ p
   await press('#rotate')
   await expect(page.locator('#parcel')).toBeVisible()
   await page.screenshot({ path: info.outputPath('unlocked.png') })
-  const buttons = await page.locator('#home button:visible, #restore:visible').evaluateAll(nodes =>
-    nodes.map(node => node.getBoundingClientRect().toJSON()))
-  for (const [i, a] of buttons.entries()) {
-    for (const b of buttons.slice(i + 1)) {
-      expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true)
+  const checkLayout = async () => {
+    const buttons = await page.locator('#home button:visible, #restore:visible').evaluateAll(nodes =>
+      nodes.map(node => node.getBoundingClientRect().toJSON()))
+    for (const [i, a] of buttons.entries()) {
+      for (const b of buttons.slice(i + 1)) {
+        expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true)
+      }
     }
   }
+  await checkLayout()
   await press('#open-career')
   await expect(page.locator('#career-totals')).toContainText('15/15')
   await press('#switch-act')
-  await expect(page.locator('#case-list button')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('#case-list button').first()).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('#case-list button').last()).toBeDisabled()
   await page.screenshot({ path: info.outputPath('act-two-rotated.png') })
-  await press('#case-list button')
+  await press('#case-list button:first-child')
   await landOn(page, '仓库地面')
   await page.screenshot({ path: info.outputPath('dispatch-rotated.png') })
+  await page.evaluate(() => {
+    const key = 'meowventure.save.v1'
+    const save = JSON.parse(localStorage.getItem(key)!)
+    localStorage.setItem(key, JSON.stringify({ ...save, parcel: save.store }))
+  })
+  await press('#back')
+  await expect(page.locator('#suds')).toBeVisible()
+  await page.screenshot({ path: info.outputPath('seven-rotated.png') })
+  await checkLayout()
+  await press('#suds')
+  await landOn(page, '瓷砖')
 })
+
+for (const full of [false, true]) {
+  test('泡泡洗衣店 · ' + (full ? '五泡金爪、三香连锁和三星' : '破泡回落、湿地回档和普通路线'), async ({ page, hasTouch }, info) => {
+    test.setTimeout(105000)
+    const press = (id: string) => hasTouch ? page.locator(id).tap() : page.locator(id).click()
+    const snap = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') })
+    if (!full) await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('./?level=7')
+    await press('#suds')
+    const input = await controls(page, hasTouch)
+    const jump = async (x: number, label: string) => {
+      await reach(page, x)
+      await input.jump(true)
+      await landOn(page, label)
+    }
+    const stop = async (x: number) => {
+      await reach(page, x)
+      await input.release()
+    }
+    const tip = async (x: number, count: number) => {
+      if (!full) return
+      await stop(x)
+      await input.punch()
+      await expect(page.locator('#socks')).toHaveText('洗涤剂 ' + count + '/3')
+      await input.holdRight()
+    }
+    const floor = () => landOn(page, '瓷砖')
+    await floor()
+    await snap('suds')
+    await input.holdRight()
+    await jump(460, '大泡泡')
+    await stop(690)
+    if (!full) {
+      await floor()
+      await press('#retry')
+      await floor()
+      await expect(page.locator('#count')).toHaveText('0/10')
+      await input.holdRight()
+      await jump(460, '大泡泡')
+      await stop(690)
+    }
+    await expect(page.locator('#goal')).toContainText('趁泡泡')
+    await input.holdRight()
+    await input.jump(true)
+    await landOn(page, '洗衣台')
+    await tip(1120, 1)
+    await reach(page, 1500)
+    if (full) {
+      for (let i = 0; i < 5; i++) await jump(1530 + i * 276, '彩泡' + (i + 1))
+      await expect(page.locator('#goal')).toHaveText('金爪到手！')
+    } else {
+      await stop(1550)
+      await floor()
+      await input.holdLeft()
+      await input.jump(false)
+      await landOn(page, '洗衣台')
+      await input.release(true)
+      await input.holdRight()
+      await reach(page, 2600)
+    }
+    await reach(page, 3200)
+    if (!full) {
+      await reach(page, 3860)
+      await reach(page, 3200, true)
+      await input.release()
+      await floor()
+      await expect(page.locator('#count')).toHaveText('2/10')
+      await input.holdRight()
+    }
+    await jump(3910, '瓷砖')
+    await jump(4690, '衣篮')
+    await tip(4900, 2)
+    await jump(5020, '熨衣板')
+    if (full) {
+      await stop(5320)
+      await input.jump(false)
+      await expect(page.locator('#count')).toHaveText('7/10')
+      await landOn(page, '熨衣板')
+      await snap('dryer')
+      await input.holdRight()
+    }
+    await reach(page, 5550)
+    await input.crawl()
+    await reach(page, 6130)
+    await input.stand()
+    await jump(6220, '浴巾架')
+    await tip(6720, 3)
+    await stop(7300)
+    if (full) {
+      await input.punch()
+      await expect(page.locator('#goal')).toContainText('混合')
+      await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+      await expect(page.locator('#pause')).toBeVisible()
+      await page.waitForTimeout(1900)
+      await expect(page.locator('#mischief')).not.toHaveClass(/done/)
+      await press('#resume')
+      await expect(page.locator('#mischief')).toHaveClass(/done/)
+      await snap('spin')
+    }
+    await input.holdRight()
+    if (full) {
+      await reach(page, 7920)
+      await reach(page, 7800, true)
+      await input.release()
+      await floor()
+      await expect(page.locator('#count')).toHaveText('9/10')
+      await expect(page.locator('#mischief')).toHaveClass(/done/)
+      await input.holdRight()
+    }
+    await jump(7880, '漂洗泡泡')
+    await jump(8140, '脱水泡泡')
+    await jump(8410, '取衣台')
+    if (full) {
+      await expect(page.locator('#ending')).toBeVisible()
+      await input.release()
+      await page.waitForTimeout(1500)
+      await snap('float')
+      await press('#score')
+    }
+    await expect(page.locator('#result')).toBeVisible()
+    if (!full) await input.release()
+    await expect(page.locator('#stars .earned')).toHaveCount(full ? 3 : 1)
+    await expect(page.locator('#challenge')).toBeHidden()
+    await expect(page.locator('#next')).toBeHidden()
+    if (full) await expect(page.locator('#discoveries')).toContainText('连踩五泡')
+    await expect(page.locator('#summary')).toContainText(full ? '余额 10' : '余额 7')
+    await page.locator('#score-card').evaluate(async card => {
+      await Promise.all(card.getAnimations({ subtree: true }).filter(a =>
+        a.effect?.getTiming().iterations !== Infinity).map(a => a.finished))
+    })
+    await snap('suds-result')
+    await press('#again')
+    await floor()
+    await expect(page.locator('#socks')).toHaveText('洗涤剂 0/3')
+    await expect(page.locator('#count')).toHaveText('0/10')
+    await press('#back')
+    await waitForHomeMusic(page)
+    await page.reload()
+    await press('#open-career')
+    await press('#switch-act')
+    await expect(page.locator('#career-totals')).toContainText(full ? '3/6' : '1/6')
+    await expect(page.locator('#case-list button').last()).toBeEnabled()
+    await expect(page.locator('#case-list button').first()).toBeDisabled()
+    await press('#close-career')
+    await press('#open-gallery')
+    await press('#prints button:has-text("泡泡上的猫")')
+    await snap('suds-photo')
+  })
+}

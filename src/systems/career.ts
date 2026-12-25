@@ -79,7 +79,7 @@ export function career() {
     stars: results.reduce((sum, record) => sum + record.bestStars, 0),
     persistent: writable && !hasUnsavedResults(),
     unlocked(id: LevelId) {
-      if (id === 'parcel' && records.parcel) return true
+      if ((id === 'parcel' || id === 'suds') && records[id]) return true
       const index = adventures.findIndex(level => level.id === id)
       return index === 0 || (index > 0 && !!records[adventures[index - 1]!.id])
     },
@@ -99,6 +99,7 @@ export function saveResult(id: LevelId, bestStars: number, bestTimeMs: number, e
   const discoveries: string[] = []
   if (entry.cards[id] && !archive.cards[id]) discoveries.push('新档案「' + entry.cards[id].title + '」')
   if (entry.goldPaw && !archive.goldPaw) discoveries.push('金爪 · 未被扫描')
+  if (entry.bubblePaw && !archive.bubblePaw) discoveries.push('金爪 · 连踩五泡')
   if (entry.mint && !archive.mint) discoveries.push('发现猫薄荷仓')
   const earned = achievements.filter(a => !a.earned(archive) && a.earned(updated))
   if (earned.length) discoveries.push('成就解锁：' + earned.map(a => a.name).join('、'))

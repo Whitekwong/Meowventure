@@ -969,17 +969,21 @@ html.zoomed #breeds label {
 }
 .dispatch-note strong { color: #a64228; font-size: 2.6cqw; }
 .dispatch-note p:last-child { color: #18655e; font-size: 1.85cqw; }
-#parcel { font: bold 2.25cqw system-ui, sans-serif; }
-#room[aria-label^="第六关"] #goal { font: bold 1.75cqw system-ui, sans-serif; }
-#room[aria-label^="第六关"] :is(.chapter, #title) { font-family: system-ui, sans-serif; }
+#parcel, #suds { font: bold 2.25cqw system-ui, sans-serif; }
+#room:is([aria-label^="第六关"], [aria-label^="第七关"]) #goal { font: bold 1.75cqw system-ui, sans-serif; }
+#room:is([aria-label^="第六关"], [aria-label^="第七关"]) :is(.chapter, #title) { font-family: system-ui, sans-serif; }
 
 /* In manual landscape leave the top-right grid cell for the rotation control. */
 @container (width < 760px) {
-  [data-view="rotated"] .chapters:has(> #parcel:nth-child(5 of :not([hidden]))) {
+  [data-view="rotated"] .chapters:has(> #parcel:nth-child(5 of :not([hidden]))):has(#suds[hidden]) {
     & #balcony { grid-area: 2 / 1; }
     & #garden { grid-area: 2 / 2; }
     & #store { grid-area: 3 / 1; }
     & #parcel { grid-area: 3 / 2; width: 100%; padding: 0; }
+  }
+  [data-view="rotated"] .chapters:has(> #suds:nth-child(6 of :not([hidden]))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    & > button { font: bold 2.05cqw system-ui, sans-serif; padding: 0; }
   }
   #home:not([hidden]):has(.chapters:not([hidden]) > #parcel:nth-child(5 of :not([hidden]))) ~ #restore {
     top: auto;

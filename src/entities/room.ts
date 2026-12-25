@@ -1,3 +1,4 @@
+import { drawSuds } from './suds'
 import { drawParcel } from './parcel'
 import { drawChristmas } from './christmas'
 import { drawStore } from './store'
@@ -28,7 +29,9 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
   const prop = (x: number, y: number, frame: string) => scene.add.image(x, y, 'props', frame)
   const { checkpoint, goal, water } = level
   const balcony = level.id === 'balcony'
-  if (level.id === 'parcel') {
+  if (level.id === 'suds') {
+    for (let i = 0; i < 4; i++) scene.add.image(i * 1280, 0, 'suds').setOrigin(0).setScrollFactor(.5, 1)
+  } else if (level.id === 'parcel') {
     for (let i = 0; i < 2; i++) scene.add.image(i * 2560, 0, 'parcel').setOrigin(0).setScrollFactor(.5, 1)
   } else if (balcony || level.id === 'christmas' || level.id === 'garden' || level.id === 'store') scene.add.image(0, 0, level.id).setOrigin(0).setScrollFactor(0.5, 1)
   else for (let i = 0; i < 2; i++) {
@@ -51,6 +54,7 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
     const group = scene.add.container(spot.x, spot.y, [ledge, body, bubbleBg, bubble]).setScrollFactor(0).setVisible(false)
     return { group, body, baseX: spot.x, baseY: spot.y }
   })
+  const suds = level.id === 'suds' ? drawSuds(scene, level, slides) : undefined
   const parcel = level.id === 'parcel' ? drawParcel(scene, level, slides) : undefined
   const christmas = level.id === 'christmas' ? drawChristmas(scene, level) : undefined
   const store = level.id === 'store' ? drawStore(scene, level) : undefined
@@ -81,8 +85,8 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
     check.lineStyle(6, 0x25877e).lineBetween(11, -96, 19, -88).lineBetween(19, -88, 34, -102)
   }
   const spill = water.x + water.width / 2
-  const puddle = balcony || store || parcel ? undefined : prop(spill, water.y - 2, 'water')
-  const warning = balcony || store || parcel ? undefined : scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
+  const puddle = balcony || store || parcel || suds ? undefined : prop(spill, water.y - 2, 'water')
+  const warning = balcony || store || parcel || suds ? undefined : scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
 
   const fish = level.fish.map(({ x, y, id }) => {
     const hidden = id === 'low' || id === 'fish3' || id === 'under'
@@ -101,6 +105,7 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
   const camera = scene.cameras.main.setBounds(0, 0, level.worldBounds.width, viewport.height)
 
   return (run: RunState, x: number, y: number) => {
+    suds?.(run)
     parcel?.(run, x, y)
     christmas?.(run)
     store?.(run)

@@ -1,6 +1,5 @@
 import { bindArchive, replayHint } from './archive'
-import { parcel } from '../levels/parcel'
-import { levels } from '../levels'
+import { actTwo, levels } from '../levels'
 import type { AdventureLevel } from '../levels/lounge'
 import { career } from '../systems/career'
 import { clock } from '../systems/run'
@@ -20,7 +19,7 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
   const archive = bindArchive(panel, enter)
   function render() {
     const progress = career()
-    const stages = second ? [parcel] : levels
+    const stages = second ? actTwo : levels
     archive.render(progress, stages)
     toggle.textContent = second ? '第一幕 · 吃罐头' : '第二幕 · 猫猫出逃'
     list.classList.toggle('act-two', second)
@@ -34,15 +33,16 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
       ? `鱼干 ${progress.archive.balance} · 纪念品 ${progress.souvenirs.length}/6`
       : `鱼干 ${progress.archive.balance} · 仅本页有效`
     if (second) {
-      get('#career-rank').textContent = progress.archive.goldPaw ? '金爪 · 无痕' : '猫猫出逃记'
-      get('#career-totals').textContent = `通关 ${Number(!!records.parcel)}/1　星星 ${records.parcel?.bestStars ?? 0}/3`
+      get('#career-rank').textContent = progress.archive.bubblePaw ? '金爪 · 连踩五泡' : progress.archive.goldPaw ? '金爪 · 无痕' : '猫猫出逃记'
+      const scores = actTwo.flatMap(({ id }) => records[id]?.bestStars ?? [])
+      get('#career-totals').textContent = `通关 ${scores.length}/${actTwo.length}　星星 ${scores.reduce((a, b) => a + b, 0)}/${actTwo.length * 3}`
     }
     list.replaceChildren(...stages.map(({ id, chapter }, index) => {
       const row = template.content.querySelector('button')!.cloneNode(true) as HTMLButtonElement
       const best = records[id]
       row.disabled = !unlocked(id)
-      const action = row.disabled ? `先过第${second ? 5 : index}关` : best ? '重玩' : '出发'
-      row.querySelector('.case-number')!.textContent = String(second ? 6 : index + 1).padStart(2, '0')
+      const action = row.disabled ? `先过第${second ? index + 5 : index}关` : best ? '重玩' : '出发'
+      row.querySelector('.case-number')!.textContent = String(second ? index + 6 : index + 1).padStart(2, '0')
       row.querySelector('.case-name span')!.textContent = chapter.split(' · ')[1]!
       if (progress.archive.fish.includes(id) && !progress.archive.pranks.includes(id)) {
         const tag = document.createElement('em')
@@ -66,10 +66,11 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
       const heading = document.createElement('strong')
       heading.textContent = '第二幕 · 猫猫出逃记'
       const intro = document.createElement('p')
-      intro.textContent = '吃完罐头，在纸箱里睡了一觉。醒来时，连猫带箱都被寄到了快递站。'
+      intro.textContent = '连猫带箱寄到快递站，再搭车去洗衣店。'
       const secret = document.createElement('p')
       secret.textContent = (progress.archive.mint ? '✓ 猫薄荷仓已发现' : '秘密仓 · 留意箱底的叶子') +
-        (progress.archive.goldPaw ? '　✓ 金爪' : '　金爪 · 躲过所有扫描')
+        (progress.archive.goldPaw ? '　✓ 无痕' : '　金爪 · 躲过扫描') +
+        (progress.archive.bubblePaw ? '　✓ 连踩五泡' : '　金爪 · 连踩五泡')
       story.append(heading, intro, secret)
       list.append(story)
     }
