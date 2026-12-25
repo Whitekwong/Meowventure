@@ -3,7 +3,7 @@ import { actions, catBody, checkout, viewport, watch } from '../config/game.ts'
 export type Point = { x: number; y: number }
 type Size = { width: number; height: number }
 type Item = Point & { id: string }
-type Platform = Item & Size & { climb?: boolean; label: string; art?: string; slide?: { axis?: 'y'; range: number; speed: number } }
+type Platform = Item & Size & { climb?: boolean | 'right'; lift?: number; label: string; art?: string; slide?: { axis?: 'y'; range: number; speed: number } }
 
 // Platform positions are top-left, fish are centered and other points are feet.
 interface RoomLayout {
@@ -63,8 +63,16 @@ export interface ParcelLevel extends RoomLayout {
   secret: Item
 }
 
+export interface SudsLevel extends RoomLayout {
+  id: 'suds'
+  dock: Item
+  sink: Item & { width: number }
+  bottles: (Item & { scent: string })[]
+  washer: Item
+}
+
 // The original five stages remain the fixed challenge route.
-export type AdventureLevel = LevelDefinition | ParcelLevel
+export type AdventureLevel = LevelDefinition | ParcelLevel | SudsLevel
 export type PlayableLevel = AdventureLevel | ChristmasLevel
 
 export const lounge: RobotLevel = {
@@ -102,7 +110,7 @@ export const lounge: RobotLevel = {
 
 export function blockedAbove(point: Point, platforms: Platform[]) {
   const half = catBody.width / 2
-  return platforms.some(p => !p.slide && p.x < point.x + half && p.x + p.width > point.x - half &&
+  return platforms.some(p => !p.slide && !p.lift && p.x < point.x + half && p.x + p.width > point.x - half &&
     p.y < point.y && p.y + p.height > point.y - catBody.height)
 }
 
@@ -112,7 +120,8 @@ export function validateLevel(level: PlayableLevel) {
   const positive = (n: number) => Number.isFinite(n) && n > 0
   if (!id.trim() || !positive(width) || !positive(height)) throw new Error('Invalid level bounds or ID')
 
-  const props = level.id === 'parcel' ? [level.dock, ...level.scanners, level.lever, level.box, level.printer, level.secret] :
+  const props = level.id === 'suds' ? [level.dock, ...level.bottles, level.washer] :
+    level.id === 'parcel' ? [level.dock, ...level.scanners, level.lever, level.box, level.printer, level.secret] :
     level.id === 'christmas' ? level.bells :
     level.id === 'balcony' ? level.socks :
     level.id === 'garden' ? [...level.guards, level.yarn] :
@@ -127,6 +136,9 @@ export function validateLevel(level: PlayableLevel) {
     if (!(p.x >= 0 && p.x < width && p.y >= 0 && p.y < height)) throw new Error(`Item outside bounds: ${p.id}`)
   }
   for (const p of platforms) {
+    if (p.lift !== undefined && (level.id !== 'suds' || p.slide || !positive(p.lift) || p.lift >= p.y)) {
+      throw new Error('Invalid bubble lift')
+    }
     const vertical = p.slide?.axis === 'y'
     const start = vertical ? p.y : p.x
     const end = vertical ? height - p.height : width - p.width
@@ -137,7 +149,11 @@ export function validateLevel(level: PlayableLevel) {
     }
   }
   if (!positive(water.width) || water.x + water.width > width) throw new Error('Invalid hazard')
-  if (level.id === 'parcel') {
+  if (level.id === 'suds') {
+    if (level.bottles.length !== 3 || platforms.filter(p => p.lift).length < 5 ||
+      !(level.checkpoint.x < level.sink.x && level.washer.x < level.dock.x && level.dock.x < water.x &&
+        water.x + water.width < goal.x)) throw new Error('Invalid wash route')
+  } else if (level.id === 'parcel') {
     if (!(level.checkpoint.x < level.printer.x && level.printer.x < level.lever.x &&
       level.lever.x < level.box.x && level.box.x < level.secret.x && level.secret.x < level.dock.x &&
       level.dock.x < water.x && water.x + water.width < goal.x)) throw new Error('Invalid parcel route')
@@ -182,6 +198,7 @@ export function validateLevel(level: PlayableLevel) {
 
   const supportedPoints = [spawn, goal]
   if (checkpoint) supportedPoints.push(checkpoint)
+  if (level.id === 'suds') supportedPoints.push(level.dock, ...level.bottles, level.washer)
   if (level.id === 'parcel') supportedPoints.push(level.dock, level.lever, level.box, level.printer, level.secret)
   if (level.id === 'christmas') supportedPoints.push(...level.bells)
   if ('robot' in level) supportedPoints.push(level.prankItem)
@@ -190,7 +207,7 @@ export function validateLevel(level: PlayableLevel) {
     { x: level.register.x - actions.punchReach, y: level.register.y })
   for (const point of supportedPoints) {
     const half = catBody.width / 2
-    const supported = platforms.some(p => !p.slide && p.y === point.y && p.x <= point.x - half &&
+    const supported = platforms.some(p => !p.slide && !p.lift && p.y === point.y && p.x <= point.x - half &&
       p.x + p.width >= point.x + half)
     if (!supported || blockedAbove(point, platforms) || point.y < catBody.height) {
       throw new Error('Invalid spawn or unsupported item')

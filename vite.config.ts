@@ -1,3 +1,4 @@
+import { suds } from './src/levels/suds.ts'
 import { parcel } from './src/levels/parcel.ts'
 import { store } from './src/levels/store.ts'
 import { garden } from './src/levels/garden.ts'
@@ -12,5 +13,6 @@ validateLevel(balcony)
 validateLevel(garden)
 validateLevel(store)
 validateLevel(parcel)
+validateLevel(suds)
 
 export default defineConfig({ base: './' })

@@ -1,5 +1,6 @@
 import { actions, hints } from '../config/game'
 import { lounge } from '../levels/lounge'
+import { WashCycle } from './suds'
 import { Dispatch } from './dispatch'
 import { DogWatch } from './dogWatch'
 import { Prank } from './prank'
@@ -35,6 +36,8 @@ function loungeHint(x: number, y: number, run: RunState) {
 export function hintFor(run: RunState, x: number, y: number): string {
   const { level, elapsedMs, prank } = run
   switch (level.id) {
+    case 'suds':
+      return prank instanceof WashCycle ? prank.hint(x, y) : ''
     case 'parcel':
       return prank instanceof Dispatch ? prank.hint(x, y) : ''
     case 'christmas':

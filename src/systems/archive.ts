@@ -1,5 +1,6 @@
 import { cats } from '../config/cats'
 import { physicsFps } from '../config/game'
+import { WashCycle } from './suds'
 import { Dispatch } from './dispatch'
 import { adventures, levels } from '../levels'
 import type { AdventureLevel } from '../levels/lounge'
@@ -29,6 +30,7 @@ export type Archive = {
   pranks: LevelId[]
   mint: boolean
   goldPaw: boolean
+  bubblePaw: boolean
   unseen: boolean
   passing: boolean
   flatTicks: number
@@ -37,6 +39,7 @@ export type Archive = {
 }
 
 export const clues: Record<LevelId, string> = {
+  suds: '三瓶洗涤剂，一起洗会怎样？',
   parcel: '试试让退货箱倒着走',
   lounge: '扫地机器人好像缺个杯架',
   kitchen: '面粉里能留下谁的爪印？',
@@ -66,6 +69,7 @@ function validCard(card: CaseCard, total: number) {
 
 export function readArchive(saved?: Partial<Archive> | null): Archive {
   const archive: Archive = {
+    bubblePaw: saved?.bubblePaw === true,
     mint: saved?.mint === true, goldPaw: saved?.goldPaw === true,
     balance: count(saved?.balance ?? 0), cards: {}, fish: [], pranks: [], unseen: saved?.unseen === true, passing: saved?.passing === true,
     flatTicks: count(saved?.flatTicks ?? 0), cups: count(saved?.cups ?? 0), loss: count(saved?.loss ?? 0),
@@ -82,6 +86,7 @@ export function readArchive(saved?: Partial<Archive> | null): Archive {
 // Only add unsaved runs to the snapshot, never two copies of the same lifetime totals.
 export function combineArchive(base: Archive, delta: Archive): Archive {
   return {
+    bubblePaw: base.bubblePaw || delta.bubblePaw,
     mint: base.mint || delta.mint,
     goldPaw: base.goldPaw || delta.goldPaw,
     balance: Math.min(Number.MAX_SAFE_INTEGER, base.balance + delta.balance),
@@ -113,6 +118,7 @@ export function archiveRun(run: RunState, by: Identity): Archive {
     entry.mint = run.prank.secret
     entry.goldPaw = !run.prank.scanned
   }
+  if (run.prank instanceof WashCycle) entry.bubblePaw = run.prank.gold
   entry.unseen = run.prank instanceof DogWatch && !run.prank.spotted
   entry.passing = !collectedIds.size && !prankDone
   entry.flatTicks = run.flatTicks

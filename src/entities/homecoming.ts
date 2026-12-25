@@ -1,6 +1,7 @@
 import type { GameObjects, Scene } from 'phaser'
 import type { Cat } from '../config/cats'
 import { viewport } from '../config/game'
+import { washFrames } from './suds'
 import { collar } from '../systems/career'
 import { reduced } from '../systems/feedback'
 import type { RunState } from '../systems/run'
@@ -11,6 +12,7 @@ const stories = {
   balcony: ['收衣服，顺便收一只猫。', '这只袜子刚好够睡。'],
   garden: ['嘘……没跟过来吧？', '门口有位摇尾巴的客人！'],
   store: ['原来罐头一直在猫碗旁边，被纸箱挡住啦！', '原来罐头就在猫碗旁，纸箱后还有一摞！'],
+  suds: ['顺着泡泡，飘到宠物医院门口！', '整条街都闻到了猫猫的配方！'],
   parcel: ['搭上顺风车啦！下一站，泡泡洗衣店。', '退回了 327 件包裹，漏掉了一只猫！'],
 } as const
 
@@ -30,7 +32,7 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
   const perfect = run.stars === 3
   const fresh = rewards.unlocked.length > 0
   const gold = rewards.unlocked.includes(collar)
-  const duration = id === 'parcel' ? (rewards.replay ? 2600 : 4000) :
+  const duration = id === 'parcel' || id === 'suds' ? (rewards.replay ? 2600 : 4000) :
     gold ? 4400 : fresh ? 3600 : rewards.replay ? 1600 : 2400
   const count = run.collectedIds.size
   const caption = ending.querySelector<HTMLElement>('#epilogue')!
@@ -48,7 +50,9 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
   }
   const art = (x: number, y: number, key: string, frame: string) => add(scene.add.image(x, y, key, frame))
   const ink = 0x60362b
-  if (id !== 'parcel') {
+  if (id === 'suds') {
+    add(scene.add.image(0, 0, 'suds'))
+  } else if (id !== 'parcel') {
     add(scene.add.image(0, 0, 'lounge').setDisplaySize(viewport.width, viewport.height))
     add(scene.add.rectangle(0, 0, viewport.width, viewport.height, 0x572442, .12))
     add(scene.add.ellipse(0, 154, 1100, 142, 0x683429, .24))
@@ -96,6 +100,27 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
         const p = (t * 1.3 + i * .37) % 1
         bubble.setPosition(733 - 1500 * p, 51 - i % 4 * 65 - 75 * p + Math.sin(i + 12 * t) * 19)
           .setAlpha(.86 * ease(ramp(t, .36, .2)))
+      })
+    })
+  }
+
+  function floatAway() {
+    const sheet = scene.textures.get('wash')
+    for (const [name, rect] of Object.entries(washFrames)) if (!sheet.has(name)) sheet.add(name, 0, ...rect)
+    art(-386, 91, 'wash', 'washer')
+    const lift = art(0, 0, 'wash', 'bubble').setScale(1.34)
+    const bubbles = Array.from({ length: perfect ? 32 : 9 }, (_, i) =>
+      art(0, 0, 'wash', 'bubble').setScale(.17 + i % 5 * .07))
+    beats.push(t => {
+      const p = ease(ramp(t, 0, .8))
+      hero.x = -384 + 486 * p
+      hero.y = 218 - 232 * p + 10 * Math.sin(13 * t)
+      hero.angle = 5 * Math.sin(12 * t)
+      lift.setPosition(hero.x, hero.y + 111)
+      shadow.setY(251).setScale(1 - .6 * p)
+      bubbles.forEach((bubble, i) => {
+        const progress = (t + i * .31) % 1
+        bubble.setPosition(-548 + i * 303 % 1096 + 37 * Math.sin(8 * t + i), 405 - 785 * progress)
       })
     })
   }
@@ -273,7 +298,7 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
 
   const storiesByLevel = {
     lounge: rideRobot, kitchen: leavePawprints, balcony: catchInHammock,
-    garden: hideInBox, store: revealDinner, parcel: catchARide,
+    garden: hideInBox, store: revealDinner, parcel: catchARide, suds: floatAway,
   }
   storiesByLevel[id]()
   if (id !== 'parcel') stage.add(hero)

@@ -1,5 +1,6 @@
 import { unlockChristmasPhoto } from '../systems/photoSettings'
 import { bindCamera } from './camera'
+import { WashCycle } from '../systems/suds'
 import { Dispatch, scanHits } from '../systems/dispatch'
 import { freight } from '../levels/parcel'
 import { Bells } from '../systems/bells'
@@ -43,7 +44,7 @@ export class Room extends Scene {
     const cup = race?.mode === 'all'
     const rival = race?.target
     const challenge = race?.target?.scores[race.done.length]
-    const next = race && !cup ? null : ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: race ? null : 'parcel', parcel: null, christmas: null } as const)[level.id]
+    const next = race && !cup ? null : ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: race ? null : 'parcel', parcel: 'suds', suds: null, christmas: null } as const)[level.id]
     const room = document.querySelector<HTMLElement>('#room')!
     const find = (selector: string) => room.querySelector<HTMLElement>(selector)!
     const landing = find('#landing')
@@ -58,7 +59,7 @@ export class Room extends Scene {
     const ending = find('#ending')
     room.setAttribute('aria-label', level.chapter)
     room.classList.toggle('tutorial', level.id === 'lounge' || level.id === 'christmas')
-    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', parcel: '快递站位置', store: '便利店位置', christmas: '雪地位置' }[level.id])
+    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', parcel: '快递站位置', suds: '洗衣店位置', store: '便利店位置', christmas: '雪地位置' }[level.id])
     const target = find('#target')
     target.hidden = !race
     if (race) {
@@ -66,7 +67,7 @@ export class Room extends Scene {
       setText(target, prefix + (challenge ? '好友 ' + scoreText(challenge) : '发起挑战'))
     }
     const share = find('#challenge')
-    share.hidden = level.id === 'parcel' || level.id === 'christmas' || cup && !!next
+    share.hidden = level.id === 'suds' || level.id === 'parcel' || level.id === 'christmas' || cup && !!next
     setText(share, rival ? '回敬好友' : '好友挑战')
     const again = find('#again')
     again.hidden = cup && !!next
@@ -75,10 +76,10 @@ export class Room extends Scene {
     board.hidden = !cup
     result.classList.toggle('cup', cup)
     const socks = find('#socks')
-    socks.hidden = level.id !== 'balcony' && level.id !== 'christmas'
+    socks.hidden = level.id !== 'suds' && level.id !== 'balcony' && level.id !== 'christmas'
     setText(find('.chapter'), level.chapter)
     find('#next').hidden = !next
-    if (next) setText(find('#next'), '下一关 · ' + { kitchen: '厨房', balcony: '阳台', garden: '花园', store: '便利店', parcel: '快递大逃亡' }[next])
+    if (next) setText(find('#next'), '下一关 · ' + { kitchen: '厨房', balcony: '阳台', garden: '花园', store: '便利店', parcel: '快递大逃亡', suds: '泡泡洗衣店' }[next])
     find('#again').classList.toggle('primary', !next)
     const world = this.physics.world
     const { width, height } = level.worldBounds
@@ -95,7 +96,7 @@ export class Room extends Scene {
 
     for (const p of level.platforms) {
       let platform: Physics.Arcade.Body | Physics.Arcade.StaticBody
-      if (p.slide) {
+      if (p.slide || p.lift) {
         // Arcade transfers the moving body's displacement to a standing rider.
         platform = this.physics.add.body(p.x, p.y, p.width, p.height)
         platform.setAllowGravity(false).setImmovable(true).setFrictionX(1)
@@ -145,6 +146,7 @@ export class Room extends Scene {
       if (timer.dateTime !== duration) timer.dateTime = duration
       setText(timer, clock(spent + run.elapsedMs))
       setText(count, `${run.collectedIds.size}/${level.fish.length}`)
+      if (run.prank instanceof WashCycle) setText(socks, `洗涤剂 ${run.prank.tipped.size}/3`)
       if (run.prank instanceof Bells) setText(socks, `铃铛 ${run.prank.rung.size}/3`)
       if (run.prank instanceof Laundry) setText(socks, `袜子 ${run.prank.count}/3`)
       const message = hintFor(run, x, body.bottom)
@@ -160,7 +162,7 @@ export class Room extends Scene {
     }
     const respawn = (mistake = false) => {
       stayHidden = false
-      if (run.prank instanceof Dispatch) run.prank.detach()
+      if (run.prank instanceof Dispatch || run.prank instanceof WashCycle) run.prank.detach()
       reset()
       surface = undefined
       landing.textContent = ''
@@ -176,10 +178,11 @@ export class Room extends Scene {
       run = new RunState(level)
       checkpoint()
       for (const p of level.platforms) {
-        if (p.slide) {
+        if (p.lift || p.slide) {
           const platform = slides.get(p.id)!
           platform.reset(p.x, p.y)
-          platform.velocity[p.slide.axis ?? 'x'] = p.slide.speed
+          platform.enable = true
+          if (p.slide) platform.velocity[p.slide.axis ?? 'x'] = p.slide.speed
         }
       }
       toolbar.inert = false
@@ -188,7 +191,7 @@ export class Room extends Scene {
       if (gate) gate.active = true
       world.resume()
       setMusicDucked(false)
-      setMusic(level.id === 'parcel' ? 'garden' : level.id === 'christmas' ? 'ending' : level.id)
+      setMusic(level.id === 'suds' ? 'balcony' : level.id === 'parcel' ? 'garden' : level.id === 'christmas' ? 'ending' : level.id)
       if (document.documentElement.dataset.view !== 'portrait') resumeMusic()
       respawn()
     }
@@ -264,7 +267,7 @@ export class Room extends Scene {
         setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
         setText(find('#best'), '圣诞彩蛋 · 不计入冒险成绩')
       } else if (record) {
-        if (level.id !== 'parcel') finishedTicket = ticket(level.id, by, [score])
+        if (level.id !== 'parcel' && level.id !== 'suds') finishedTicket = ticket(level.id, by, [score])
         const { balance, unlocked } = run.rewards!
         const prize = unlocked.length ? '　解锁 ' + unlocked.join('、') : ''
         setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}　余额 ${balance}${prize}`)
@@ -306,8 +309,10 @@ export class Room extends Scene {
       if (checkpoint && surface && feet.y === checkpoint.y && Math.abs(feet.x - checkpoint.x) <= 170) {
         run.checkpoint = checkpoint
       }
+      if ('dock' in level && surface && feet.y === level.dock.y && Math.abs(feet.x - level.dock.x) <= 170) {
+        run.checkpoint = level.dock
+      }
       if (level.id === 'parcel' && dispatch && surface) {
-        if (feet.y === level.dock.y && Math.abs(feet.x - level.dock.x) <= 170) run.checkpoint = level.dock
         if (!dispatch.secret && feet.y === level.secret.y && Math.abs(feet.x - level.secret.x) <= freight.secretRadius) {
           dispatch.secret = true
           play('success')
@@ -329,7 +334,29 @@ export class Room extends Scene {
       if (world.isPaused || run.finished) return
       const ms = seconds * 1000
       run.elapsedMs += ms
+      const wash = run.prank instanceof WashCycle ? run.prank : undefined
+      if (surface && wash) {
+        const earned = wash.gold
+        wash.land(surface)
+        if (!earned && wash.gold) play('success')
+      }
       for (const p of level.platforms) {
+        if (p.lift && wash) {
+          const platform = slides.get(p.id)!
+          const bubble = wash.bubbles.get(p.id)!
+          const riding = surface === p
+          const vy = bubble.step(ms, riding)
+          if (platform.enable && bubble.popped) {
+            platform.enable = false
+            if (riding) surface = undefined
+            if (Math.abs(body.center.x - p.x) < 640) play('splash')
+          } else if (!platform.enable && !bubble.popped) {
+            platform.reset(p.x, p.y)
+            platform.enable = true
+          }
+          platform.setVelocityY(vy)
+          if (riding) body.setVelocityY(vy)
+        }
         if (!p.slide) continue
         const platform = slides.get(p.id)!
         const axis = p.slide.axis ?? 'x'
@@ -348,9 +375,10 @@ export class Room extends Scene {
       cat.setFlat(stayHidden || input.active('flatten') || (cat.flat && blockedAbove(feet, level.platforms)))
       if (cat.flat) run.flatTicks++
       const dispatch = run.prank instanceof Dispatch ? run.prank : undefined
-      const grip = dispatch?.grasp(feet, !!surface, cat.flat, Number(input.active('right')) - Number(input.active('left')))
+      const climber = dispatch ?? wash
+      const grip = climber?.grasp(feet, !!surface, cat.flat, Number(input.active('right')) - Number(input.active('left')))
       const { speed, jump, punch } = input.step(!!surface || !!grip, ms, cat.flat)
-      const motion = dispatch?.move(feet, speed, jump, ms)
+      const motion = wash ? wash.move(feet, speed, jump, ms, cat.flat) : dispatch?.move(feet, speed, jump, ms)
       cat.turn(motion && grip && jump ? motion.vx : speed)
       body.setVelocityX(motion?.vx ?? speed)
       if (motion?.vy !== undefined) body.setVelocityY(motion.vy)

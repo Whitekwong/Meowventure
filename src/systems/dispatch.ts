@@ -7,16 +7,56 @@ export function scanHits(level: ParcelLevel, feet: Point, flat: boolean) {
   return level.scanners.some(s => Math.abs(feet.x - s.x) <= freight.scanRadius && top < s.y - freight.clearance)
 }
 
-export class Dispatch {
+export class Climber {
+  protected grip = 0
+  private kick = 0
+  private kickMs = 0
+
+  constructor(private readonly platforms: ParcelLevel['platforms']) {}
+
+  detach() {
+    this.grip = this.kickMs = 0
+  }
+
+  // Arcade resolves the side collision first. Only an airborne cat can latch on.
+  grasp(feet: Point, grounded: boolean, flat: boolean, direction: number) {
+    if (grounded || flat || this.kickMs > 0) return this.grip = 0
+    for (const p of this.platforms) {
+      if (!p.climb || feet.y <= p.y || feet.y - catBody.height >= p.y + p.height) continue
+      const half = catBody.width / 2
+      const side = Math.abs(feet.x + half - p.x) < 1 ? 1 :
+        Math.abs(feet.x - half - p.x - p.width) < 1 ? -1 : 0
+      if (p.climb === 'right' && side !== -1) continue
+      if (side && (direction === side || (!direction && this.grip === side))) return this.grip = side
+    }
+    return this.grip = 0
+  }
+
+  protected climb(speed: number, jump: boolean, ms: number) {
+    if (this.grip && jump) {
+      this.kick = -this.grip * freight.kickSpeed
+      this.kickMs = freight.kickMs
+      this.grip = 0
+    }
+    if (this.kickMs > 0) {
+      this.kickMs -= ms
+      return { vx: this.kick }
+    }
+    if (this.grip) return { vx: speed, vy: speed ? -freight.climbSpeed : freight.slipSpeed }
+    return undefined
+  }
+}
+
+export class Dispatch extends Climber {
   phase: 'ready' | 'reversed' | 'rolling' | 'caught' = 'ready'
   rolledMs = 0
   scanned = false
   secret = false
-  private grip = 0
-  private kick = 0
-  private kickMs = 0
+  constructor(readonly level: ParcelLevel) { super(level.platforms) }
 
-  constructor(readonly level: ParcelLevel) {}
+  move(feet: Point, speed: number, jump: boolean, ms: number) {
+    return this.climb(speed, jump, ms) ?? { vx: speed + this.belt(feet.x, feet.y) }
+  }
 
   belt(x: number, y: number) {
     if (y !== this.level.spawn.y) return 0
@@ -39,37 +79,6 @@ export class Dispatch {
     if (this.phase !== 'rolling') return
     this.rolledMs = Math.min(freight.rollMs, this.rolledMs + ms)
     if (this.rolledMs >= freight.rollMs) this.phase = 'caught'
-  }
-
-  detach() {
-    this.grip = this.kickMs = 0
-  }
-
-  // Arcade resolves the side collision first. Only an airborne cat can latch on.
-  grasp(feet: Point, grounded: boolean, flat: boolean, direction: number) {
-    if (grounded || flat || this.kickMs > 0) return this.grip = 0
-    for (const p of this.level.platforms) {
-      if (!p.climb || feet.y <= p.y || feet.y - catBody.height >= p.y + p.height) continue
-      const half = catBody.width / 2
-      const side = Math.abs(feet.x + half - p.x) < 1 ? 1 :
-        Math.abs(feet.x - half - p.x - p.width) < 1 ? -1 : 0
-      if (side && (direction === side || (!direction && this.grip === side))) return this.grip = side
-    }
-    return this.grip = 0
-  }
-
-  move(feet: Point, speed: number, jump: boolean, ms: number) {
-    if (this.grip && jump) {
-      this.kick = -this.grip * freight.kickSpeed
-      this.kickMs = freight.kickMs
-      this.grip = 0
-    }
-    if (this.kickMs > 0) {
-      this.kickMs -= ms
-      return { vx: this.kick }
-    }
-    if (this.grip) return { vx: speed, vy: speed ? -freight.climbSpeed : freight.slipSpeed }
-    return { vx: speed + this.belt(feet.x, feet.y) }
   }
 
   hint(x: number, y: number) {
