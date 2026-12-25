@@ -3,9 +3,10 @@ import { PNG } from 'pngjs'
 import jsQR from 'jsqr'
 import { readFileSync } from 'node:fs'
 import { expect, test as base, type Page } from '@playwright/test'
-import { cupMotion, watch } from '../../src/config/game'
+import { cupMotion, physicsFps, watch } from '../../src/config/game'
 import { balcony } from '../../src/levels/balcony'
 import { kitchen } from '../../src/levels/kitchen'
+import { parcel } from '../../src/levels/parcel'
 import { waterPhase } from '../../src/systems/water'
 
 const test = base.extend({
@@ -2474,10 +2475,21 @@ for (const full of [false, true]) {
     await input.crawl()
     await reach(page, 7105)
     await input.stand()
-    await jumpAt(7110, '装货台')
-    await stop(7350)
-    await waitForTime(page, ms => (62 + 86 * ms / 1000) % 248 < 70)
-    await input.holdRight()
+    await reach(page, 7110)
+    await input.jump(true)
+    // Leave room for touch release latency before the dock ends at x=7400.
+    await stop(7295)
+    await landOn(page, '装货台')
+    // Room reverses the lift only after a whole physics step crosses each endpoint.
+    const { range, speed } = parcel.platforms.find(p => p.id === 'lift')!.slide!
+    const quarterSteps = Math.ceil(range * physicsFps / Math.abs(speed))
+    await waitForTime(page, ms => {
+      // Start late in the descent so the lift rises toward the transfer box after landing.
+      const step = Math.round(ms * physicsFps / 1000) % (4 * quarterSteps)
+      return step >= quarterSteps / 2 && step < quarterSteps
+    })
+    // jump(true) presses both touch points together, avoiding a run off the dock.
+    if (!hasTouch) await input.holdRight()
     await input.jump(true)
     await landOn(page, '吊箱')
     await jumpAt(7670, '转运箱')
