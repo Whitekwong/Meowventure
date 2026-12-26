@@ -1,3 +1,4 @@
+import { roof } from './src/levels/roof.ts'
 import { clinic } from './src/levels/clinic.ts'
 import { market } from './src/levels/market.ts'
 import { suds } from './src/levels/suds.ts'
@@ -18,5 +19,6 @@ validateLevel(parcel)
 validateLevel(suds)
 validateLevel(clinic)
 validateLevel(market)
+validateLevel(roof)
 
 export default defineConfig({ base: './' })
