@@ -84,7 +84,7 @@ export function bindArchive(panel: HTMLElement, enter: (id: LevelId) => void) {
         row.onclick = () => inspect(level, card, row, unlocked(id))
       } else {
         row.disabled = !unlocked(id)
-        const action = row.disabled ? `先过第${id === 'parcel' ? 5 : index}关` : archive.pranks.includes(id) ? '去补录' : '去破案'
+        const action = row.disabled ? `先过第${id === 'parcel' ? 5 : id === 'suds' ? 6 : index}关` : archive.pranks.includes(id) ? '去补录' : '去破案'
         row.append(label('i', '?'), name, label('strong', action))
         row.onclick = () => enter(id)
       }

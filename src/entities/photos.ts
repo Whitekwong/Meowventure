@@ -7,6 +7,7 @@ import { frames as balcony } from './balcony'
 import { frames as garden } from './garden'
 import { frames as store } from './store'
 import { frames as christmas } from './christmas'
+import { washFrames } from './suds'
 import { dispatchFrames } from './homecoming'
 
 export const photos = {
@@ -16,6 +17,7 @@ export const photos = {
   balcony: '阳台晒太阳',
   garden: '纸箱里的秘密',
   store: '深夜收银员',
+  suds: '泡泡上的猫',
   parcel: '搭车去兜风',
   christmas: '平安夜响叮当',
   ending: '今晚吃罐头',
@@ -87,6 +89,15 @@ export function drawPhoto(textures: Textures.TextureManager, id: Photo, cat: Cat
       pose(460, 495, 3.5)
       prop('goods', store.register, 782, 222, 1.82)
       prop('props', lounge.dinner, 628, 374, 1.25)
+      break
+    case 'suds':
+      prop('wash', washFrames.washer, 88, 299)
+      prop('wash', washFrames.basket, 844, 464)
+      prop('wash', washFrames.bubble, 460, 341, 1.74)
+      pose(633, 382, 3.2)
+      for (const [x, y, size] of [[124, 173, .45], [300, 230, .3], [831, 159, .7], [1019, 262, .39]] as const) {
+        prop('wash', washFrames.bubble, x, y, size)
+      }
       break
     case 'parcel':
       shadow(640, 607, 435)

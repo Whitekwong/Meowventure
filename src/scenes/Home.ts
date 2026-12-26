@@ -24,6 +24,8 @@ export class Home extends Scene {
     this.load.image('home', 'backgrounds/home.webp')
     this.load.image('lounge', 'backgrounds/lounge.webp')
     this.load.image('kitchen', 'backgrounds/kitchen.webp')
+    this.load.svg('suds', 'backgrounds/suds.svg')
+    this.load.svg('wash', 'props/suds.svg')
     this.load.svg('parcel', 'backgrounds/parcel.svg')
     this.load.svg('freight', 'props/parcel.svg')
     this.load.svg('dispatch', 'props/dispatch.svg')
@@ -110,6 +112,7 @@ export class Home extends Scene {
     const balcony = home.querySelector<HTMLButtonElement>('#balcony')!
     const garden = document.querySelector<HTMLButtonElement>('#garden')!
     const store = home.querySelector<HTMLButtonElement>('#store')!
+    const suds = home.querySelector<HTMLButtonElement>('#suds')!
     const parcel = home.querySelector<HTMLButtonElement>('#parcel')!
     const params = new URLSearchParams(location.search)
     const preview = params.get('level')
@@ -147,17 +150,19 @@ export class Home extends Scene {
       }
     }
     const progress = career()
+    suds.hidden = !progress.unlocked('suds') && preview !== '7'
     parcel.hidden = !progress.unlocked('parcel') && preview !== '6'
     store.hidden = !progress.unlocked('store') && preview !== '5'
     garden.hidden = !progress.unlocked('garden') && preview !== '4'
     balcony.hidden = !progress.unlocked('balcony') && preview !== '3'
-    const featured = preview === '6' || (!preview && !parcel.hidden) ? parcel : preview === '3' ? balcony : preview === '4' ? garden :
+    const featured = preview === '7' || (!preview && !suds.hidden) ? suds :
+      preview === '6' || (!preview && !parcel.hidden) ? parcel : preview === '3' ? balcony : preview === '4' ? garden :
       !store.hidden ? store : !garden.hidden ? garden : balcony
-    for (const button of [balcony, garden, store, parcel]) button.classList.toggle('primary', button === featured)
+    for (const button of [balcony, garden, store, parcel, suds]) button.classList.toggle('primary', button === featured)
     kitchen.hidden = !progress.unlocked('kitchen')
-    const enter = (id: Exclude<Mode, 'all'> | 'christmas' | 'parcel', race?: Race) => {
+    const enter = (id: Exclude<Mode, 'all'> | 'christmas' | 'parcel' | 'suds', race?: Race) => {
       name.blur()
-      setMusic(id === 'parcel' ? 'garden' : id === 'christmas' ? 'ending' : id)
+      setMusic(id === 'suds' ? 'balcony' : id === 'parcel' ? 'garden' : id === 'christmas' ? 'ending' : id)
       unlockSound()
       play('start')
       const cat = cats.find(c => c.id === race?.by.cat) ?? profile.selected
@@ -190,6 +195,7 @@ export class Home extends Scene {
     }
     start.onclick = () => enter('lounge')
     kitchen.onclick = () => enter('kitchen')
+    suds.onclick = () => enter('suds')
     parcel.onclick = () => enter('parcel')
     store.onclick = () => enter('store')
     garden.onclick = () => enter('garden')
@@ -200,7 +206,7 @@ export class Home extends Scene {
       closeCenter()
       home.hidden = true
       accept.onclick = decline.onclick = null
-      stocking.onclick = start.onclick = kitchen.onclick = balcony.onclick = garden.onclick = store.onclick = parcel.onclick = null
+      stocking.onclick = start.onclick = kitchen.onclick = balcony.onclick = garden.onclick = store.onclick = parcel.onclick = suds.onclick = null
       choices.replaceChildren()
       name.removeEventListener('compositionend', rename)
       name.oninput = name.onkeydown = name.onblur = null
