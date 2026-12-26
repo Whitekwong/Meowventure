@@ -39,6 +39,7 @@ export function hintFor(run: RunState, x: number, y: number): string {
   switch (level.id) {
     case 'clinic':
       return prank instanceof Clinic && prank.hintMs > 0 ? '爪印叼起 · 再按抛出' : ''
+    case 'roof':
     case 'market':
       return ''
     case 'suds':

@@ -3,7 +3,7 @@ import type { Cat } from '../config/cats'
 import { viewport } from '../config/game'
 import { washFrames } from './suds'
 import { collar } from '../systems/career'
-import { reduced } from '../systems/feedback'
+import { play, reduced } from '../systems/feedback'
 import type { RunState } from '../systems/run'
 
 const stories = {
@@ -13,6 +13,7 @@ const stories = {
   garden: ['嘘……没跟过来吧？', '门口有位摇尾巴的客人！'],
   store: ['原来罐头一直在猫碗旁边，被纸箱挡住啦！', '原来罐头就在猫碗旁，纸箱后还有一摞！'],
   clinic: ['溜出医院，闻到烤鱼香啦！', '铃响了，三位病号集体出院！'],
+  roof: ['你回来了！快让我抱抱。', '抓错猫啦！快让我抱抱。'],
   market: ['夜市打烊了，去屋顶看星星。', '一条烤鱼，换来整条街的追兵！'],
   suds: ['顺着泡泡，飘到宠物医院门口！', '整条街都闻到了猫猫的配方！'],
   parcel: ['搭上顺风车啦！下一站，泡泡洗衣店。', '退回了 327 件包裹，漏掉了一只猫！'],
@@ -30,11 +31,11 @@ const ease = (p: number) => 1 - (1 - p) ** 3
 export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLElement, done: () => void) {
   const rewards = run.rewards!
   const { id } = rewards
-  const finale = id === 'store'
+  const finale = id === 'store' || id === 'roof'
   const perfect = run.stars === 3
   const fresh = rewards.unlocked.length > 0
   const gold = rewards.unlocked.includes(collar)
-  const duration = id === 'parcel' || id === 'suds' || id === 'clinic' || id === 'market' ? (rewards.replay ? 2600 : 4000) :
+  const duration = id === 'roof' ? 6600 : id === 'parcel' || id === 'suds' || id === 'clinic' || id === 'market' ? (rewards.replay ? 2600 : 4000) :
     gold ? 4400 : fresh ? 3600 : rewards.replay ? 1600 : 2400
   const count = run.collectedIds.size
   const caption = ending.querySelector<HTMLElement>('#epilogue')!
@@ -311,7 +312,67 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
     })
   }
 
+  let box: HTMLButtonElement | undefined
+  function welcomeBack() {
+    const bill = rewards.bill!
+    const owner = add(scene.add.image(182, -28, 'hug').setScale(.9))
+    const visitors = add(scene.add.image(-303, -66, 'guests').setScale(.84))
+    const lines = [
+      '第二幕赔偿单  ·  ' + bill.stages + '/5 关',
+      '损失 ¥' + bill.loss + '   受害商户 ' + bill.shops + ' 家',
+      '鱼干 ' + bill.fish + ' 条   失误 ' + bill.falls + ' 次',
+      '通缉等级  ·  ' + bill.rank,
+    ]
+    ending.setAttribute('aria-description', lines.join('，'))
+    const receipt = add(scene.add.text(-304, 107, lines, { font: 'bold 26px sans-serif', color: '#653a36', align: 'center', backgroundColor: '#fff2d0',
+      lineSpacing: 6, padding: { x: 24, y: 12 } }).setOrigin(.5).setAngle(-3))
+    box = document.createElement('button')
+    box.id = 'new-box'
+    box.textContent = '钻进新纸箱'
+    box.hidden = true
+    ending.append(box)
+    let packed = false
+    const parcel = add(scene.add.graphics().setPosition(453, 164))
+    parcel.fillStyle(0xd98949).lineStyle(6, ink).fillRoundedRect(-97, -112, 194, 118, 6).strokeRoundedRect(-97, -112, 194, 118, 6)
+    parcel.fillStyle(0xffcd85)
+    for (const x of [-96, 0]) parcel.fillRect(x, -112, 96, 38).strokeRect(x, -112, 96, 38)
+    parcel.fillStyle(ink).fillCircle(0, -32, 13)
+    for (const x of [-18, 0, 18]) parcel.fillCircle(x, x ? -48 : -55, 6)
+    const label = box
+    label.onclick = event => {
+      event.stopPropagation()
+      packed = true
+      hero.setPosition(449, 93).setScale(1.54)
+      stage.bringToTop(parcel)
+      shadow.setX(449)
+      caption.textContent = '第二幕 · 完　　收件人？还是我。'
+      label.hidden = true
+      ending.querySelector<HTMLButtonElement>('#score')!.focus()
+      play('punch')
+    }
+    let rang = false
+    beats.push(t => {
+      const jump = ease(ramp(t, .03, .31))
+      if (!packed) hero.setPosition(-380 + 577 * jump, 155 - 52 * jump - 98 * Math.sin(Math.PI * jump)).setScale(1.95)
+      owner.setAngle(-6 * Math.sin(Math.PI * ramp(t, .18, .19)))
+      const door = ease(ramp(t, .4, .17))
+      visitors.setAlpha(door).setX(-530 + 227 * door)
+      receipt.setAlpha(ramp(t, .56, .12))
+      parcel.setAlpha(ramp(t, .8, .15))
+      if (t >= .4 && !rang) {
+        rang = true
+        if (!reduced) play('bell')
+        caption.textContent = '叮咚！楼下五位说，想跟你对个账。'
+      }
+      if (t >= .94 && !packed && label.hidden) {
+        caption.textContent = '第二幕 · 完　　咦，门口还有个新纸箱……'
+        label.hidden = false
+      }
+    })
+  }
+
   const storiesByLevel = {
+    roof: welcomeBack,
     lounge: rideRobot, kitchen: leavePawprints, balcony: catchInHammock,
     garden: hideInBox, store: revealDinner, parcel: catchARide, suds: floatAway, clinic: sneakAway, market: sneakAway,
   }
@@ -319,7 +380,7 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
   if (id !== 'parcel') stage.add(hero)
   if (id === 'balcony' || id === 'garden') stage.moveTo(hero, stage.getIndex(shadow) + 1)
   if (gold) putOnCollar()
-  bankFish()
+  if (id !== 'roof') bankFish()
   if (fresh) showPrize()
 
   function render(t: number) {
@@ -334,6 +395,8 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
     onComplete: () => { if (!finale) done() },
   })
   return () => {
+    ending.removeAttribute('aria-description')
+    box?.remove()
     clock?.stop()
     stage.destroy()
   }

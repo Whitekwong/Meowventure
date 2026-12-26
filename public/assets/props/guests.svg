@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="400" viewBox="0 0 540 400">
+<defs>
+<g id="person" stroke="#563243" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 167V119Q15 72 65 75Q111 77 118 123V167Z"/>
+<circle cx="65" cy="59" r="49" fill="#ffd2a2"/>
+<path d="M46 57v7m38-7v7M55 84l20-1"/>
+<path fill="#fff6d5" d="M55 109l61-6 5 60-61 6z"/>
+<path stroke="#cc6e55" stroke-width="4" d="M69 122l33-3m-32 14 25-2"/>
+<circle cx="103" cy="146" r="9" stroke="#ed5c4d" stroke-width="4" fill="none"/>
+<circle cx="53" cy="144" r="13" fill="#ffd2a2"/>
+</g>
+</defs>
+<g stroke="#563243" stroke-width="7" stroke-linejoin="round">
+<rect x="8" y="5" width="524" height="390" rx="30" fill="#b66b50"/>
+<rect x="29" y="24" width="482" height="371" rx="20" fill="#584372"/>
+<use href="#person" x="52" y="60" fill="#ffb93f"/><path fill="#ffb93f" d="M63 103q50-100 112 0l-15 14H61z"/>
+<use href="#person" x="202" y="60" fill="#8acfeb"/><path fill="#95e1ef" d="M215 97q6-62 101-33l-2 42z"/><circle cx="242" cy="52" r="13" fill="#fff"/>
+<use href="#person" x="351" y="60" fill="#ffa2a5"/><path fill="white" d="M368 94l-10-37h112l-5 37z"/><path stroke="#f76362" d="M415 64v23m-12-11h24"/>
+<use href="#person" x="117" y="210" fill="#f96d55"/><path fill="#fff6cd" d="M122 251l11-21 95 3 9 21z"/>
+<use href="#person" x="291" y="210" fill="#57999c"/><path fill="#48879b" d="M306 252q-36-62 96-44l14 43z"/><path stroke="#ffcf68" d="M350 225h16"/>
+</g></svg>

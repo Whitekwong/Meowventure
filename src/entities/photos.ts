@@ -19,6 +19,7 @@ export const photos = {
   garden: '纸箱里的秘密',
   store: '深夜收银员',
   clinic: '今天不用打针',
+  roof: '窗边等你',
   market: '灯火里的烤鱼',
   suds: '泡泡上的猫',
   parcel: '搭车去兜风',
@@ -98,6 +99,11 @@ export function drawPhoto(textures: Textures.TextureManager, id: Photo, cat: Cat
       prop('street', streetFrames.cage, 139, 342, 1.62)
       pose(569, 601, 3.4)
       prop('street', streetFrames.toy, 690, 502, 1.4)
+      break
+    case 'roof':
+      ctx.drawImage(image('hug'), 290, 103, 525, 560)
+      pose(660, 584, 3)
+      prop('props', lounge.dinner, 836, 516, 1.5)
       break
     case 'market':
       prop('street', streetFrames.cart, 740, 188, 1.8)

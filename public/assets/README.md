@@ -6,6 +6,7 @@
 
 | 文件 | 来源与授权 | 处理 |
 | --- | --- | --- |
+| backgrounds/roof.svg、props/hug.svg、props/guests.svg、src/entities/roof.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 雨夜天际线、青瓦、水塔、无人机、主人和五位访客。复用猫咪图集、阳台与结局配乐及原有音效 |
 | backgrounds/clinic.svg、backgrounds/market.svg、props/street.svg、src/entities/street.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 医院、兔护士、钥匙、玩具、夜市、灯笼、烤鱼和奶茶车。复用花园小狗、猫咪与原有音效，配乐分别沿用厨房与便利店曲目 |
 | backgrounds/suds.svg、props/suds.svg、src/entities/suds.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 洗衣店、泡泡、洗衣机、衣篮、风扇与洗涤剂，结算和写真复用同一套图集，配乐沿用阳台曲目 |
 | backgrounds/home.webp、backgrounds/lounge.webp | Codex 使用 OpenAI 图像生成工具，按本项目美术规范为 Meowventure 原创生成，按适用的 OpenAI 服务条款使用 | 分别绘制首页与无角色的客厅，转为 WebP，保留 16∶9 构图 |
