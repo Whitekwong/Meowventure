@@ -12,6 +12,8 @@ const stories = {
   balcony: ['收衣服，顺便收一只猫。', '这只袜子刚好够睡。'],
   garden: ['嘘……没跟过来吧？', '门口有位摇尾巴的客人！'],
   store: ['原来罐头一直在猫碗旁边，被纸箱挡住啦！', '原来罐头就在猫碗旁，纸箱后还有一摞！'],
+  clinic: ['溜出医院，闻到烤鱼香啦！', '铃响了，三位病号集体出院！'],
+  market: ['夜市打烊了，去屋顶看星星。', '一条烤鱼，换来整条街的追兵！'],
   suds: ['顺着泡泡，飘到宠物医院门口！', '整条街都闻到了猫猫的配方！'],
   parcel: ['搭上顺风车啦！下一站，泡泡洗衣店。', '退回了 327 件包裹，漏掉了一只猫！'],
 } as const
@@ -32,7 +34,7 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
   const perfect = run.stars === 3
   const fresh = rewards.unlocked.length > 0
   const gold = rewards.unlocked.includes(collar)
-  const duration = id === 'parcel' || id === 'suds' ? (rewards.replay ? 2600 : 4000) :
+  const duration = id === 'parcel' || id === 'suds' || id === 'clinic' || id === 'market' ? (rewards.replay ? 2600 : 4000) :
     gold ? 4400 : fresh ? 3600 : rewards.replay ? 1600 : 2400
   const count = run.collectedIds.size
   const caption = ending.querySelector<HTMLElement>('#epilogue')!
@@ -50,8 +52,8 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
   }
   const art = (x: number, y: number, key: string, frame: string) => add(scene.add.image(x, y, key, frame))
   const ink = 0x60362b
-  if (id === 'suds') {
-    add(scene.add.image(0, 0, 'suds'))
+  if (id === 'suds' || id === 'clinic' || id === 'market') {
+    add(scene.add.image(0, 0, id))
   } else if (id !== 'parcel') {
     add(scene.add.image(0, 0, 'lounge').setDisplaySize(viewport.width, viewport.height))
     add(scene.add.rectangle(0, 0, viewport.width, viewport.height, 0x572442, .12))
@@ -65,6 +67,19 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
   const body = scene.add.image(0, 0, 'cat', cat.id).setOrigin(56 / 116, 1)
   const hero = scene.add.container(0, 146, [tail, ...paws, body]).setScale(2.6)
   const beats: ((t: number) => void)[] = []
+  function sneakAway() {
+    const clinic = id === 'clinic'
+    art(-389, 75, 'street', clinic ? 'nurse' : 'cart').setScale(1.48)
+    const prop = art(0, 0, 'street', clinic ? 'toy' : 'melon').setScale(1.2)
+    shadow.y = 242
+    beats.push(t => {
+      const p = ease(ramp(t, .04, .65))
+      hero.setPosition(-265 + 395 * p, 240 - 122 * Math.sin(Math.PI * p))
+      prop.setPosition(-474 + 760 * p, 181 - 56 * Math.abs(Math.sin(3 * Math.PI * p))).setAngle(540 * p)
+      hero.angle = -11 * Math.sin(2 * Math.PI * p)
+    })
+  }
+
   function catchARide() {
     const sheet = scene.textures.get('dispatch')
     for (const [name, frame] of Object.entries(dispatchFrames)) {
@@ -298,7 +313,7 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
 
   const storiesByLevel = {
     lounge: rideRobot, kitchen: leavePawprints, balcony: catchInHammock,
-    garden: hideInBox, store: revealDinner, parcel: catchARide, suds: floatAway,
+    garden: hideInBox, store: revealDinner, parcel: catchARide, suds: floatAway, clinic: sneakAway, market: sneakAway,
   }
   storiesByLevel[id]()
   if (id !== 'parcel') stage.add(hero)

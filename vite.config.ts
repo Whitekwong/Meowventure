@@ -1,3 +1,5 @@
+import { clinic } from './src/levels/clinic.ts'
+import { market } from './src/levels/market.ts'
 import { suds } from './src/levels/suds.ts'
 import { parcel } from './src/levels/parcel.ts'
 import { store } from './src/levels/store.ts'
@@ -14,5 +16,7 @@ validateLevel(garden)
 validateLevel(store)
 validateLevel(parcel)
 validateLevel(suds)
+validateLevel(clinic)
+validateLevel(market)
 
 export default defineConfig({ base: './' })

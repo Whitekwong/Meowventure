@@ -1,3 +1,4 @@
+import { adventures } from '../levels'
 import type { AdventureLevel } from '../levels/lounge'
 import { achievements, clues, type CaseCard } from '../systems/archive'
 import type { career } from '../systems/career'
@@ -71,7 +72,7 @@ export function bindArchive(panel: HTMLElement, enter: (id: LevelId) => void) {
     const count = stages.filter(stage => archive.cards[stage.id]).length
     showFiles.textContent = `捣蛋档案 ${count}/${stages.length}`
     showMedals.textContent = `隐藏成就 ${achievements.filter(a => a.earned(archive)).length}/${achievements.length}`
-    files.replaceChildren(...stages.map((level, index) => {
+    files.replaceChildren(...stages.map((level) => {
       const { id, chapter } = level
       const row = document.createElement('button')
       const card = archive.cards[id]
@@ -84,7 +85,7 @@ export function bindArchive(panel: HTMLElement, enter: (id: LevelId) => void) {
         row.onclick = () => inspect(level, card, row, unlocked(id))
       } else {
         row.disabled = !unlocked(id)
-        const action = row.disabled ? `先过第${id === 'parcel' ? 5 : id === 'suds' ? 6 : index}关` : archive.pranks.includes(id) ? '去补录' : '去破案'
+        const action = row.disabled ? `先过第${adventures.indexOf(level)}关` : archive.pranks.includes(id) ? '去补录' : '去破案'
         row.append(label('i', '?'), name, label('strong', action))
         row.onclick = () => enter(id)
       }

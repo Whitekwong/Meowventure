@@ -6,6 +6,7 @@
 
 | 文件 | 来源与授权 | 处理 |
 | --- | --- | --- |
+| backgrounds/clinic.svg、backgrounds/market.svg、props/street.svg、src/entities/street.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 医院、兔护士、钥匙、玩具、夜市、灯笼、烤鱼和奶茶车。复用花园小狗、猫咪与原有音效，配乐分别沿用厨房与便利店曲目 |
 | backgrounds/suds.svg、props/suds.svg、src/entities/suds.ts | Codex 为本项目原创绘制，随项目代码使用，无外部素材 | 洗衣店、泡泡、洗衣机、衣篮、风扇与洗涤剂，结算和写真复用同一套图集，配乐沿用阳台曲目 |
 | backgrounds/home.webp、backgrounds/lounge.webp | Codex 使用 OpenAI 图像生成工具，按本项目美术规范为 Meowventure 原创生成，按适用的 OpenAI 服务条款使用 | 分别绘制首页与无角色的客厅，转为 WebP，保留 16∶9 构图 |
 | characters/cat.svg、characters/cat-parts.svg、props/stool.svg、props/cabinet.svg、props/sofa.svg、首页及按钮内联 SVG | Codex 为本项目编写，随项目代码使用，无外部素材 | 猫猫图集由原橘猫造型扩绘英短金渐层、暹罗猫、布偶猫和加菲猫（异国短毛猫），每行依次为身体、尾巴、脚掌和首页头像，脚凳、矮柜和沙发按平台矩形绘制，图标和标题装饰在 index.html |

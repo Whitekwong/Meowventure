@@ -33,7 +33,8 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
       ? `鱼干 ${progress.archive.balance} · 纪念品 ${progress.souvenirs.length}/6`
       : `鱼干 ${progress.archive.balance} · 仅本页有效`
     if (second) {
-      get('#career-rank').textContent = progress.archive.bubblePaw ? '金爪 · 连踩五泡' : progress.archive.goldPaw ? '金爪 · 无痕' : '猫猫出逃记'
+      get('#career-rank').textContent = progress.archive.marketPaw ? '金爪 · 一次逃脱' :
+        progress.archive.clinicPaw ? '金爪 · 无声潜行' : progress.archive.bubblePaw ? '金爪 · 连踩五泡' : progress.archive.goldPaw ? '金爪 · 无痕' : '猫猫出逃记'
       const scores = actTwo.flatMap(({ id }) => records[id]?.bestStars ?? [])
       get('#career-totals').textContent = `通关 ${scores.length}/${actTwo.length}　星星 ${scores.reduce((a, b) => a + b, 0)}/${actTwo.length * 3}`
     }
@@ -63,15 +64,13 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
     if (second) {
       const story = document.createElement('article')
       story.className = 'dispatch-note'
-      const heading = document.createElement('strong')
-      heading.textContent = '第二幕 · 猫猫出逃记'
-      const intro = document.createElement('p')
-      intro.textContent = '连猫带箱寄到快递站，再搭车去洗衣店。'
       const secret = document.createElement('p')
-      secret.textContent = (progress.archive.mint ? '✓ 猫薄荷仓已发现' : '秘密仓 · 留意箱底的叶子') +
+      secret.textContent = (progress.archive.mint ? '✓ 猫薄荷仓已发现' : '秘密仓 · 箱底绿叶') +
         (progress.archive.goldPaw ? '　✓ 无痕' : '　金爪 · 躲过扫描') +
-        (progress.archive.bubblePaw ? '　✓ 连踩五泡' : '　金爪 · 连踩五泡')
-      story.append(heading, intro, secret)
+        (progress.archive.bubblePaw ? '　✓ 连踩五泡' : '　金爪 · 连踩五泡') +
+        (progress.archive.clinicPaw ? '　✓ 无声潜行' : '　金爪 · 躲过护士') +
+        (progress.archive.marketPaw ? '　✓ 一次逃脱' : '　金爪 · 一次逃脱')
+      story.append(secret)
       list.append(story)
     }
   }

@@ -961,17 +961,22 @@ html.zoomed #breeds label {
 #case-list.act-two { align-content: start; min-height: 45cqw; }
 .dispatch-note {
   text-align: left;
-  padding: 2.65cqw;
+  padding: .65cqw 1.1cqw;
   background: #fff0c6;
   border: .24cqw dashed #bd774b;
   border-radius: 1.6cqw;
   font: bold 2.1cqw/1.6 system-ui, sans-serif;
 }
-.dispatch-note strong { color: #a64228; font-size: 2.6cqw; }
-.dispatch-note p:last-child { color: #18655e; font-size: 1.85cqw; }
-#parcel, #suds { font: bold 2.25cqw system-ui, sans-serif; }
-#room:is([aria-label^="第六关"], [aria-label^="第七关"]) #goal { font: bold 1.75cqw system-ui, sans-serif; }
-#room:is([aria-label^="第六关"], [aria-label^="第七关"]) :is(.chapter, #title) { font-family: system-ui, sans-serif; }
+.dispatch-note p { margin: 0; color: #18655e; font-size: 1.85cqw; }
+#parcel, #suds, #clinic, #market { font: bold 2.25cqw system-ui, sans-serif; }
+#room:is([aria-label^="第六关"], [aria-label^="第七关"], [aria-label^="第八关"], [aria-label^="第九关"]) #goal { font: bold 1.75cqw system-ui, sans-serif; }
+#room:is([aria-label^="第六关"], [aria-label^="第七关"], [aria-label^="第八关"], [aria-label^="第九关"]) :is(.chapter, #title) { font-family: system-ui, sans-serif; }
+
+.chapters:has(#clinic:nth-child(7 of :not([hidden]))) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  & > button { font: bold 1.88cqw system-ui, sans-serif; padding: 0; }
+  & > #clinic { grid-column: auto; width: 100%; }
+}
 
 /* In manual landscape leave the top-right grid cell for the rotation control. */
 @container (width < 760px) {
@@ -991,6 +996,23 @@ html.zoomed #breeds label {
     width: 20cqw;
     padding: 0;
     font-size: 2.1cqw;
+  }
+}
+
+/* Keep the last cell free for manual rotation with seven or eight quick starts. */
+#home:not([hidden]):has(.chapters:not([hidden]) > #clinic:nth-child(7 of :not([hidden]))) ~ #restore {
+  top: auto;
+  right: 6%;
+  bottom: calc(8% + 1.25cqw + max(48px, 6.8cqw));
+  width: 11.8cqw;
+  padding: 0;
+  font-size: 1.8cqw;
+}
+@container (width < 720px) {
+  #home:not([hidden]):has(.chapters:not([hidden]) > #clinic:nth-child(7 of :not([hidden]))) ~ #restore {
+    right: 3%;
+    bottom: calc(5% + 1.25cqw + max(48px, 6.8cqw));
+    width: 13cqw;
   }
 }
 
@@ -1112,7 +1134,9 @@ html.zoomed #breeds label {
 #score-card:has(#discoveries:not([hidden])) { padding-block: 1.1cqw 1.4cqw; }
 @container (width < 720px) {
   .career-profile { row-gap: .72cqw; }
-  #career-cat .portrait { width: 7.8cqw; }
+  #career-cat { display: flex; align-items: center; justify-content: center; gap: .8cqw; }
+  #career-cat .portrait { width: 6cqw; flex-shrink: 0; }
+  #map-profile { row-gap: .4cqw; }
   .case-name small { font-size: 1.72cqw; }
   #case-list button { grid-template-columns: 5cqw 1fr 17cqw 11cqw; }
 }

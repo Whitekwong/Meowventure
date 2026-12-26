@@ -1,5 +1,7 @@
 import { cats } from '../config/cats'
 import { physicsFps } from '../config/game'
+import { Clinic } from './clinic'
+import { Market } from './market'
 import { WashCycle } from './suds'
 import { Dispatch } from './dispatch'
 import { adventures, levels } from '../levels'
@@ -30,6 +32,8 @@ export type Archive = {
   pranks: LevelId[]
   mint: boolean
   goldPaw: boolean
+  clinicPaw: boolean
+  marketPaw: boolean
   bubblePaw: boolean
   unseen: boolean
   passing: boolean
@@ -39,6 +43,8 @@ export type Archive = {
 }
 
 export const clues: Record<LevelId, string> = {
+  clinic: '笼门开了，谁来按铃？',
+  market: '谁盯上了烤鱼？',
   suds: '三瓶洗涤剂，一起洗会怎样？',
   parcel: '试试让退货箱倒着走',
   lounge: '扫地机器人好像缺个杯架',
@@ -69,6 +75,8 @@ function validCard(card: CaseCard, total: number) {
 
 export function readArchive(saved?: Partial<Archive> | null): Archive {
   const archive: Archive = {
+    clinicPaw: saved?.clinicPaw === true,
+    marketPaw: saved?.marketPaw === true,
     bubblePaw: saved?.bubblePaw === true,
     mint: saved?.mint === true, goldPaw: saved?.goldPaw === true,
     balance: count(saved?.balance ?? 0), cards: {}, fish: [], pranks: [], unseen: saved?.unseen === true, passing: saved?.passing === true,
@@ -86,6 +94,8 @@ export function readArchive(saved?: Partial<Archive> | null): Archive {
 // Only add unsaved runs to the snapshot, never two copies of the same lifetime totals.
 export function combineArchive(base: Archive, delta: Archive): Archive {
   return {
+    clinicPaw: base.clinicPaw || delta.clinicPaw,
+    marketPaw: base.marketPaw || delta.marketPaw,
     bubblePaw: base.bubblePaw || delta.bubblePaw,
     mint: base.mint || delta.mint,
     goldPaw: base.goldPaw || delta.goldPaw,
@@ -118,6 +128,8 @@ export function archiveRun(run: RunState, by: Identity): Archive {
     entry.mint = run.prank.secret
     entry.goldPaw = !run.prank.scanned
   }
+  if (run.prank instanceof Clinic) entry.clinicPaw = !run.prank.spotted
+  if (run.prank instanceof Market) entry.marketPaw = run.prank.gold
   if (run.prank instanceof WashCycle) entry.bubblePaw = run.prank.gold
   entry.unseen = run.prank instanceof DogWatch && !run.prank.spotted
   entry.passing = !collectedIds.size && !prankDone

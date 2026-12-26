@@ -1,3 +1,6 @@
+import { chase } from '../levels/market'
+import { Market } from '../systems/market'
+import { drawStreet } from './street'
 import { drawSuds } from './suds'
 import { drawParcel } from './parcel'
 import { drawChristmas } from './christmas'
@@ -29,8 +32,8 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
   const prop = (x: number, y: number, frame: string) => scene.add.image(x, y, 'props', frame)
   const { checkpoint, goal, water } = level
   const balcony = level.id === 'balcony'
-  if (level.id === 'suds') {
-    for (let i = 0; i < 4; i++) scene.add.image(i * 1280, 0, 'suds').setOrigin(0).setScrollFactor(.5, 1)
+  if (level.id === 'suds' || level.id === 'clinic' || level.id === 'market') {
+    for (let i = 0; i < Math.ceil((level.worldBounds.width + 1280) / 2560); i++) scene.add.image(i * 1280, 0, level.id).setOrigin(0).setDisplaySize(1281, 720).setScrollFactor(.5, 1)
   } else if (level.id === 'parcel') {
     for (let i = 0; i < 2; i++) scene.add.image(i * 2560, 0, 'parcel').setOrigin(0).setScrollFactor(.5, 1)
   } else if (balcony || level.id === 'christmas' || level.id === 'garden' || level.id === 'store') scene.add.image(0, 0, level.id).setOrigin(0).setScrollFactor(0.5, 1)
@@ -54,6 +57,7 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
     const group = scene.add.container(spot.x, spot.y, [ledge, body, bubbleBg, bubble]).setScrollFactor(0).setVisible(false)
     return { group, body, baseX: spot.x, baseY: spot.y }
   })
+  const street = level.id === 'clinic' || level.id === 'market' ? drawStreet(scene, level, slides) : undefined
   const suds = level.id === 'suds' ? drawSuds(scene, level, slides) : undefined
   const parcel = level.id === 'parcel' ? drawParcel(scene, level, slides) : undefined
   const christmas = level.id === 'christmas' ? drawChristmas(scene, level) : undefined
@@ -85,8 +89,8 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
     check.lineStyle(6, 0x25877e).lineBetween(11, -96, 19, -88).lineBetween(19, -88, 34, -102)
   }
   const spill = water.x + water.width / 2
-  const puddle = balcony || store || parcel || suds ? undefined : prop(spill, water.y - 2, 'water')
-  const warning = balcony || store || parcel || suds ? undefined : scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
+  const puddle = balcony || store || parcel || suds || street ? undefined : prop(spill, water.y - 2, 'water')
+  const warning = balcony || store || parcel || suds || street ? undefined : scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
 
   const fish = level.fish.map(({ x, y, id }) => {
     const hidden = id === 'low' || id === 'fish3' || id === 'under'
@@ -104,7 +108,8 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
   const robot = 'robot' in level ? drawRobot(scene, level, prop) : undefined
   const camera = scene.cameras.main.setBounds(0, 0, level.worldBounds.width, viewport.height)
 
-  return (run: RunState, x: number, y: number) => {
+  return (run: RunState, x: number, y: number, facing: number) => {
+    street?.(run, x, y, facing)
     suds?.(run)
     parcel?.(run, x, y)
     christmas?.(run)
@@ -119,7 +124,9 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
     const t = reduced ? 0 : run.elapsedMs / 280
     const scroll = Math.max(0, Math.min(x - viewport.width * 0.4, level.worldBounds.width - viewport.width))
     // Keep the printer and the parcel in frame together while the cat circles the box.
-    const hold = level.id === 'parcel' ? Math.max(0, Math.min((x - 3500) * .4, 288, (4950 - x) * .5)) : 0
+    const hold = level.id === 'parcel' ? Math.max(0, Math.min((x - 3500) * .4, 288, (4950 - x) * .5)) :
+      run.prank instanceof Market && run.prank.phase === 'chasing' ?
+        Math.max(0, Math.min((x - chase.start) * .5, 125, (chase.finish - x) * .5)) : 0
     camera.setScroll(Math.round(scroll - hold), 0)
     check?.setVisible(run.checkpoint === checkpoint)
     for (const { icon, y, id, hidden } of fish) {
