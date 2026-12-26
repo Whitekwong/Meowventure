@@ -1,12 +1,11 @@
-import { levels } from '../levels'
-import type { LevelDefinition } from '../levels/lounge'
+import type { AdventureLevel } from '../levels/lounge'
 import { achievements, clues, type CaseCard } from '../systems/archive'
 import type { career } from '../systems/career'
 import { clock } from '../systems/run'
 import { showCat } from './standings'
 
 type Progress = ReturnType<typeof career>
-type LevelId = LevelDefinition['id']
+type LevelId = AdventureLevel['id']
 
 export function replayHint({ records, archive }: Progress, id: LevelId) {
   const fish = archive.fish.includes(id)
@@ -51,7 +50,7 @@ export function bindArchive(panel: HTMLElement, enter: (id: LevelId) => void) {
     focus?.focus()
   }
 
-  function inspect(level: LevelDefinition, card: CaseCard, row: HTMLButtonElement, unlocked: boolean) {
+  function inspect(level: AdventureLevel, card: CaseCard, row: HTMLButtonElement, unlocked: boolean) {
     selected = row
     showCat(get('#culprit'), card)
     get('#file-stamp').textContent = card.stamp
@@ -67,12 +66,12 @@ export function bindArchive(panel: HTMLElement, enter: (id: LevelId) => void) {
     view(detail, get('#back-files'))
   }
 
-  function render({ archive, unlocked }: Progress) {
+  function render({ archive, unlocked }: Progress, stages: AdventureLevel[]) {
     view(map)
-    const count = Object.keys(archive.cards).length
-    showFiles.textContent = `捣蛋档案 ${count}/${levels.length}`
+    const count = stages.filter(stage => archive.cards[stage.id]).length
+    showFiles.textContent = `捣蛋档案 ${count}/${stages.length}`
     showMedals.textContent = `隐藏成就 ${achievements.filter(a => a.earned(archive)).length}/${achievements.length}`
-    files.replaceChildren(...levels.map((level, index) => {
+    files.replaceChildren(...stages.map((level, index) => {
       const { id, chapter } = level
       const row = document.createElement('button')
       const card = archive.cards[id]
@@ -85,7 +84,7 @@ export function bindArchive(panel: HTMLElement, enter: (id: LevelId) => void) {
         row.onclick = () => inspect(level, card, row, unlocked(id))
       } else {
         row.disabled = !unlocked(id)
-        const action = row.disabled ? `先过第${index}关` : archive.pranks.includes(id) ? '去补录' : '去破案'
+        const action = row.disabled ? `先过第${id === 'parcel' ? 5 : index}关` : archive.pranks.includes(id) ? '去补录' : '去破案'
         row.append(label('i', '?'), name, label('strong', action))
         row.onclick = () => enter(id)
       }

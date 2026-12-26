@@ -14,6 +14,7 @@ export interface CrimeReport {
 }
 
 const crimeBills: Record<PlayableLevel['id'], { prankAct: string; prankCost: number; prankPressure: number }> = {
+  parcel: { prankAct: '撞坏扫描机，327 件包裹原路退回', prankCost: 327, prankPressure: 39 },
   christmas: { prankAct: '半夜敲响三只铃铛，点亮圣诞树', prankCost: 25, prankPressure: 12 },
   lounge: { prankAct: '把水杯拍上扫地机器人', prankCost: 48, prankPressure: 18 },
   kitchen: { prankAct: '打翻面粉袋并给机器人印爪', prankCost: 128, prankPressure: 26 },

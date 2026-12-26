@@ -11,7 +11,13 @@ const stories = {
   balcony: ['收衣服，顺便收一只猫。', '这只袜子刚好够睡。'],
   garden: ['嘘……没跟过来吧？', '门口有位摇尾巴的客人！'],
   store: ['原来罐头一直在猫碗旁边，被纸箱挡住啦！', '原来罐头就在猫碗旁，纸箱后还有一摞！'],
+  parcel: ['搭上顺风车啦！下一站，泡泡洗衣店。', '退回了 327 件包裹，漏掉了一只猫！'],
 } as const
+
+export const dispatchFrames = {
+  street: [0, 0, 1664, 720], truck: [0, 730, 800, 280],
+  wheel: [820, 730, 140, 140], bubble: [960, 730, 140, 140],
+} satisfies Record<string, [number, number, number, number]>
 
 const ramp = (t: number, start: number, duration: number) => Math.max(0, Math.min(1, (t - start) / duration))
 const ease = (p: number) => 1 - (1 - p) ** 3
@@ -24,7 +30,8 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
   const perfect = run.stars === 3
   const fresh = rewards.unlocked.length > 0
   const gold = rewards.unlocked.includes(collar)
-  const duration = gold ? 4400 : fresh ? 3600 : rewards.replay ? 1600 : 2400
+  const duration = id === 'parcel' ? (rewards.replay ? 2600 : 4000) :
+    gold ? 4400 : fresh ? 3600 : rewards.replay ? 1600 : 2400
   const count = run.collectedIds.size
   const caption = ending.querySelector<HTMLElement>('#epilogue')!
   const prize = ending.querySelector<HTMLElement>('#prize')!
@@ -41,17 +48,58 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
   }
   const art = (x: number, y: number, key: string, frame: string) => add(scene.add.image(x, y, key, frame))
   const ink = 0x60362b
-  add(scene.add.image(0, 0, 'lounge').setDisplaySize(viewport.width, viewport.height))
-  add(scene.add.rectangle(0, 0, viewport.width, viewport.height, 0x572442, .12))
-  add(scene.add.ellipse(0, 154, 1100, 142, 0x683429, .24))
-  add(scene.add.ellipse(0, 144, 1080, 136, 0xe3875e).setStrokeStyle(7, ink))
-  add(scene.add.ellipse(0, 141, 1010, 109, 0xffcb86).setStrokeStyle(4, 0xffefbd))
+  if (id !== 'parcel') {
+    add(scene.add.image(0, 0, 'lounge').setDisplaySize(viewport.width, viewport.height))
+    add(scene.add.rectangle(0, 0, viewport.width, viewport.height, 0x572442, .12))
+    add(scene.add.ellipse(0, 154, 1100, 142, 0x683429, .24))
+    add(scene.add.ellipse(0, 144, 1080, 136, 0xe3875e).setStrokeStyle(7, ink))
+    add(scene.add.ellipse(0, 141, 1010, 109, 0xffcb86).setStrokeStyle(4, 0xffefbd))
+  }
   const shadow = add(scene.add.ellipse(0, 148, 300, 40, 0x723925, .25))
   const tail = scene.add.image(-24, -24, 'cat', cat.id + '-tail').setOrigin(38 / 44, 60 / 84)
   const paws = [-10, 23, -21, 11].map(x => scene.add.image(x, -23, 'cat', cat.id + '-paw').setOrigin(.5, 61 / 84))
   const body = scene.add.image(0, 0, 'cat', cat.id).setOrigin(56 / 116, 1)
   const hero = scene.add.container(0, 146, [tail, ...paws, body]).setScale(2.6)
   const beats: ((t: number) => void)[] = []
+  function catchARide() {
+    const sheet = scene.textures.get('dispatch')
+    for (const [name, frame] of Object.entries(dispatchFrames)) {
+      if (!sheet.has(name)) sheet.add(name, 0, ...frame)
+    }
+    const street = art(0, 0, 'dispatch', 'street')
+    stage.sendToBack(street)
+    const stripes = Array.from({ length: 6 }, () => add(scene.add.rectangle(0, 259, 134, 11, 0xffdf9d)))
+    shadow.setDisplaySize(808, 48).setY(237)
+    stage.add(hero)
+    const truck = art(0, 0, 'dispatch', 'truck').setOrigin(0)
+    const wheels = [141, 640].map(x => ({ x, wheel: art(0, 173, 'dispatch', 'wheel') }))
+    const bubbles = Array.from({ length: 9 }, (_, i) =>
+      art(0, 0, 'dispatch', 'bubble').setScale(.24 + i % 3 * .22))
+    const stamp = perfect ? add(scene.add.text(0, 0, '已退回', {
+      font: 'bold 32px sans-serif', color: '#ad372b', backgroundColor: '#ffedbb', padding: { x: 9, y: 4 },
+    }).setOrigin(.5).setAngle(-9)) : undefined
+    beats.push(t => {
+      const drive = ease(ramp(t, 0, .38))
+      const pop = ramp(t, .21, .28)
+      const bob = Math.sin(42 * t) * 3
+      street.x = 190 - 380 * t
+      stripes.forEach((stripe, i) => { stripe.x = 775 - (i * 274 + 2466 * t) % 1644 })
+      truck.setPosition(-495 - 965 * (1 - drive) + 50 * t, -86 + bob)
+      shadow.x = truck.x + 397
+      for (const { x, wheel } of wheels) {
+        wheel.setX(truck.x + x).setRotation((truck.x + 2466 * t) / 64)
+      }
+      hero.setPosition(truck.x + 234, truck.y + 210 - 114 * ease(pop) - 32 * Math.sin(Math.PI * pop))
+      hero.setScale(2.35, 1.24 + 1.11 * ease(pop)).setAngle(3 * Math.sin(16 * t))
+      stamp?.setPosition(truck.x + 239, truck.y + 128).setScale(ease(ramp(t, .47, .11)))
+      bubbles.forEach((bubble, i) => {
+        const p = (t * 1.3 + i * .37) % 1
+        bubble.setPosition(733 - 1500 * p, 51 - i % 4 * 65 - 75 * p + Math.sin(i + 12 * t) * 19)
+          .setAlpha(.86 * ease(ramp(t, .36, .2)))
+      })
+    })
+  }
+
   function rideRobot() {
     const robot = art(0, 93, 'props', 'robot').setScale(2.25)
     hero.add(scene.add.image(41, -19, 'props', 'dinner').setScale(.44).setAngle(-10))
@@ -191,19 +239,20 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
   }
 
   function bankFish() {
-    const x = finale ? -466 : 410
-    const jar = add(scene.add.graphics()).setPosition(x, 91)
+    const x = finale ? -466 : id === 'parcel' ? 483 : 410
+    const y = id === 'parcel' ? 157 : 91
+    const jar = add(scene.add.graphics()).setPosition(x, y)
     jar.fillStyle(0xfff6da).lineStyle(6, ink).fillRoundedRect(-89, -57, 178, 116, 32).strokeRoundedRect(-89, -57, 178, 116, 32)
     jar.fillStyle(0x328581).fillRoundedRect(-71, -74, 142, 27, 10).strokeRoundedRect(-71, -74, 142, 27, 10)
     jar.fillStyle(ink).fillRoundedRect(-38, -66, 76, 8, 4)
-    const total = add(scene.add.text(x, 97, '', { font: 'bold 29px sans-serif', color: '#693829', align: 'center' }).setOrigin(.5))
+    const total = add(scene.add.text(x, y + 6, '', { font: 'bold 29px sans-serif', color: '#693829', align: 'center' }).setOrigin(.5))
     const fish = Array.from({ length: count }, () => art(0, 0, 'props', 'fish').setScale(.85))
     beats.push(t => {
       let landed = 0
       fish.forEach((item, i) => {
-        const p = ramp(t, .47 + i * .045, .22)
+        const p = ramp(t, .47 + i * Math.min(.045, .28 / Math.max(1, count - 1)), .22)
         if (p === 1) landed++
-        item.setVisible(p > 0 && p < 1).setPosition(hero.x + (x - hero.x) * p, 26 - Math.sin(p * Math.PI) * 167).setAngle(90 * p)
+        item.setVisible(p > 0 && p < 1).setPosition(hero.x + (x - hero.x) * p, y - 65 - Math.sin(p * Math.PI) * 167).setAngle(90 * p)
       })
       jar.setScale(1 + .05 * Math.sin(Math.PI * ramp(t, .69, .25) * 6))
       const balance = rewards.balance - count + landed
@@ -224,10 +273,10 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
 
   const storiesByLevel = {
     lounge: rideRobot, kitchen: leavePawprints, balcony: catchInHammock,
-    garden: hideInBox, store: revealDinner,
+    garden: hideInBox, store: revealDinner, parcel: catchARide,
   }
   storiesByLevel[id]()
-  stage.add(hero)
+  if (id !== 'parcel') stage.add(hero)
   if (id === 'balcony' || id === 'garden') stage.moveTo(hero, stage.getIndex(shadow) + 1)
   if (gold) putOnCollar()
   bankFish()
@@ -235,7 +284,7 @@ export function homecoming(scene: Scene, cat: Cat, run: RunState, ending: HTMLEl
 
   function render(t: number) {
     for (const update of beats) update(t)
-    shadow.x = hero.x
+    if (id !== 'parcel') shadow.x = hero.x
     tail.angle = 13 * Math.sin(15 * t)
   }
   render(reduced ? 1 : 0)

@@ -7,6 +7,7 @@ import { frames as balcony } from './balcony'
 import { frames as garden } from './garden'
 import { frames as store } from './store'
 import { frames as christmas } from './christmas'
+import { dispatchFrames } from './homecoming'
 
 export const photos = {
   home: '毛线球的诱惑',
@@ -15,6 +16,7 @@ export const photos = {
   balcony: '阳台晒太阳',
   garden: '纸箱里的秘密',
   store: '深夜收银员',
+  parcel: '搭车去兜风',
   christmas: '平安夜响叮当',
   ending: '今晚吃罐头',
 }
@@ -47,7 +49,9 @@ export function drawPhoto(textures: Textures.TextureManager, id: Photo, cat: Cat
   }
 
   const offsets = { balcony: 410, garden: 780, store: 810, christmas: 580 }
-  if (id === 'balcony' || id === 'garden' || id === 'store' || id === 'christmas') {
+  if (id === 'parcel') {
+    prop('dispatch', dispatchFrames.street, -260, 0)
+  } else if (id === 'balcony' || id === 'garden' || id === 'store' || id === 'christmas') {
     ctx.drawImage(image(id), -offsets[id], 0)
   } else {
     ctx.drawImage(image(id === 'ending' ? 'lounge' : id), 0, 0, viewport.width, viewport.height)
@@ -83,6 +87,15 @@ export function drawPhoto(textures: Textures.TextureManager, id: Photo, cat: Cat
       pose(460, 495, 3.5)
       prop('goods', store.register, 782, 222, 1.82)
       prop('props', lounge.dinner, 628, 374, 1.25)
+      break
+    case 'parcel':
+      shadow(640, 607, 435)
+      pose(474, 370, 3.15)
+      prop('dispatch', dispatchFrames.truck, 240, 287)
+      for (const x of [141, 640]) prop('dispatch', dispatchFrames.wheel, 240 + x - 70, 476)
+      for (let i = 0; i < 9; i++) {
+        prop('dispatch', dispatchFrames.bubble, 37 + i * 141, i === 3 ? 50 : 213 + 128 * Math.sin(i * 2), .32 + i % 3 * .23)
+      }
       break
     case 'christmas':
       prop('festive', christmas.tree, 755, 46, 1.1)

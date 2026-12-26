@@ -3,7 +3,7 @@ import { actions, catBody, checkout, viewport, watch } from '../config/game.ts'
 export type Point = { x: number; y: number }
 type Size = { width: number; height: number }
 type Item = Point & { id: string }
-type Platform = Item & Size & { label: string; art?: string; slide?: { axis?: 'y'; range: number; speed: number } }
+type Platform = Item & Size & { climb?: boolean; label: string; art?: string; slide?: { axis?: 'y'; range: number; speed: number } }
 
 // Platform positions are top-left, fish are centered and other points are feet.
 interface RoomLayout {
@@ -52,8 +52,20 @@ export interface ChristmasLevel extends RoomLayout {
   bells: [Item, Item, Item]
 }
 
-// Only the five story levels participate in career records and challenges.
-export type PlayableLevel = LevelDefinition | ChristmasLevel
+export interface ParcelLevel extends RoomLayout {
+  id: 'parcel'
+  dock: Item
+  scanners: Item[]
+  belts: { left: number; right: number; speed: number; reversible?: boolean }[]
+  lever: Item
+  box: Item
+  printer: Item
+  secret: Item
+}
+
+// The original five stages remain the fixed challenge route.
+export type AdventureLevel = LevelDefinition | ParcelLevel
+export type PlayableLevel = AdventureLevel | ChristmasLevel
 
 export const lounge: RobotLevel = {
   id: 'lounge',
@@ -100,7 +112,8 @@ export function validateLevel(level: PlayableLevel) {
   const positive = (n: number) => Number.isFinite(n) && n > 0
   if (!id.trim() || !positive(width) || !positive(height)) throw new Error('Invalid level bounds or ID')
 
-  const props = level.id === 'christmas' ? level.bells :
+  const props = level.id === 'parcel' ? [level.dock, ...level.scanners, level.lever, level.box, level.printer, level.secret] :
+    level.id === 'christmas' ? level.bells :
     level.id === 'balcony' ? level.socks :
     level.id === 'garden' ? [...level.guards, level.yarn] :
     level.id === 'store' ? [level.door, level.register] : [level.prankItem]
@@ -124,7 +137,14 @@ export function validateLevel(level: PlayableLevel) {
     }
   }
   if (!positive(water.width) || water.x + water.width > width) throw new Error('Invalid hazard')
-  if (level.id === 'balcony') {
+  if (level.id === 'parcel') {
+    if (!(level.checkpoint.x < level.printer.x && level.printer.x < level.lever.x &&
+      level.lever.x < level.box.x && level.box.x < level.secret.x && level.secret.x < level.dock.x &&
+      level.dock.x < water.x && water.x + water.width < goal.x)) throw new Error('Invalid parcel route')
+    if (level.belts.some(b => !(0 <= b.left && b.left < b.right && b.right <= width && positive(Math.abs(b.speed))))) {
+      throw new Error('Invalid conveyor')
+    }
+  } else if (level.id === 'balcony') {
     if (level.socks.length !== 3 || !platforms.some(p => p.id === 'pot')) throw new Error('Invalid laundry')
   } else if (level.id === 'garden') {
     const [pup, hound] = level.guards
@@ -162,6 +182,7 @@ export function validateLevel(level: PlayableLevel) {
 
   const supportedPoints = [spawn, goal]
   if (checkpoint) supportedPoints.push(checkpoint)
+  if (level.id === 'parcel') supportedPoints.push(level.dock, level.lever, level.box, level.printer, level.secret)
   if (level.id === 'christmas') supportedPoints.push(...level.bells)
   if ('robot' in level) supportedPoints.push(level.prankItem)
   if (level.id === 'garden') supportedPoints.push(level.yarn)

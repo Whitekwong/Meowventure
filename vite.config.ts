@@ -1,3 +1,4 @@
+import { parcel } from './src/levels/parcel.ts'
 import { store } from './src/levels/store.ts'
 import { garden } from './src/levels/garden.ts'
 import { balcony } from './src/levels/balcony.ts'
@@ -10,5 +11,6 @@ validateLevel(kitchen)
 validateLevel(balcony)
 validateLevel(garden)
 validateLevel(store)
+validateLevel(parcel)
 
 export default defineConfig({ base: './' })

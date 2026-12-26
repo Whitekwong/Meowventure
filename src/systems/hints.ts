@@ -1,5 +1,6 @@
 import { actions, hints } from '../config/game'
 import { lounge } from '../levels/lounge'
+import { Dispatch } from './dispatch'
 import { DogWatch } from './dogWatch'
 import { Prank } from './prank'
 import type { RunState } from './run'
@@ -34,6 +35,8 @@ function loungeHint(x: number, y: number, run: RunState) {
 export function hintFor(run: RunState, x: number, y: number): string {
   const { level, elapsedMs, prank } = run
   switch (level.id) {
+    case 'parcel':
+      return prank instanceof Dispatch ? prank.hint(x, y) : ''
     case 'christmas':
       if (x < 780) return '靠近铃铛，出拳敲响'
       if (x < 1300) return '变猫饼钻雪橇底'

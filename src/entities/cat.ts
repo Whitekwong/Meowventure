@@ -86,14 +86,14 @@ export function createCat(scene: Scene, cat: Cat) {
       sweat.setVisible(false)
       groomMark.setVisible(false)
       torso.angle = 0
-      sprite.setScale(1)
+      sprite.setScale(1).setAngle(0)
       facing = 1
       grounded = false
       body.reset(x - body.width / 2, y - body.height)
       sprite.setPosition(x, y)
       shadow.setVisible(false)
     },
-    render(deltaMs: number, standing: boolean, hasInput = false, fishCount = 0) {
+    render(deltaMs: number, standing: boolean, hasInput = false, fishCount = 0, climbing = false) {
       time += deltaMs
       if (standing && !grounded) landedAt = time
       grounded = standing
@@ -116,6 +116,7 @@ export function createCat(scene: Scene, cat: Cat) {
       const plump = 1 + Math.min(fishCount, 5) * details.plumpPerFish
       const drawFacing = visualFacingFor(facing, mood, reduced)
       sprite.setPosition(body.center.x, body.bottom)
+      sprite.angle = climbing ? -24 * facing : 0
       sprite.setScale(drawFacing * plump * (reduced ? 1 : 1 + bend / 2), reduced ? 1 : 1 - bend + breath)
       if (this.flat) sprite.setScale(facing * (1.18 + Math.min(fishCount, 5) * 0.015), 0.42)
       shadow.setVisible(standing).setPosition(body.center.x, body.bottom)
@@ -125,6 +126,12 @@ export function createCat(scene: Scene, cat: Cat) {
       torso.angle = grooming ? (reduced ? 5 : 6 + Math.sin(groomPhase) * 3) : 0
       tail.angle = reduced ? 0 : air ? -26 : running ? -16 + beat * 7 : grooming ? Math.sin(time / 480) * 5 : Math.sin(time / 370) * 7
       paws.forEach((paw, i) => {
+        if (climbing) {
+          const reach = !reduced && Math.floor(time / 135) % 2 === i % 2
+          paw.angle = i % 2 ? -83 : -20
+          paw.y = (i % 2 ? -42 : -23) - (reach ? 10 : 0)
+          return
+        }
         if (grooming) {
           if (i === 1) {
             paw.angle = reduced ? -68 : -68 - Math.sin(groomPhase) * 18

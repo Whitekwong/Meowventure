@@ -1,13 +1,14 @@
 import { cats } from '../config/cats'
 import { physicsFps } from '../config/game'
-import { levels } from '../levels'
-import type { LevelDefinition } from '../levels/lounge'
+import { Dispatch } from './dispatch'
+import { adventures, levels } from '../levels'
+import type { AdventureLevel } from '../levels/lounge'
 import { DogWatch } from './dogWatch'
 import { buildCrimeReport } from './report'
 import type { RunState } from './run'
 import type { Identity } from './tournament'
 
-type LevelId = LevelDefinition['id']
+type LevelId = AdventureLevel['id']
 export type CaseCard = Identity & {
   title: string
   stamp: string
@@ -26,6 +27,8 @@ export type Archive = {
   balance: number
   fish: LevelId[]
   pranks: LevelId[]
+  mint: boolean
+  goldPaw: boolean
   unseen: boolean
   passing: boolean
   flatTicks: number
@@ -34,6 +37,7 @@ export type Archive = {
 }
 
 export const clues: Record<LevelId, string> = {
+  parcel: '试试让退货箱倒着走',
   lounge: '扫地机器人好像缺个杯架',
   kitchen: '面粉里能留下谁的爪印？',
   balcony: '花盆里能种出三只袜子吗？',
@@ -44,7 +48,7 @@ export const clues: Record<LevelId, string> = {
 export const achievements = [
   { name: '监控死角', icon: 'blind', clue: '躲开花园里的目光', detail: '花园通关，全程没被狗发现', earned: (a: Archive) => a.unseen },
   { name: '我只是路过', icon: 'passing', clue: '空着爪子去吃罐头', detail: '零鱼干、没捣蛋也通关', earned: (a: Archive) => a.passing },
-  { name: '职业惯犯', icon: 'paw', clue: '每一关都要留下爪印', detail: '五关都曾捣蛋成功并通关', earned: (a: Archive) => a.pranks.length === levels.length },
+  { name: '职业惯犯', icon: 'paw', clue: '每一关都要留下爪印', detail: '五关都曾捣蛋成功并通关', earned: (a: Archive) => levels.every(({ id }) => a.pranks.includes(id)) },
   { name: '液态生物', icon: 'liquid', clue: '多当一会儿猫饼', detail: '累计变成猫饼 60 秒', earned: (a: Archive) => a.flatTicks >= 60 * physicsFps },
   { name: '反牛顿学', icon: 'mug', clue: '水杯还会再回来的', detail: '累计拍落水杯 30 次', earned: (a: Archive) => a.cups >= 30 },
   { name: '铲屎官破产', icon: 'wallet', clue: '主人的钱包越来越轻', detail: '累计损失达到 10,000 元', earned: (a: Archive) => a.loss >= 10000 },
@@ -62,10 +66,11 @@ function validCard(card: CaseCard, total: number) {
 
 export function readArchive(saved?: Partial<Archive> | null): Archive {
   const archive: Archive = {
+    mint: saved?.mint === true, goldPaw: saved?.goldPaw === true,
     balance: count(saved?.balance ?? 0), cards: {}, fish: [], pranks: [], unseen: saved?.unseen === true, passing: saved?.passing === true,
     flatTicks: count(saved?.flatTicks ?? 0), cups: count(saved?.cups ?? 0), loss: count(saved?.loss ?? 0),
   }
-  for (const { id, fish } of levels) {
+  for (const { id, fish } of adventures) {
     const card = saved?.cards?.[id]
     if (card && validCard(card, fish.length)) archive.cards[id] = card
     if (Array.isArray(saved?.fish) && saved.fish.includes(id)) archive.fish.push(id)
@@ -77,6 +82,8 @@ export function readArchive(saved?: Partial<Archive> | null): Archive {
 // Only add unsaved runs to the snapshot, never two copies of the same lifetime totals.
 export function combineArchive(base: Archive, delta: Archive): Archive {
   return {
+    mint: base.mint || delta.mint,
+    goldPaw: base.goldPaw || delta.goldPaw,
     balance: Math.min(Number.MAX_SAFE_INTEGER, base.balance + delta.balance),
     cards: { ...delta.cards, ...base.cards },
     fish: [...new Set([...base.fish, ...delta.fish])],
@@ -101,6 +108,10 @@ export function archiveRun(run: RunState, by: Identity): Archive {
       ...by, title: level.title, stamp, mood, crimeNote, loss, pressure,
       stars, falls, fish: collectedIds.size, ms: Math.round(run.elapsedMs),
     }
+  }
+  if (run.prank instanceof Dispatch) {
+    entry.mint = run.prank.secret
+    entry.goldPaw = !run.prank.scanned
   }
   entry.unseen = run.prank instanceof DogWatch && !run.prank.spotted
   entry.passing = !collectedIds.size && !prankDone

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1664" height="1080" viewBox="0 0 1664 1080">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#62c2cf"/><stop offset=".67" stop-color="#fff0bd"/><stop offset="1" stop-color="#ffbf83"/>
+    </linearGradient>
+    <linearGradient id="mint" x2="0" y2="1">
+      <stop stop-color="#91ead1"/><stop offset=".5" stop-color="#4bbcaa"/><stop offset="1" stop-color="#218183"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#ffd786"/><stop offset="1" stop-color="#eb8d49"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".3" y2="1">
+      <stop stop-color="#306480"/><stop offset="1" stop-color="#78bbc3"/>
+    </linearGradient>
+    <linearGradient id="film" x2=".4" y2="1">
+      <stop stop-color="#fffefa"/><stop offset=".48" stop-color="#88f3fa"/><stop offset=".8" stop-color="#ffb2dc"/><stop offset="1" stop-color="#fffbbe"/>
+    </linearGradient>
+    <g id="cloud" fill="#fff8d7">
+      <path d="M0 50Q2 29 32 30Q44-12 86 14Q134-25 154 28Q190 23 198 50Z"/>
+      <rect x="59" y="59" width="166" height="8" rx="4"/>
+    </g>
+    <g id="block">
+      <path d="M0 304V45H17V28H80V0H89V45H120V107H168V76H244V304Z"/>
+      <path stroke="#fff4be" stroke-width="13" stroke-dasharray="16 20" d="M19 78H100M19 109H100M19 140H100M186 111H240M186 142H240"/>
+    </g>
+    <g id="tree" stroke="#886048" stroke-width="5">
+      <path d="M-50-116C-74-150-42-172-43-200C-38-269 25-271 37-212C38-181 83-141 46-106Q0-66-50-116Z" fill="#80b971"/>
+      <path d="M-45-165Q-38-197-28-217Q-13-244 8-239" stroke="#bde276" stroke-width="13" fill="none"/>
+      <path d="M0 0V-169M0-115L-25-144M0-92L29-138" fill="none" stroke-width="9"/>
+    </g>
+    <g id="paw">
+      <path d="M-24 8Q0-31 24 8C35 31 15 29 0 24S-35 34-24 8Z"/>
+      <ellipse cx="-31" cy="-6" rx="8" ry="12" transform="rotate(-23 -31 -6)"/>
+      <ellipse cx="31" cy="-6" rx="8" ry="12" transform="rotate(23 31 -6)"/>
+      <ellipse cx="-12" cy="-23" rx="9" ry="13"/><ellipse cx="12" cy="-23" rx="9" ry="13"/>
+    </g>
+    <pattern id="shops" width="356" height="242" patternUnits="userSpaceOnUse">
+      <rect width="356" height="242" fill="#efab72"/>
+      <path d="M14 201V42H340V201Z" fill="#ffdd95"/>
+      <path d="M34 210V85H320V210Z" fill="#69a3a0" stroke="#b56d4e" stroke-width="7"/>
+      <path d="M47 202L151 89H211L107 202M133 202L239 89H261L155 202" fill="#afdbbe"/>
+      <path d="M99 90V210M249 90V210" stroke="#fff0bf" stroke-width="10"/>
+      <path d="M13 51H341L353 92H1Z" fill="#ef7760"/>
+      <path d="M26 72H333" stroke="#fff0c5" stroke-width="41" stroke-dasharray="34 34"/>
+      <path d="M2 94H352" stroke="#b45645" stroke-width="6"/>
+    </pattern>
+    <pattern id="barcode" width="16" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 0V32M6 0V32M11 0V32" stroke="#583c38" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <!-- The street scrolls behind the truck. Keep the top clear for the story caption. -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect width="1664" height="720" fill="url(#sky)"/>
+    <circle cx="1454" cy="168" r="116" fill="#ffefac" opacity=".48"/>
+    <circle cx="1454" cy="168" r="93" fill="#fff7bc"/>
+    <use xlink:href="#cloud" x="104" y="80"/><use xlink:href="#cloud" x="419" y="155"/>
+    <use xlink:href="#cloud" x="916" y="94"/><use xlink:href="#cloud" x="1508" y="178"/>
+    <g fill="#e1a686" opacity=".54">
+      <use xlink:href="#block" x="0" y="187"/><use xlink:href="#block" x="258" y="141"/>
+      <use xlink:href="#block" x="520" y="224"/><use xlink:href="#block" x="792" y="180"/>
+      <use xlink:href="#block" x="1050" y="125"/><use xlink:href="#block" x="1312" y="220"/>
+      <use xlink:href="#block" x="1540" y="141"/>
+    </g>
+    <rect y="284" width="1664" height="213" fill="url(#shops)"/>
+    <rect y="281" width="1664" height="15" fill="#bd634c"/>
+    <rect y="285" width="1664" height="6" fill="#fff0aa"/>
+    <rect y="448" width="1664" height="48" fill="#e6a66d"/>
+    <use xlink:href="#tree" x="77" y="486"/><use xlink:href="#tree" x="369" y="484"/>
+    <use xlink:href="#tree" x="707" y="485"/><use xlink:href="#tree" x="1072" y="485"/>
+    <use xlink:href="#tree" x="1602" y="486"/>
+    <path d="M0 464H1664V509H0Z" fill="#ffc986"/>
+    <path d="M0 464H1664" stroke="#ffefaf" stroke-width="9"/>
+    <path d="M0 493H1664" stroke="#cd8660" stroke-width="16" stroke-dasharray="68 68"/>
+    <path d="M0 504H1664V720H0Z" fill="#a56d62"/>
+    <path d="M0 511H1664M0 682H1664" stroke="#ffc688" stroke-width="8"/>
+    <path d="M0 530H1664V644H0Z" fill="#b77b66"/>
+    <path d="M0 0H1664V505H0Z" fill="#ffeab8" opacity=".2"/>
+  </g>
+  <!-- Delivery truck. The box front hides the cat until it pops up. -->
+  <g transform="translate(0 730)" stroke="#543235" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="46" y="202" width="705" height="65" rx="20" fill="#664547"/>
+    <path d="M470 225V47Q470 9 513 9H605Q654 9 674 58L712 141L754 152Q784 158 784 191V249H466Z" fill="url(#mint)"/>
+    <path d="M493 56Q493 36 516 36H605Q635 36 649 66L680 137H493Z" fill="url(#glass)" stroke-width="6"/>
+    <path d="M518 129L588 43H611L541 129M563 129L627 51L637 61L581 129" fill="#d6ffed" opacity=".63" stroke="none"/>
+    <path d="M496 155V225H581M635 145V180" stroke="#175c68" stroke-width="5" fill="none"/>
+    <rect x="513" y="160" width="37" height="10" rx="5" fill="#ffdda1" stroke-width="4"/>
+    <path d="M684 125L711 115" fill="none"/>
+    <rect x="698" y="83" width="25" height="45" rx="11" fill="#ffba58" stroke-width="6"/>
+    <rect x="744" y="181" width="40" height="33" rx="12" fill="#fff6aa" stroke-width="5"/>
+    <rect x="729" y="229" width="65" height="28" rx="10" fill="#ffb152"/>
+    <rect x="17" y="186" width="457" height="55" rx="12" fill="url(#mint)"/>
+    <path d="M34 203H450" stroke="#a4f6da" stroke-width="6"/>
+    <rect x="9" y="217" width="42" height="32" rx="8" fill="#ed6952" stroke-width="6"/>
+    <path d="M64 262A77 77 0 0 1 218 262M563 262A77 77 0 0 1 717 262" fill="#443341"/>
+    <rect x="34" y="59" width="422" height="132" rx="10" fill="url(#paper)"/>
+    <path d="M43 175H447V185H43Z" fill="#bd6139" stroke="none"/>
+    <path d="M200 64H276V136L254 124L239 135L222 124L200 136Z" fill="#fff0ad" stroke="#cb8545" stroke-width="3"/>
+    <path d="M33 59L5 22H203L239 59L278 22H479L456 59" fill="#ffe29b"/>
+    <path d="M44 69H444" stroke="#fff1b5" stroke-width="5"/>
+    <g transform="translate(70 86) rotate(-5)" stroke-width="4">
+      <rect width="102" height="76" rx="6" fill="#fff7d7"/>
+      <path d="M11 14H78M11 25H47"/>
+      <rect x="10" y="38" width="80" height="27" fill="url(#barcode)" stroke="none"/>
+    </g>
+    <use xlink:href="#paw" transform="translate(366 129) rotate(12)" fill="#a05035" stroke="none"/>
+    <path d="M298 219H400M285 219H263" stroke="#d1fff0" stroke-width="6"/>
+  </g>
+  <g transform="translate(890 800)" stroke="#462e35" stroke-width="7">
+    <circle r="61" fill="#514053"/><circle r="43" fill="#ffda94"/>
+    <path d="M-36 0H36M0-36V36" stroke="#e89750" stroke-width="12"/>
+    <circle r="18" fill="#5ec4b2"/>
+  </g>
+  <g transform="translate(1030 800)" stroke-linecap="round">
+    <circle r="55" fill="#9df5fe" fill-opacity=".36" stroke="url(#film)" stroke-width="7"/>
+    <path d="M-41-9Q-36-32-16-38" stroke="white" stroke-width="10" fill="none"/>
+    <circle cx="2" cy="-42" r="5" fill="white"/>
+    <path d="M13 41Q31 36 37 22" stroke="#ffedd6" stroke-width="6" fill="none"/>
+  </g>
+</svg>

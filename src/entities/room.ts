@@ -1,3 +1,4 @@
+import { drawParcel } from './parcel'
 import { drawChristmas } from './christmas'
 import { drawStore } from './store'
 import { drawGarden } from './garden'
@@ -27,7 +28,9 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
   const prop = (x: number, y: number, frame: string) => scene.add.image(x, y, 'props', frame)
   const { checkpoint, goal, water } = level
   const balcony = level.id === 'balcony'
-  if (balcony || level.id === 'christmas' || level.id === 'garden' || level.id === 'store') scene.add.image(0, 0, level.id).setOrigin(0).setScrollFactor(0.5, 1)
+  if (level.id === 'parcel') {
+    for (let i = 0; i < 2; i++) scene.add.image(i * 2560, 0, 'parcel').setOrigin(0).setScrollFactor(.5, 1)
+  } else if (balcony || level.id === 'christmas' || level.id === 'garden' || level.id === 'store') scene.add.image(0, 0, level.id).setOrigin(0).setScrollFactor(0.5, 1)
   else for (let i = 0; i < 2; i++) {
     scene.add.image(viewport.width * i, 0, level.id).setOrigin(0).setFlipX(i === 1)
       .setDisplaySize(viewport.width, viewport.height).setScrollFactor(0.5, 1)
@@ -48,6 +51,7 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
     const group = scene.add.container(spot.x, spot.y, [ledge, body, bubbleBg, bubble]).setScrollFactor(0).setVisible(false)
     return { group, body, baseX: spot.x, baseY: spot.y }
   })
+  const parcel = level.id === 'parcel' ? drawParcel(scene, level, slides) : undefined
   const christmas = level.id === 'christmas' ? drawChristmas(scene, level) : undefined
   const store = level.id === 'store' ? drawStore(scene, level) : undefined
   const garden = level.id === 'garden' ? drawGarden(scene, level) : undefined
@@ -70,17 +74,18 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
   }
   let check: Phaser.GameObjects.Graphics | undefined
   if (checkpoint) {
-    prop(checkpoint.x, checkpoint.y + 8, 'rug')
-    const flag = scene.add.image(checkpoint.x - 126, checkpoint.y, 'signs', 'flag').setOrigin(0, 1)
+    const mat = prop(checkpoint.x, checkpoint.y + 8, 'rug')
+    if (parcel) mat.setScale(.61, .72)
+    const flag = scene.add.image(checkpoint.x - (parcel ? 100 : 126), checkpoint.y, 'signs', 'flag').setOrigin(0, 1)
     check = scene.add.graphics().setPosition(flag.x + 22, flag.y - 8)
     check.lineStyle(6, 0x25877e).lineBetween(11, -96, 19, -88).lineBetween(19, -88, 34, -102)
   }
   const spill = water.x + water.width / 2
-  const puddle = balcony || store ? undefined : prop(spill, water.y - 2, 'water')
-  const warning = balcony || store ? undefined : scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
+  const puddle = balcony || store || parcel ? undefined : prop(spill, water.y - 2, 'water')
+  const warning = balcony || store || parcel ? undefined : scene.add.image(spill, water.y - 66, 'signs', 'warning').setScale(0.8)
 
   const fish = level.fish.map(({ x, y, id }) => {
-    const hidden = id === 'fish3' || id === 'under'
+    const hidden = id === 'low' || id === 'fish3' || id === 'under'
     const icon = prop(x, y, 'fish').setScale(hidden ? 0.73 : 1)
     return { icon, id, y, hidden }
   })
@@ -95,7 +100,8 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
   const robot = 'robot' in level ? drawRobot(scene, level, prop) : undefined
   const camera = scene.cameras.main.setBounds(0, 0, level.worldBounds.width, viewport.height)
 
-  return (run: RunState, x: number) => {
+  return (run: RunState, x: number, y: number) => {
+    parcel?.(run, x, y)
     christmas?.(run)
     store?.(run)
     garden?.(run)
@@ -107,7 +113,9 @@ export function drawRoom(scene: Scene, level: PlayableLevel, slides: Map<string,
     puddle?.setVisible(phase === 'on')
     const t = reduced ? 0 : run.elapsedMs / 280
     const scroll = Math.max(0, Math.min(x - viewport.width * 0.4, level.worldBounds.width - viewport.width))
-    camera.setScroll(Math.round(scroll), 0)
+    // Keep the printer and the parcel in frame together while the cat circles the box.
+    const hold = level.id === 'parcel' ? Math.max(0, Math.min((x - 3500) * .4, 288, (4950 - x) * .5)) : 0
+    camera.setScroll(Math.round(scroll - hold), 0)
     check?.setVisible(run.checkpoint === checkpoint)
     for (const { icon, y, id, hidden } of fish) {
       icon.setVisible(!run.collectedIds.has(id))
