@@ -98,8 +98,17 @@ export interface MarketLevel extends RoomLayout {
   crates: Item[]
 }
 
+export interface RoofLevel extends RoomLayout {
+  id: 'roof'
+  dock: Item
+  mirrors: [Item, Item]
+  vents: number[]
+  shelters: number[]
+  sink: Item & { width: number }
+}
+
 // The original five stages remain the fixed challenge route.
-export type AdventureLevel = LevelDefinition | ParcelLevel | SudsLevel | ClinicLevel | MarketLevel
+export type AdventureLevel = LevelDefinition | ParcelLevel | SudsLevel | ClinicLevel | MarketLevel | RoofLevel
 export type PlayableLevel = AdventureLevel | ChristmasLevel
 
 export const lounge: RobotLevel = {
@@ -148,6 +157,7 @@ export function validateLevel(level: PlayableLevel) {
   if (!id.trim() || !positive(width) || !positive(height)) throw new Error('Invalid level bounds or ID')
 
   const props = level.id === 'clinic' ? [level.wardMat, level.dock, level.toy, level.dog, level.bell, level.key, level.door, ...level.cages, level.alarm] :
+    level.id === 'roof' ? [level.dock, ...level.mirrors] :
     level.id === 'market' ? [level.dock, level.grill, ...level.crates] :
     level.id === 'suds' ? [level.dock, ...level.bottles, level.washer] :
     level.id === 'parcel' ? [level.dock, ...level.scanners, level.lever, level.box, level.printer, level.secret] :
@@ -183,6 +193,10 @@ export function validateLevel(level: PlayableLevel) {
       level.bell.x < level.key.x && level.key.x < level.door.x && level.door.x < level.wardMat.x &&
       level.cages.every(c => c.x > level.wardMat.x && c.x < level.alarm.x) &&
       level.alarm.x < level.dock.x && level.dock.x < water.x)) throw new Error('Invalid clinic route')
+  } else if (level.id === 'roof') {
+    if (!(level.checkpoint.x < level.mirrors[0].x && level.mirrors[0].x < level.sink.x &&
+      level.sink.x < level.dock.x && level.dock.x < water.x && water.x < level.mirrors[1].x &&
+      level.mirrors[1].x < goal.x)) throw new Error('Invalid rooftop route')
   } else if (level.id === 'market') {
     if (!(level.sink && level.checkpoint.x < level.sink.x && level.sink.x < level.grill.x &&
       level.grill.x < level.dock.x && level.dock.x < water.x && water.x < goal.x)) throw new Error('Invalid market route')
@@ -234,7 +248,7 @@ export function validateLevel(level: PlayableLevel) {
   if (water.timing && !Object.values(water.timing).every(positive)) throw new Error('Invalid water timing')
 
   const supportedPoints = [spawn, goal]
-  if (level.id === 'clinic' || level.id === 'market') supportedPoints.push(...props)
+  if (level.id === 'clinic' || level.id === 'market' || level.id === 'roof') supportedPoints.push(...props)
   if (checkpoint) supportedPoints.push(checkpoint)
   if (level.id === 'suds') supportedPoints.push(level.dock, ...level.bottles, level.washer)
   if (level.id === 'parcel') supportedPoints.push(level.dock, level.lever, level.box, level.printer, level.secret)

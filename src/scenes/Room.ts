@@ -2,6 +2,7 @@ import { unlockChristmasPhoto } from '../systems/photoSettings'
 import { bindCamera } from './camera'
 import { isChallengeLevel, levelMusic } from '../levels'
 import { Clinic } from '../systems/clinic'
+import { Rooftop } from '../systems/roof'
 import { Market } from '../systems/market'
 import { WashCycle } from '../systems/suds'
 import { Dispatch, scanHits } from '../systems/dispatch'
@@ -47,7 +48,7 @@ export class Room extends Scene {
     const cup = race?.mode === 'all'
     const rival = race?.target
     const challenge = race?.target?.scores[race.done.length]
-    const next = race && !cup ? null : ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: race ? null : 'parcel', parcel: 'suds', suds: 'clinic', clinic: 'market', market: null, christmas: null } as const)[level.id]
+    const next = race && !cup ? null : ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: race ? null : 'parcel', parcel: 'suds', suds: 'clinic', clinic: 'market', market: 'roof', roof: null, christmas: null } as const)[level.id]
     const room = document.querySelector<HTMLElement>('#room')!
     const find = (selector: string) => room.querySelector<HTMLElement>(selector)!
     const landing = find('#landing')
@@ -62,7 +63,7 @@ export class Room extends Scene {
     const ending = find('#ending')
     room.setAttribute('aria-label', level.chapter)
     room.classList.toggle('tutorial', level.id === 'lounge' || level.id === 'christmas')
-    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', parcel: '快递站位置', suds: '洗衣店位置', clinic: '医院位置', market: '夜市位置', store: '便利店位置', christmas: '雪地位置' }[level.id])
+    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', parcel: '快递站位置', suds: '洗衣店位置', clinic: '医院位置', market: '夜市位置', roof: '屋顶位置', store: '便利店位置', christmas: '雪地位置' }[level.id])
     const target = find('#target')
     target.hidden = !race
     if (race) {
@@ -82,7 +83,7 @@ export class Room extends Scene {
     socks.hidden = level.id !== 'clinic' && level.id !== 'suds' && level.id !== 'balcony' && level.id !== 'christmas'
     setText(find('.chapter'), level.chapter)
     find('#next').hidden = !next
-    if (next) setText(find('#next'), '下一关 · ' + { kitchen: '厨房', balcony: '阳台', garden: '花园', store: '便利店', parcel: '快递大逃亡', suds: '泡泡洗衣店', clinic: '宠物医院惊魂', market: '夜市大作战' }[next])
+    if (next) setText(find('#next'), '下一关 · ' + { kitchen: '厨房', balcony: '阳台', garden: '花园', store: '便利店', parcel: '快递大逃亡', suds: '泡泡洗衣店', clinic: '宠物医院惊魂', market: '夜市大作战', roof: '屋顶上的猫' }[next])
     find('#again').classList.toggle('primary', !next)
     const world = this.physics.world
     const { width, height } = level.worldBounds
@@ -117,7 +118,7 @@ export class Room extends Scene {
     const gate = level.id === 'store' || level.id === 'clinic' ? this.physics.add.collider(body, this.physics.add.staticBody(
       level.door.x - checkout.doorWidth / 2, 0, checkout.doorWidth, level.door.y)) : undefined
     const renderRoom = drawRoom(this, level, slides, player.cat)
-    const finale = level.id === 'store' && !race
+    const finale = (level.id === 'store' || level.id === 'roof') && !race
     let stopStory: (() => void) | undefined
     const clearStory = () => {
       stopStory?.()
@@ -309,7 +310,10 @@ export class Room extends Scene {
         play('bell')
       }
       const chasing = market?.phase === 'chasing'
-      const caught = market?.observe(feet.x)
+      const rooftop = run.prank instanceof Rooftop ? run.prank : undefined
+      const attempts = rooftop?.attempts
+      const caught = market?.observe(feet.x) || rooftop?.observe(feet, cat.flat, ms)
+      if (rooftop && rooftop.attempts !== attempts) run.checkpoint = rooftop.level.dock
       if (!chasing && market?.phase === 'chasing') {
         run.checkpoint = market.level.dock
         play('bark')
@@ -319,9 +323,10 @@ export class Room extends Scene {
       const scanned = level.id === 'parcel' && scanHits(level, feet, cat.flat)
       if (scanned && dispatch) dispatch.scanned = true
       if (noticed || caught || scanned || spotted || inWater(level, feet, run.elapsedMs)) {
-        play(noticed || scanned ? 'punch' : spotted || caught ? 'bark' : 'splash')
+        play(noticed || scanned || (rooftop && caught) ? 'punch' : spotted || caught ? 'bark' : 'splash')
         clinic?.resetToy()
         market?.retryChase()
+        rooftop?.retry()
         run.falls++
         respawn(true)
         return
@@ -398,10 +403,13 @@ export class Room extends Scene {
       cat.setFlat(stayHidden || input.active('flatten') || (cat.flat && blockedAbove(feet, level.platforms)))
       if (cat.flat) run.flatTicks++
       const dispatch = run.prank instanceof Dispatch ? run.prank : undefined
-      const climber = dispatch ?? wash
+      const climbing = run.prank instanceof Rooftop ? run.prank : dispatch
+      const climber = climbing ?? wash
       const grip = climber?.grasp(feet, !!surface, cat.flat, Number(input.active('right')) - Number(input.active('left')))
       const { speed, jump, punch } = input.step(!!surface || !!grip, ms, cat.flat)
-      const motion = wash ? wash.move(feet, speed, jump, ms, cat.flat) : dispatch?.move(feet, speed, jump, ms)
+      const motion = wash ? wash.move(feet, speed, jump, ms, cat.flat) :
+        climbing instanceof Rooftop ? climbing.move(feet, speed, jump, ms, body.velocity.y < 0) :
+        dispatch?.move(feet, speed, jump, ms)
       cat.turn(motion && grip && jump ? motion.vx : speed)
       body.setVelocityX(motion?.vx ?? speed)
       if (motion?.vy !== undefined) body.setVelocityY(motion.vy)
@@ -441,7 +449,7 @@ export class Room extends Scene {
     const suspend = () => {
       if (run.finished || world.isPaused) return
       checkpoint()
-      stayHidden = run.prank instanceof DogWatch && run.prank.hiddenAt !== undefined
+      stayHidden = run.prank instanceof Rooftop ? run.prank.sheltered : run.prank instanceof DogWatch && run.prank.hiddenAt !== undefined
       freeze()
       pauseMusic()
       pause.hidden = false

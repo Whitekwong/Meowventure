@@ -607,6 +607,13 @@ kbd:nth-child(n+3) { margin-left: .7em; }
   75% { scale: .9; opacity: 1; }
   to { scale: 1; }
 }
+#new-box {
+  position: absolute;
+  right: 5.5cqw;
+  bottom: 3cqw;
+  font: bold 2.24cqw system-ui, sans-serif;
+  background: #ffd58a;
+}
 #epilogue {
   font-size: 3.1cqw;
   text-align: center;
@@ -968,14 +975,14 @@ html.zoomed #breeds label {
   font: bold 2.1cqw/1.6 system-ui, sans-serif;
 }
 .dispatch-note p { margin: 0; color: #18655e; font-size: 1.85cqw; }
-#parcel, #suds, #clinic, #market { font: bold 2.25cqw system-ui, sans-serif; }
-#room:is([aria-label^="第六关"], [aria-label^="第七关"], [aria-label^="第八关"], [aria-label^="第九关"]) #goal { font: bold 1.75cqw system-ui, sans-serif; }
-#room:is([aria-label^="第六关"], [aria-label^="第七关"], [aria-label^="第八关"], [aria-label^="第九关"]) :is(.chapter, #title) { font-family: system-ui, sans-serif; }
+#parcel, #suds, #clinic, #market, #roof { font: bold 2.25cqw system-ui, sans-serif; }
+#room:is([aria-label^="第六关"], [aria-label^="第七关"], [aria-label^="第八关"], [aria-label^="第九关"], [aria-label^="第十关"]) #goal { font: bold 1.75cqw system-ui, sans-serif; }
+#room:is([aria-label^="第六关"], [aria-label^="第七关"], [aria-label^="第八关"], [aria-label^="第九关"], [aria-label^="第十关"]) :is(.chapter, #title) { font-family: system-ui, sans-serif; }
 
 .chapters:has(#clinic:nth-child(7 of :not([hidden]))) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   & > button { font: bold 1.88cqw system-ui, sans-serif; padding: 0; }
-  & > #clinic { grid-column: auto; width: 100%; }
+  & > #clinic, & > #roof { grid-column: auto; width: 100%; }
 }
 
 /* In manual landscape leave the top-right grid cell for the rotation control. */
@@ -1312,4 +1319,19 @@ html.zoomed #breeds label {
 @container (width < 760px) {
   #photo-tools:has(#photo-hud:not([hidden])) #photo-title { display: none; }
   #capture-tools button { padding-inline: 1.2cqw; }
+}
+
+/* All nine shortcuts fill the three rows. Share the album row with Rotate. */
+[data-view="rotated"] .chapters:has(> #roof:nth-child(9 of :not([hidden]))) .collections {
+  grid-column: 1 / 3;
+  & button { font: bold 1.87cqw system-ui, sans-serif; padding: 0; }
+  & svg { display: none; }
+}
+#home:not([hidden]):has(.chapters:not([hidden]) > #roof:nth-child(9 of :not([hidden]))) ~ #restore {
+  bottom: 8%;
+}
+@container (width < 720px) {
+  #home:not([hidden]):has(.chapters:not([hidden]) > #roof:nth-child(9 of :not([hidden]))) ~ #restore {
+    bottom: 5%;
+  }
 }

@@ -1,4 +1,4 @@
-import { achievements, combineArchive, readArchive } from './archive'
+import { achievements, actTwoBill, combineArchive, readArchive } from './archive'
 import { actTwo, adventures, levels } from '../levels'
 import type { AdventureLevel } from '../levels/lounge'
 
@@ -101,6 +101,7 @@ export function saveResult(id: LevelId, bestStars: number, bestTimeMs: number, e
   if (entry.goldPaw && !archive.goldPaw) discoveries.push('金爪 · 未被扫描')
   if (entry.bubblePaw && !archive.bubblePaw) discoveries.push('金爪 · 连踩五泡')
   if (entry.clinicPaw && !archive.clinicPaw) discoveries.push('金爪 · 无声潜行')
+  if (entry.roofPaw && !archive.roofPaw) discoveries.push('金爪 · 雨夜无伤')
   if (entry.marketPaw && !archive.marketPaw) discoveries.push('金爪 · 一次逃脱')
   if (entry.mint && !archive.mint) discoveries.push('发现猫薄荷仓')
   const earned = achievements.filter(a => !a.earned(archive) && a.earned(updated))
@@ -113,5 +114,6 @@ export function saveResult(id: LevelId, bestStars: number, bestTimeMs: number, e
       unsaved = readArchive()
     } catch { /* Retry all pending levels on the next finish. */ }
   }
-  return { best, discoveries, rewards: { id, balance: updated.balance, unlocked, replay: !!previous } }
+  const bill = id === 'roof' ? actTwoBill(updated) : undefined
+  return { best, discoveries, rewards: { id, balance: updated.balance, unlocked, replay: !!previous, bill } }
 }

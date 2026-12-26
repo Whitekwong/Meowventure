@@ -33,7 +33,7 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
       ? `鱼干 ${progress.archive.balance} · 纪念品 ${progress.souvenirs.length}/6`
       : `鱼干 ${progress.archive.balance} · 仅本页有效`
     if (second) {
-      get('#career-rank').textContent = progress.archive.marketPaw ? '金爪 · 一次逃脱' :
+      get('#career-rank').textContent = progress.archive.roofPaw ? '金爪 · 雨夜无伤' : progress.archive.marketPaw ? '金爪 · 一次逃脱' :
         progress.archive.clinicPaw ? '金爪 · 无声潜行' : progress.archive.bubblePaw ? '金爪 · 连踩五泡' : progress.archive.goldPaw ? '金爪 · 无痕' : '猫猫出逃记'
       const scores = actTwo.flatMap(({ id }) => records[id]?.bestStars ?? [])
       get('#career-totals').textContent = `通关 ${scores.length}/${actTwo.length}　星星 ${scores.reduce((a, b) => a + b, 0)}/${actTwo.length * 3}`
@@ -69,7 +69,8 @@ export function bindCareer(home: HTMLElement, identity: () => Identity, enter: (
         (progress.archive.goldPaw ? '　✓ 无痕' : '　金爪 · 躲过扫描') +
         (progress.archive.bubblePaw ? '　✓ 连踩五泡' : '　金爪 · 连踩五泡') +
         (progress.archive.clinicPaw ? '　✓ 无声潜行' : '　金爪 · 躲过护士') +
-        (progress.archive.marketPaw ? '　✓ 一次逃脱' : '　金爪 · 一次逃脱')
+        (progress.archive.marketPaw ? '　✓ 一次逃脱' : '　金爪 · 一次逃脱') +
+        (progress.archive.roofPaw ? '　✓ 雨夜无伤' : '　金爪 · 雨夜无伤')
       story.append(secret)
       list.append(story)
     }
