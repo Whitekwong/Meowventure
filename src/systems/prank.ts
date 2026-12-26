@@ -1,6 +1,11 @@
 import { actions, cupMotion as motion } from '../config/game'
 import { lounge, type RobotLevel, type Point } from '../levels/lounge'
 
+export function canReach(feet: Point, facing: number, item: Point) {
+  const distance = (item.x - feet.x) * facing
+  return distance >= 0 && distance <= actions.punchReach && Math.abs(item.y - feet.y) < 30
+}
+
 type Phase = 'ready' | 'flying' | 'missed' | 'caught'
 
 export class Prank {

@@ -3,7 +3,14 @@ import { actions, catBody, checkout, viewport, watch } from '../config/game.ts'
 export type Point = { x: number; y: number }
 type Size = { width: number; height: number }
 type Item = Point & { id: string }
-type Platform = Item & Size & { climb?: boolean | 'right'; lift?: number; label: string; art?: string; slide?: { axis?: 'y'; range: number; speed: number } }
+type Platform = Item & Size & {
+  label: string
+  art?: string
+  oneWay?: boolean
+  climb?: boolean | 'right'
+  lift?: number
+  slide?: { axis?: 'y'; range: number; speed: number }
+}
 
 // Platform positions are top-left, fish are centered and other points are feet.
 interface RoomLayout {
@@ -71,8 +78,28 @@ export interface SudsLevel extends RoomLayout {
   washer: Item
 }
 
+export interface ClinicLevel extends RoomLayout {
+  id: 'clinic'
+  wardMat: Item
+  dock: Item
+  toy: Item
+  dog: Item
+  bell: Item
+  key: Item
+  door: Item
+  cages: Item[]
+  alarm: Item
+}
+
+export interface MarketLevel extends RoomLayout {
+  id: 'market'
+  dock: Item
+  grill: Item
+  crates: Item[]
+}
+
 // The original five stages remain the fixed challenge route.
-export type AdventureLevel = LevelDefinition | ParcelLevel | SudsLevel
+export type AdventureLevel = LevelDefinition | ParcelLevel | SudsLevel | ClinicLevel | MarketLevel
 export type PlayableLevel = AdventureLevel | ChristmasLevel
 
 export const lounge: RobotLevel = {
@@ -110,7 +137,7 @@ export const lounge: RobotLevel = {
 
 export function blockedAbove(point: Point, platforms: Platform[]) {
   const half = catBody.width / 2
-  return platforms.some(p => !p.slide && !p.lift && p.x < point.x + half && p.x + p.width > point.x - half &&
+  return platforms.some(p => !p.oneWay && !p.slide && !p.lift && p.x < point.x + half && p.x + p.width > point.x - half &&
     p.y < point.y && p.y + p.height > point.y - catBody.height)
 }
 
@@ -120,7 +147,9 @@ export function validateLevel(level: PlayableLevel) {
   const positive = (n: number) => Number.isFinite(n) && n > 0
   if (!id.trim() || !positive(width) || !positive(height)) throw new Error('Invalid level bounds or ID')
 
-  const props = level.id === 'suds' ? [level.dock, ...level.bottles, level.washer] :
+  const props = level.id === 'clinic' ? [level.wardMat, level.dock, level.toy, level.dog, level.bell, level.key, level.door, ...level.cages, level.alarm] :
+    level.id === 'market' ? [level.dock, level.grill, ...level.crates] :
+    level.id === 'suds' ? [level.dock, ...level.bottles, level.washer] :
     level.id === 'parcel' ? [level.dock, ...level.scanners, level.lever, level.box, level.printer, level.secret] :
     level.id === 'christmas' ? level.bells :
     level.id === 'balcony' ? level.socks :
@@ -149,7 +178,15 @@ export function validateLevel(level: PlayableLevel) {
     }
   }
   if (!positive(water.width) || water.x + water.width > width) throw new Error('Invalid hazard')
-  if (level.id === 'suds') {
+  if (level.id === 'clinic') {
+    if (level.cages.length !== 3 || !(level.toy.x < level.dog.x && level.dog.x < level.bell.x &&
+      level.bell.x < level.key.x && level.key.x < level.door.x && level.door.x < level.wardMat.x &&
+      level.cages.every(c => c.x > level.wardMat.x && c.x < level.alarm.x) &&
+      level.alarm.x < level.dock.x && level.dock.x < water.x)) throw new Error('Invalid clinic route')
+  } else if (level.id === 'market') {
+    if (!(level.sink && level.checkpoint.x < level.sink.x && level.sink.x < level.grill.x &&
+      level.grill.x < level.dock.x && level.dock.x < water.x && water.x < goal.x)) throw new Error('Invalid market route')
+  } else if (level.id === 'suds') {
     if (level.bottles.length !== 3 || platforms.filter(p => p.lift).length < 5 ||
       !(level.checkpoint.x < level.sink.x && level.washer.x < level.dock.x && level.dock.x < water.x &&
         water.x + water.width < goal.x)) throw new Error('Invalid wash route')
@@ -197,6 +234,7 @@ export function validateLevel(level: PlayableLevel) {
   if (water.timing && !Object.values(water.timing).every(positive)) throw new Error('Invalid water timing')
 
   const supportedPoints = [spawn, goal]
+  if (level.id === 'clinic' || level.id === 'market') supportedPoints.push(...props)
   if (checkpoint) supportedPoints.push(checkpoint)
   if (level.id === 'suds') supportedPoints.push(level.dock, ...level.bottles, level.washer)
   if (level.id === 'parcel') supportedPoints.push(level.dock, level.lever, level.box, level.printer, level.secret)

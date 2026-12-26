@@ -14,6 +14,8 @@ export interface CrimeReport {
 }
 
 const crimeBills: Record<PlayableLevel['id'], { prankAct: string; prankCost: number; prankPressure: number }> = {
+  clinic: { prankAct: '放走三只病号，护士追到夜市', prankCost: 520, prankPressure: 48 },
+  market: { prankAct: '烤鱼引来大黄狗，西瓜撞走奶茶车', prankCost: 688, prankPressure: 56 },
   suds: { prankAct: '打翻三瓶洗涤剂，泡沫漫上整条街', prankCost: 398, prankPressure: 42 },
   parcel: { prankAct: '撞坏扫描机，327 件包裹原路退回', prankCost: 327, prankPressure: 39 },
   christmas: { prankAct: '半夜敲响三只铃铛，点亮圣诞树', prankCost: 25, prankPressure: 12 },

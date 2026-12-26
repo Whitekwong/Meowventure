@@ -1,5 +1,8 @@
 import { unlockChristmasPhoto } from '../systems/photoSettings'
 import { bindCamera } from './camera'
+import { isChallengeLevel, levelMusic } from '../levels'
+import { Clinic } from '../systems/clinic'
+import { Market } from '../systems/market'
 import { WashCycle } from '../systems/suds'
 import { Dispatch, scanHits } from '../systems/dispatch'
 import { freight } from '../levels/parcel'
@@ -44,7 +47,7 @@ export class Room extends Scene {
     const cup = race?.mode === 'all'
     const rival = race?.target
     const challenge = race?.target?.scores[race.done.length]
-    const next = race && !cup ? null : ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: race ? null : 'parcel', parcel: 'suds', suds: null, christmas: null } as const)[level.id]
+    const next = race && !cup ? null : ({ lounge: 'kitchen', kitchen: 'balcony', balcony: 'garden', garden: 'store', store: race ? null : 'parcel', parcel: 'suds', suds: 'clinic', clinic: 'market', market: null, christmas: null } as const)[level.id]
     const room = document.querySelector<HTMLElement>('#room')!
     const find = (selector: string) => room.querySelector<HTMLElement>(selector)!
     const landing = find('#landing')
@@ -59,7 +62,7 @@ export class Room extends Scene {
     const ending = find('#ending')
     room.setAttribute('aria-label', level.chapter)
     room.classList.toggle('tutorial', level.id === 'lounge' || level.id === 'christmas')
-    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', parcel: '快递站位置', suds: '洗衣店位置', store: '便利店位置', christmas: '雪地位置' }[level.id])
+    position.setAttribute('aria-label', { lounge: '客厅位置', kitchen: '厨房位置', balcony: '阳台位置', garden: '花园位置', parcel: '快递站位置', suds: '洗衣店位置', clinic: '医院位置', market: '夜市位置', store: '便利店位置', christmas: '雪地位置' }[level.id])
     const target = find('#target')
     target.hidden = !race
     if (race) {
@@ -67,7 +70,7 @@ export class Room extends Scene {
       setText(target, prefix + (challenge ? '好友 ' + scoreText(challenge) : '发起挑战'))
     }
     const share = find('#challenge')
-    share.hidden = level.id === 'suds' || level.id === 'parcel' || level.id === 'christmas' || cup && !!next
+    share.hidden = !isChallengeLevel(level.id) || cup && !!next
     setText(share, rival ? '回敬好友' : '好友挑战')
     const again = find('#again')
     again.hidden = cup && !!next
@@ -76,10 +79,10 @@ export class Room extends Scene {
     board.hidden = !cup
     result.classList.toggle('cup', cup)
     const socks = find('#socks')
-    socks.hidden = level.id !== 'suds' && level.id !== 'balcony' && level.id !== 'christmas'
+    socks.hidden = level.id !== 'clinic' && level.id !== 'suds' && level.id !== 'balcony' && level.id !== 'christmas'
     setText(find('.chapter'), level.chapter)
     find('#next').hidden = !next
-    if (next) setText(find('#next'), '下一关 · ' + { kitchen: '厨房', balcony: '阳台', garden: '花园', store: '便利店', parcel: '快递大逃亡', suds: '泡泡洗衣店' }[next])
+    if (next) setText(find('#next'), '下一关 · ' + { kitchen: '厨房', balcony: '阳台', garden: '花园', store: '便利店', parcel: '快递大逃亡', suds: '泡泡洗衣店', clinic: '宠物医院惊魂', market: '夜市大作战' }[next])
     find('#again').classList.toggle('primary', !next)
     const world = this.physics.world
     const { width, height } = level.worldBounds
@@ -105,12 +108,13 @@ export class Room extends Scene {
       } else {
         platform = this.physics.add.staticBody(p.x, p.y, p.width, p.height)
       }
+      if (p.oneWay) platform.checkCollision.down = platform.checkCollision.left = platform.checkCollision.right = false
       this.physics.add.collider(body, platform, () => {
         if (Math.abs(body.bottom - platform.y) < 0.01 && body.onFloor()) surface = p
       })
     }
 
-    const gate = level.id === 'store' ? this.physics.add.collider(body, this.physics.add.staticBody(
+    const gate = level.id === 'store' || level.id === 'clinic' ? this.physics.add.collider(body, this.physics.add.staticBody(
       level.door.x - checkout.doorWidth / 2, 0, checkout.doorWidth, level.door.y)) : undefined
     const renderRoom = drawRoom(this, level, slides, player.cat)
     const finale = level.id === 'store' && !race
@@ -140,12 +144,13 @@ export class Room extends Scene {
 
     const refresh = () => {
       const x = body.center.x
-      renderRoom(run, x, body.bottom)
+      renderRoom(run, x, body.bottom, cat.facing)
       if (position.value !== x) position.value = x
       const duration = `PT${(run.elapsedMs / 1000).toFixed(1)}S`
       if (timer.dateTime !== duration) timer.dateTime = duration
       setText(timer, clock(spent + run.elapsedMs))
       setText(count, `${run.collectedIds.size}/${level.fish.length}`)
+      if (run.prank instanceof Clinic) setText(socks, (run.prank.key ? '钥匙 ✓' : '笼门') + ' ' + run.prank.opened.size + '/3')
       if (run.prank instanceof WashCycle) setText(socks, `洗涤剂 ${run.prank.tipped.size}/3`)
       if (run.prank instanceof Bells) setText(socks, `铃铛 ${run.prank.rung.size}/3`)
       if (run.prank instanceof Laundry) setText(socks, `袜子 ${run.prank.count}/3`)
@@ -191,7 +196,7 @@ export class Room extends Scene {
       if (gate) gate.active = true
       world.resume()
       setMusicDucked(false)
-      setMusic(level.id === 'suds' ? 'balcony' : level.id === 'parcel' ? 'garden' : level.id === 'christmas' ? 'ending' : level.id)
+      setMusic(levelMusic(level.id))
       if (document.documentElement.dataset.view !== 'portrait') resumeMusic()
       respawn()
     }
@@ -267,7 +272,7 @@ export class Room extends Scene {
         setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}`)
         setText(find('#best'), '圣诞彩蛋 · 不计入冒险成绩')
       } else if (record) {
-        if (level.id !== 'parcel' && level.id !== 'suds') finishedTicket = ticket(level.id, by, [score])
+        if (isChallengeLevel(level.id)) finishedTicket = ticket(level.id, by, [score])
         const { balance, unlocked } = run.rewards!
         const prize = unlocked.length ? '　解锁 ' + unlocked.join('、') : ''
         setText(find('#summary'), `用时 ${timer.textContent}　鱼干 ${count.textContent}　余额 ${balance}${prize}`)
@@ -296,18 +301,36 @@ export class Room extends Scene {
 
     const visit = (feet: Point, ms: number) => {
       const { checkpoint, goal } = level
+      const clinic = run.prank instanceof Clinic ? run.prank : undefined
+      const market = run.prank instanceof Market ? run.prank : undefined
+      const noticed = clinic?.observe(feet, cat.flat, ms)
+      if (clinic && gate && gate.active && clinic.key) {
+        gate.active = false
+        play('bell')
+      }
+      const chasing = market?.phase === 'chasing'
+      const caught = market?.observe(feet.x)
+      if (!chasing && market?.phase === 'chasing') {
+        run.checkpoint = market.level.dock
+        play('bark')
+      }
       const spotted = run.prank instanceof DogWatch && run.prank.observe(feet, cat.flat, ms)
       const dispatch = run.prank instanceof Dispatch ? run.prank : undefined
       const scanned = level.id === 'parcel' && scanHits(level, feet, cat.flat)
       if (scanned && dispatch) dispatch.scanned = true
-      if (scanned || spotted || inWater(level, feet, run.elapsedMs)) {
-        play(scanned ? 'punch' : spotted ? 'bark' : 'splash')
+      if (noticed || caught || scanned || spotted || inWater(level, feet, run.elapsedMs)) {
+        play(noticed || scanned ? 'punch' : spotted || caught ? 'bark' : 'splash')
+        clinic?.resetToy()
+        market?.retryChase()
         run.falls++
         respawn(true)
         return
       }
       if (checkpoint && surface && feet.y === checkpoint.y && Math.abs(feet.x - checkpoint.x) <= 170) {
         run.checkpoint = checkpoint
+      }
+      if (level.id === 'clinic' && surface && feet.y === level.wardMat.y && Math.abs(feet.x - level.wardMat.x) <= 170) {
+        run.checkpoint = level.wardMat
       }
       if ('dock' in level && surface && feet.y === level.dock.y && Math.abs(feet.x - level.dock.x) <= 170) {
         run.checkpoint = level.dock
@@ -390,19 +413,25 @@ export class Room extends Scene {
         run.prank.observe(feet, cat.flat, cat.facing, ms)
         gate.active = !run.prank.open
       }
+      const done = run.prankDone
+      const clinic = run.prank instanceof Clinic ? run.prank : undefined
+      const quietMs = clinic?.quietMs ?? 0
       if (punch && cat.punch()) {
         const hit = run.swat(feet, cat.facing)
-        play(hit && run.prank instanceof Bells ? 'bell' : 'punch')
+        const rangBell = run.prank instanceof Bells || clinic &&
+          ((!done && run.prankDone) || (clinic.distraction === 'bell' && clinic.quietMs > quietMs))
+        play(hit && rangBell ? 'bell' : 'punch')
       }
-      const done = run.prankDone
       run.prank.step(ms)
-      if (!done && run.prankDone) play('success')
+
       const standing = !!surface && !jump
       const hasInput = input.active('left') || input.active('right') || input.active('jump') ||
         input.active('punch') || input.active('flatten') || jump || punch
       setText(landing, standing ? `${player.name}已落在${surface!.label}上` : '')
       cat.render(ms, standing, hasInput, run.collectedIds.size, !!grip && !jump)
       visit(feet, ms)
+      if (!done && run.prankDone) play('success')
+      if (clinic?.distraction === 'dog' && clinic.quietMs > quietMs) play('bark')
       surface = undefined
     }
 
